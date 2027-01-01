@@ -24,7 +24,7 @@ export const CENAS = {
     await this.pulando(async () => {
       this.plano([1.5, 1.7, 20.9], [7, 3.4, 12], [4.6, 1.9, 19.6], [8, 3.3, 12], 9, 52); fx.unfade(2.5); await this.w(1.8); await this.fala('pr1'); await this.w(0.9);
       // os dois no sofá
-      A.p.assento = E.p.assento = 0.53; A.p.curva = -0.12; E.p.curva = -0.2; A.por(3.37, 0, 8.2, -PI / 2).faz('sit', 'riso'); E.por(3.37, 0, 9.0, -PI / 2).faz('sit', 'sorriso'); A.encara = E.encara = true; A.olho = { x: 0.6, y: 1, z: 8.6 }; E.olho = A.olho; this.extras = []; this.lampada(1.6, 1.8, 7.4, 4, [1, 0.8, 0.55], 0.7); this.plano([1.15, 1.2, 7.5], [3.35, 1.0, 8.6], [1.5, 1.22, 7.7], [3.35, 1.02, 8.6], 8, 42); await this.w(0.4); await this.fala('pr2'); E.olho = { x: 3.36, y: 1.25, z: 8.2 }; await this.w(0.75);
+      A.p.assento = E.p.assento = 0.53; A.p.curva = -0.12; E.p.curva = -0.2; A.por(3.37, 0, 8.2, -PI / 2).faz('sit', 'tedio'); E.por(3.37, 0, 9.0, -PI / 2).faz('sit', 'tedio'); A.encara = E.encara = true; A.olho = { x: 0.6, y: 1, z: 8.6 }; E.olho = A.olho; this.extras = []; this.lampada(1.6, 1.8, 7.4, 4, [1, 0.8, 0.55], 0.7); this.plano([1.15, 1.2, 7.5], [3.35, 1.0, 8.6], [1.5, 1.22, 7.7], [3.35, 1.02, 8.6], 8, 42); await this.w(0.4); this.fundo((function* () { yield 2.5; E.face = 'sorriso'; yield 0.7; E.olho = { x: 3.36, y: 1.25, z: 8.2 }; yield 0.5; A.face = 'contente'; })()); /* o tédio dos dois, até ele ter a ideia */ await this.fala('pr2'); await this.w(0.75);
       // "Eu me escondia." ainda no sofá; "Ela gritava." nos sustos; "E a gente ria." com os dois rindo
       this.fala('pr3'); await this.w(0.95);
       // a brincadeira: sustos pequenos pela casa, vistos por ele, e os dois rindo

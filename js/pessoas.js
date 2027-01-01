@@ -44,7 +44,7 @@ export const peleSolta = (pele, base, roupa = 'corpo') => lit(new THREE.MeshStan
 
 // expressões: quanto de cada forma do rosto
 export const CARAS = {
-  neutro: { sorri: 0.06 }, escovando: { abre: 0.2, estica: 0.32, dentesC: 0.9, dentesB: 0.5 }, sorriso: { sorri: 0.78, estica: 0.12, bochecha: 0.72, aperta: 0.55, sobDesce: 0.12 }, riso: { sorri: 1.2, sorriE: 0.3, estica: 0.6, bochecha: 1.1, aperta: 0.7, abre: 0.42, dentesC: 1.6, dentesB: 0.25, sobFora: 0.5, sobDentro: 0.15 }, confuso: { sobDentro: 0.85, sobDesce: 0.35, arregala: 0.5, abre: 0.2, desce: 0.3, estica: 0.2 }, brava: { sobDesce: 1, nariz: 0.45, fecha: 0.5, aperta: 0.5, desce: 0.3 }, triste: { sobDentro: 1, desce: 0.8, pisca: 0.14, bochecha: 0.2 },
+  neutro: { sorri: 0.06 }, tedio: { sorri: 0.1, pisca: 0.2, fecha: 0.25, sobDentro: 0.12 }, contente: { sorri: 0.5, bochecha: 0.42, aperta: 0.3, fecha: 0.2, sobFora: 0.12 }, escovando: { abre: 0.2, estica: 0.32, dentesC: 0.9, dentesB: 0.5 }, sorriso: { sorri: 0.78, estica: 0.12, bochecha: 0.72, aperta: 0.55, sobDesce: 0.12 }, riso: { sorri: 1.2, sorriE: 0.3, estica: 0.6, bochecha: 1.1, aperta: 0.7, abre: 0.42, dentesC: 1.6, dentesB: 0.25, sobFora: 0.5, sobDentro: 0.15 }, confuso: { sobDentro: 0.85, sobDesce: 0.35, arregala: 0.5, abre: 0.2, desce: 0.3, estica: 0.2 }, brava: { sobDesce: 1, nariz: 0.45, fecha: 0.5, aperta: 0.5, desce: 0.3 }, triste: { sobDentro: 1, desce: 0.8, pisca: 0.14, bochecha: 0.2 },
   susto: { arregala: 1, sobDentro: 0.7, sobFora: 0.9, abre: 0.6, estica: 0.4 }, grito: { arregala: 0.9, sobDentro: 1, sobFora: 0.4, abre: 1.15, estica: 0.9, dentesB: 0.6, nariz: 0.3 },
 };
 export const CARAS_OUTRA = {
