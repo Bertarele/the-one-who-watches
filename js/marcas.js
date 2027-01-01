@@ -1,5 +1,5 @@
 // O que está escrito atrás ou embaixo das coisas: só se lê pegando e virando com o mouse (examinar.js).
-// São poucas: quatro objetos e dois quadros. Se o objeto é um dos três de Ashley nesta partida, a marca é dela; se não, de quem usou.
+// São poucas: quatro objetos e o verso de alguns quadros. Se o objeto é um dos três de Ashley nesta partida, a marca é dela; se não, de quem usou.
 import * as THREE from 'three';
 import { plane } from './world.js';
 import { lit, canvasTex, grime, noise } from './materials.js';
@@ -13,12 +13,15 @@ export const MARCAS = {
   relogio: { dela: 'Para a Ash.\nDo vovô.', outra: 'Quarenta anos\nde ferrovia.', p: [0, 0.0012, 0], r: BAIXO, w: 0.056, h: 0.038, e: 'gravado' },
   xicara: { dela: 'Xícara da Ash', outra: 'Jogo de seis.\nFaltam cinco.', p: [0, 0.0034, 0], r: BAIXO, w: 0.08, h: 0.046, e: 'tinta' },
 };
-// atrás dos quadros, pelo número da arte na planta. Quase todos não têm nada
+// atrás dos quadros, pelo número da arte na planta. Todos saem da parede, mas só estes têm alguma coisa.
+// escrito: à caneta no papelão, quem está ali ou que dia foi. bilhete: um papelzinho colado
 export const VERSOS = {
-  1: 'Primeira noite na casa.\n\nEle pulou de trás\nda porta.\nEu ri.\n\nEu ri?', 11: 'Encosta o ouvido\nna parede.\n\nÀs vezes\nela anda.',
+  1: { bilhete: 'Primeira noite na casa.\n\nEle pulou de trás\nda porta.\nEu ri.\n\nEu ri?' }, 11: { bilhete: 'Encosta o ouvido\nna parede.\n\nÀs vezes\nela anda.' },
+  2: { escrito: 'Vovó.\nFoi o vovô quem pintou.' }, 4: { escrito: '12 de março de 1974' }, 5: { escrito: 'Vovó e eu.\nO último aniversário dela.' }, 6: { escrito: 'Ethan e eu na praia.\nNossa primeira viagem.' },
+  7: { escrito: 'Vovó aos setenta anos.\nEla não gostava de foto.' }, 9: { escrito: 'Ethan e eu.\nEu pisquei. Ele quis\nguardar assim mesmo.' }, 10: { escrito: 'A casa, 1963.\nO ano em que nós chegamos.' },
 };
 
-const COR = { pano: '#2a2018', papel: '#2b2119', tinta: '#15121a', gravado: '#1c130a', raspado: '#e2cfa6', costas: '#170f09' };
+const COR = { pano: '#2a2018', papel: '#2b2119', tinta: '#15121a', gravado: '#1c130a', raspado: '#e2cfa6', costas: '#170f09', bilhete: '#1b1a3a' };
 // atrás do quadro as linhas se quebram onde a letra pode ficar maior
 function reparte(g, t, W, Hh) {
   const ps = t.split('\n\n').map((p) => p.split(/\s+/)); g.font = '100px Reenie, cursive'; let b = null; for (let m = 260; m < 1500; m += 40) {
@@ -26,17 +29,22 @@ function reparte(g, t, W, Hh) {
     const px = Math.min((W * 100) / Math.max(...ls.map((l) => g.measureText(l).width)), (Hh / ls.length) * 1.1); if (!b || px > b.px + 0.5) b = { px, ls }; } return b.ls; }
 // o texto sempre cabe: a letra diminui até a linha mais longa e a altura caberem
 function pinta(g, W, Hh, t, e, s) {
-  const ls = e === 'costas' ? reparte(g, tr(t), W * 0.8, Hh * 0.72) : tr(t).split('\n'), liso = e === 'tinta' || e === 'gravado' || e === 'raspado', m = Math.min(W, Hh); if (liso) g.clearRect(0, 0, W, Hh); else {
-    g.fillStyle = e === 'pano' ? '#d9cdb0' : e === 'costas' ? '#6e5638' : '#d6c69c'; g.fillRect(0, 0, W, Hh); const q = W * Hh / 900; for (let i = 0; i < q; i++) { g.fillStyle = `rgba(${i % 3 ? '60,40,20' : '255,240,210'},.07)`; g.fillRect(noise(i * 0.713, 0.3, 64) * W * 1.4 - W * 0.2, noise(0.2, i * 0.517, 64) * Hh * 1.4 - Hh * 0.2, e === 'costas' ? 26 : 9, 1.6); }
+  const ls = e === 'bilhete' ? reparte(g, tr(t), W * 0.84, Hh * 0.8) : tr(t).split('\n'), liso = e === 'tinta' || e === 'gravado' || e === 'raspado', m = Math.min(W, Hh); if (liso) g.clearRect(0, 0, W, Hh); else {
+    g.fillStyle = e === 'pano' ? '#d9cdb0' : e === 'costas' ? '#6e5638' : e === 'bilhete' ? '#cdb968' : '#d6c69c'; g.fillRect(0, 0, W, Hh); const q = W * Hh / 900; for (let i = 0; i < q; i++) { g.fillStyle = `rgba(${i % 3 ? '60,40,20' : '255,240,210'},.07)`; g.fillRect(noise(i * 0.713, 0.3, 64) * W * 1.4 - W * 0.2, noise(0.2, i * 0.517, 64) * Hh * 1.4 - Hh * 0.2, e === 'costas' ? 26 : 9, 1.6); }
     if (e === 'pano') { g.strokeStyle = '#7c2f28'; g.lineWidth = m * 0.016; g.setLineDash([m * 0.06, m * 0.045]); g.strokeRect(m * 0.05, m * 0.05, W - m * 0.1, Hh - m * 0.1); g.setLineDash([]); } else if (e === 'costas') { /* a madeira da moldura em volta do papel grampeado */ const b = m * 0.075; for (const [x, y, w, h, d] of [[0, 0, W, b, 0], [0, Hh - b, W, b, 0], [0, 0, b, Hh, 1], [W - b, 0, b, Hh, 1]]) { g.fillStyle = '#3a2817'; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(255,214,160,.05)'; for (let i = 0; i < 9; i++) { const q = noise(i * 0.43, d + 0.2, 32) * b; if (d) g.fillRect(x + q, 0, 1.5, Hh); else g.fillRect(0, y + q, W, 1.5); } } g.strokeStyle = 'rgba(12,7,3,.75)'; g.lineWidth = 5; g.strokeRect(b, b, W - 2 * b, Hh - 2 * b); g.fillStyle = '#a3a5a8'; for (let i = 0; i < 6; i++) for (const y of [b * 0.9, Hh - b * 1.04]) g.fillRect(b * 1.6 + ((W - b * 4) * i) / 5, y, 22, 4); }
   }
-  const px0 = (Hh * (e === 'costas' ? 0.72 : 0.86)) / ls.length; let px = Math.min(px0 * 1.3, Hh * 0.66); g.font = `${px}px Reenie, cursive`; const largo = Math.max(...ls.map((l) => g.measureText(l).width)), cabe = W * (liso ? 0.97 : e === 'costas' ? 0.8 : 0.91); if (largo > cabe) px *= cabe / largo; g.font = `${px}px Reenie, cursive`; const lh = Math.min(px0, px * 1.02); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  if (e === 'costas') { // à caneta, no canto de baixo, com letra de gente e não de cartaz
+    const px = 62; g.font = `${px}px Reenie, cursive`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = g.strokeStyle = COR.costas; g.lineWidth = 1.6; const L = Math.max(...ls.map((l) => g.measureText(l).width)), k = Math.min(1, (W * 0.78) / L), x = s % 0.6 > 0.3 ? W * 0.86 - L * k : W * 0.14; g.save(); g.translate(x, Hh * 0.8 - (ls.length - 1) * px * k); g.rotate(-0.02 - (s % 0.03)); g.scale(k, k);
+    ls.forEach((l, i) => { g.globalAlpha = 0.85; g.strokeText(l, (noise(i * 0.7, s, 32) - 0.5) * 16, i * px * 0.98); g.fillText(l, (noise(i * 0.7, s, 32) - 0.5) * 16, i * px * 0.98); }); g.restore(); grime(g, W, Hh, 0.3, s); return;
+  }
+  if (e === 'bilhete') { const q = g.createLinearGradient(0, 0, 0, Hh); q.addColorStop(0, 'rgba(70,45,10,.28)'); q.addColorStop(0.16, 'rgba(70,45,10,0)'); q.addColorStop(0.8, 'rgba(255,245,200,.1)'); q.addColorStop(1, 'rgba(50,30,5,.3)'); g.fillStyle = q; g.fillRect(0, 0, W, Hh); }
+  const px0 = (Hh * (e === 'bilhete' ? 0.8 : 0.86)) / ls.length; let px = Math.min(px0 * 1.3, Hh * 0.66); g.font = `${px}px Reenie, cursive`; const largo = Math.max(...ls.map((l) => g.measureText(l).width)), cabe = W * (liso ? 0.97 : e === 'bilhete' ? 0.84 : 0.91); if (largo > cabe) px *= cabe / largo; g.font = `${px}px Reenie, cursive`; const lh = Math.min(px0, px * 1.02); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   ls.forEach((l, i) => { g.save(); g.translate(W / 2 + (noise(i * 0.7, s, 32) - 0.5) * px * 0.3, Hh / 2 + (i - (ls.length - 1) / 2) * lh); g.rotate((noise(i * 0.9, s + 0.4, 32) - 0.5) * 0.05); if (e === 'gravado') { g.strokeStyle = g.fillStyle = 'rgba(255,236,190,.35)'; g.lineWidth = px * 0.035; g.strokeText(l, px * 0.02, px * 0.028); } g.fillStyle = g.strokeStyle = COR[e]; g.lineWidth = px * (e === 'gravado' ? 0.06 : 0.05); g.strokeText(l, 0, 0); g.fillText(l, 0, 0); g.restore(); });
   if (!liso) grime(g, W, Hh, 0.22, s);
 }
 const tex = (t, e, w, h, s) => { const k = e === 'costas' ? 900 : 640, W = w >= h ? k : Math.round((k * w) / h), Hh = w >= h ? Math.round((k * h) / w) : k; return canvasTex(W, Hh, (g) => pinta(g, W, Hh, t, e, s)); };
 // um pouco de luz própria, para dar para ler no escuro da casa. luz(k) sobe enquanto ele olha
-function folha(t, e, w, h, s, geo) { const faz = () => tex(t, e, w, h, s), m = comTexto(plane(faz(), w, h, { alpha: 1, r: 0.9 }), faz); if (geo) { m.geometry.dispose(); m.geometry = geo; } m.material.emissive = new THREE.Color(0, 0, 0); m.material.emissiveMap = m.material.map; m.castShadow = m.receiveShadow = false; m.userData.marca = t; return m; }
+function folha(t, e, w, h, s, geo) { const faz = () => tex(t, e, w, h, s), m = comTexto(plane(faz(), w, h, { alpha: 1, r: 0.9 }), faz); if (geo) { m.geometry.dispose(); m.geometry = geo; } m.material.emissive = new THREE.Color(0, 0, 0); m.material.emissiveMap = m.material.map; m.castShadow = m.receiveShadow = false; m.userData.marca = t || 1; return m; }
 
 // prega a marca no modelo. Devolve { m, n: para onde ela está virada, no espaço do modelo, t }
 export function marca(modelo, o, dela) {
@@ -45,13 +53,17 @@ export function marca(modelo, o, dela) {
   const m = folha(t, q.e, w, h, s, geo), g = new THREE.Group(); m.position.set(...q.p); if (q.r) m.rotation.set(...q.r); if (q.giro) { g.rotation.set(...q.giro.slice(0, 3)); g.position.set(...q.giro.slice(3)); } g.add(m); modelo.add(g);
   g.updateMatrix(); m.updateMatrix(); const n = new THREE.Vector3(0, 0, geo ? -1 : 1).transformDirection(new THREE.Matrix4().multiplyMatrices(g.matrix, m.matrix)); return { m, n, t };
 }
+let _mancha; const manchaTex = () => (_mancha ||= canvasTex(96, 96, (g, W) => { g.clearRect(0, 0, W, W); g.filter = 'blur(5px)'; g.fillStyle = 'rgba(8,5,2,.6)'; g.fillRect(12, 12, W - 24, W - 24); g.filter = 'none'; }));
 // o que fica na parede quando o quadro sai: o papel mais claro, a poeira em volta e o prego
 let pe; export function rastro(q, mundo) {
   pe ||= canvasTex(160, 200, (g, W, Hh) => { g.clearRect(0, 0, W, Hh); g.filter = 'blur(3px)'; g.strokeStyle = 'rgba(16,10,6,.5)'; g.lineWidth = 7; g.strokeRect(14, 14, W - 28, Hh - 28); g.filter = 'none'; g.fillStyle = 'rgba(255,238,205,.13)'; g.fillRect(16, 16, W - 32, Hh - 32); });
   const g = new THREE.Group(), p = plane(pe, q.w * 1.12, q.h * 1.1, { alpha: 1, r: 0.95 }), n = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.02, 8), lit(new THREE.MeshStandardMaterial({ color: '#6d6a66', roughness: 0.4, metalness: 0.6 }))); p.position.z = -0.006; n.rotation.x = PI / 2 - 0.25; n.position.set(0, q.h * 0.34, 0.004); g.add(p, n); g.position.copy(q.g.position); g.rotation.y = q.g.rotation.y; mundo.add(g); return g;
 }
-// o verso de um quadro: papel pardo grampeado na moldura, com o arame e o recado
+// o verso de um quadro: papel pardo grampeado na moldura, com o arame, e às vezes algo escrito ou um bilhete colado. Devolve { marcas, g }
 export function verso(q, arte, w, h) {
-  const t = VERSOS[arte]; if (!t) return null; const g = new THREE.Group(), p = folha(t, 'costas', w - 0.016, h - 0.016, arte * 0.31), fio = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-w * 0.4, h * 0.3, -0.004), new THREE.Vector3(0, h * 0.37, -0.012), new THREE.Vector3(w * 0.4, h * 0.3, -0.004)), 16, 0.0014, 5), lit(new THREE.MeshStandardMaterial({ color: '#8b8f96', roughness: 0.4, metalness: 0.7 })));
-  p.rotation.y = PI; p.position.z = -0.001; p.material.transparent = false; p.material.depthWrite = true; g.add(p, fio); q.g.add(g); return { m: p, n: new THREE.Vector3(0, 0, -1), t, g };
+  const { escrito = '', bilhete } = VERSOS[arte] || {}, g = new THREE.Group(), n = new THREE.Vector3(0, 0, -1), p = folha(escrito, 'costas', w - 0.016, h - 0.016, arte * 0.31), marcas = [{ m: p, n, t: escrito }], fio = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-w * 0.4, h * 0.3, -0.004), new THREE.Vector3(0, h * 0.37, -0.012), new THREE.Vector3(w * 0.4, h * 0.3, -0.004)), 16, 0.0014, 5), lit(new THREE.MeshStandardMaterial({ color: '#8b8f96', roughness: 0.4, metalness: 0.7 })));
+  p.rotation.y = PI; p.position.z = -0.001; p.material.transparent = false; p.material.depthWrite = true; g.add(p, fio); q.g.add(g); if (bilhete) { // um quadradinho de papel, preso só em cima: a ponta de baixo levanta
+    const L = 0.14, geo = new THREE.PlaneGeometry(L, L, 1, 10), a = geo.attributes.position; for (let i = 0; i < a.count; i++) { const y = 0.5 - a.getY(i) / L; a.setZ(i, 0.0012 + 0.011 * Math.max(0, y - 0.3) ** 2); } geo.computeVertexNormals();
+    const b = folha(bilhete, 'bilhete', L, L, arte * 0.17, geo), sombra = plane(manchaTex(), L * 1.22, L * 1.22, { alpha: 1, r: 1 }); b.rotation.set(0, PI, 0.07); b.position.set(-w * 0.07, -h * 0.05, -0.002); b.material.transparent = false; b.material.depthWrite = true; sombra.userData.marca = 1; sombra.rotation.set(0, PI, 0.07); sombra.position.set(-w * 0.07 + 0.003, -h * 0.05 - 0.006, -0.0016); g.add(sombra, b); marcas.push({ m: b, n, t: bilhete });
+  } return { marcas, g };
 }

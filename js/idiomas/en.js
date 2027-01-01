@@ -1,7 +1,14 @@
 // Inglês. As legendas das falas não ficam aqui: em inglês elas são a própria fala, em roteiro.js.
 export default {
   // ---------------------------------------------------------- olhar de perto: o que está escrito atrás e embaixo das coisas
-  'Olhar atrás do quadro': 'Look behind the painting',
+  'Pegar o quadro': 'Take the picture down',
+  '12 de março de 1974': 'March 12, 1974',
+  'Vovó.\nFoi o vovô quem pintou.': 'Grandma.\nGrandpa painted it.',
+  'Vovó e eu.\nO último aniversário dela.': 'Grandma and me.\nHer last birthday.',
+  'Ethan e eu na praia.\nNossa primeira viagem.': 'Ethan and me at the beach.\nOur first trip.',
+  'Vovó aos setenta anos.\nEla não gostava de foto.': 'Grandma at seventy.\nShe never liked photos.',
+  'Ethan e eu.\nEu pisquei. Ele quis\nguardar assim mesmo.': 'Ethan and me.\nI blinked. He wanted\nto keep it anyway.',
+  'A casa, 1963.\nO ano em que nós chegamos.': 'The house, 1963.\nThe year we moved in.',
   'Espelho de mão': 'Hand mirror',
   'Quadro': 'Painting',
   'guarda': 'keep',
@@ -104,7 +111,7 @@ export default {
   'Idioma das legendas e bilhetes': 'Language for subtitles and notes', 'Som': 'Sound', 'Volume geral': 'Master volume', 'Efeitos e sustos': 'Effects and scares', 'Vozes': 'Voices', 'Música e ambiente': 'Music and ambience', 'Sensibilidade do mouse': 'Mouse sensitivity', 'Qualidade da imagem': 'Image quality', 'Baixa': 'Low', 'Média': 'Medium', 'Alta': 'High', 'Desfoque de movimento': 'Motion blur',
   'Andar': 'Walk', 'Correr': 'Run', 'Agachar, sem fazer barulho': 'Crouch, silently', 'Usar, ler, segurar para agir': 'Use, read, hold to act', 'Lanterna': 'Flashlight', 'Celular': 'Phone', 'Inventário': 'Inventory', 'Conversar': 'Chat',
   'Tentar de novo': 'Try again', 'Voltar à sala': 'Back to the room', 'Esperando quem criou a sala.': 'Waiting for the host.', 'Abrindo a casa': 'Opening the house', 'Jogo salvo': 'Game saved',
-  'Pressione': 'Press', 'para guardar': 'to put it away', 'Espaço': 'Space', 'para pular': 'to skip', '({n} de {t})': '({n} of {t})', 'Mensagem': 'Message', 'Mensagem para o grupo': 'Message to the group', 'Objetos do ritual': 'Ritual objects',
+  'Pressione': 'Press', 'para guardar': 'to put it away', 'para sair': 'to step back', 'Espaço': 'Space', 'para pular': 'to skip', '({n} de {t})': '({n} of {t})', 'Mensagem': 'Message', 'Mensagem para o grupo': 'Message to the group', 'Objetos do ritual': 'Ritual objects',
   'Clique na tela para controlar a câmera': 'Click the screen to control the camera', 'Este navegador não prende o mouse. Arraste para olhar em volta, ou abra o jogo no Chrome ou no Edge.': 'This browser can\'t capture the mouse. Drag to look around, or open the game in Chrome or Edge.',
   // ---------------------------------------------------------- escritos pela casa
   'dormindo': 'sleeping', 'me procurando': 'looking for me', 'com medo :)': 'scared :)', 'minha vez': 'my turn', 'ele nunca olha pra cima': 'he never looks up',
@@ -285,6 +292,7 @@ export default {
   'Olhar as fotos': 'Look at the photos',
   'Pegar a foto': 'Pick up the photo',
   'Bater de volta': 'Knock back',
+  'Melhor ver quem é antes de abrir.': 'Better see who it is before opening.',
   'Porta da frente': 'Front door', 'Porta dos fundos': 'Back door',
   'Quarto de criança': 'Child\'s room',
   'Trancada': 'Locked',

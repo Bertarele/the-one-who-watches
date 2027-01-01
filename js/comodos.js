@@ -34,8 +34,8 @@ function mala3D() {
 
 export const COMODOS = {
   // mostra uma coisa escrita ou desenhada, uma página por vez. Termina quando ele guarda
-  async mostra(folhas, som = 'paper') { const { S: s } = this; this.lendo = null; this.pags = folhas.slice(1); s.reading = true; this.api.folha(folhas[0], this.pags.length); this.audio.play(som, { vol: 0.8 }); await this.ate(() => !s.reading); },
-  vira() { if (!this.pags?.length) return false; const c = this.pags.shift(); this.api.folha(c, this.pags.length); this.audio.play('paper', { vol: 0.6, rate: 1.1 }); return true; },
+  async mostra(folhas, som = 'paper') { const { S: s } = this; this.lendo = null; this.pags = folhas.slice(1); s.reading = true; this.api.folha(folhas[0], this.pags.length, 1); this.audio.play(som, { vol: 0.8 }); await this.ate(() => !s.reading); },
+  vira() { if (!this.pags?.length) return false; const c = this.pags.shift(); this.api.folha(c, this.pags.length, 1); this.audio.play('paper', { vol: 0.6, rate: 1.1 }); return true; },
   // livre para uma cena: nada na mão, ninguém falando, e Ashley em nenhum lugar
   sossegado(sala) { const { me, cac: C, cel } = this; return this.sala === sala && this.livrePara() && !this.falando && !cel.aberto && !this.exame?.a && !this.cata?.q && !this.naPorta && !this.palmando && !C.on && (C.modo === 'fora' || (C.modo === 'dutos' && !C.rasto)) && !me.entra && !me.hide; },
 
@@ -80,13 +80,13 @@ export const COMODOS = {
 
   // ------------------------------------------------------------ quarto de criança
   async contoCrianca() {
-    const { E, me } = this; if (E.f.h_inf) return; await this.ate(() => E.f.desenhos && this.sossegado('infancia')); const P = { x: 9.42, y: 4.0, z: 6.1 }, bate = (n, v = 1, r = 0.8) => this.fundo((function* (h) { for (let i = 0; i < n; i++) { h.sfx('knock', P.x, P.y, P.z, v, { ref: 2.4, rate: r, muf: 1700, livre: 1 }); yield 0.5; } })(this));
-    await this.w(1.4); bate(1); await this.w(1.1); this.fala('ba1', null, 1); await this.w(1.5); bate(1, 1.15); let bati = false; this.poe('bater', null, 9.58, 4.15, 6.1, 'Bater de volta', () => { bati = true; }, { r: 1.9, bias: -0.08 }); await this.ate(() => bati || this.sala !== 'infancia', 16); this.tira('bater');
+    const { E, me } = this; if (E.f.h_inf) return; await this.ate(() => E.f.desenhos && this.sossegado('infancia')); const P = { x: 9.42, y: 4.0, z: 6.1 }, bate = (n, v = 1) => this.sfx('par_bate' + n, P.x, P.y, P.z, v, { ref: 2.6, livre: 1 });
+    await this.w(1.4); bate(1, 1.5); await this.w(1.4); this.fala('ba1', null, 1); await this.w(1.6); bate(2, 1.7); let bati = false; this.poe('bater', null, 9.58, 4.15, 6.1, 'Bater de volta', () => { bati = true; }, { r: 1.9, bias: -0.08 }); await this.ate(() => bati || this.sala !== 'infancia', 16); this.tira('bater');
     if (bati) {
       // ela responde do mesmo jeito, ri, e sobe raspando por dentro da parede até a grade
-      this.audio.play('batida1', { vol: 0.5, rate: 1.5 }); await this.w(0.42); this.audio.play('batida1', { vol: 0.5, rate: 1.55 }); await this.w(2.3); bate(1, 1.2); await this.w(1.7); this.sfx('giggle3', P.x, P.y, P.z, 0.9, { ref: 2, muf: 1500, livre: 1 }); await this.w(1.5);
+      this.audio.play('par_ethan', { vol: 0.8 }); await this.w(3.1); bate(2, 1.8); await this.w(1.9); this.sfx('giggle3', P.x, P.y, P.z, 0.9, { ref: 2, muf: 1500, livre: 1 }); await this.w(1.5);
       for (const [n, x, y, z] of [['duto1', 9.5, 4.7, 5.5], ['duto2', 10.9, 5.4, 5], ['duto3', 12.4, 5.42, 4.9]]) { this.sfx(n, x, y, z, 1.2, { ref: 2.6, livre: 1 }); await this.w(1.15); } const g = this.world.grades.infancia; if (g) g.tremor = 0.8; this.sfx('grade', 12.4, 5.42, 5, 0.35, { rate: 1.3 }); await this.w(1.6); this.sfx('risobaixo', 12.4, 5.42, 4.8, 0.8, { ref: 1.8, livre: 1 });
-    } else { await this.w(1); this.sfx('batida1', P.x, P.y, P.z, 1.5, { ref: 3, livre: 1 }); }
+    } else { await this.w(1); bate(3, 1.3); }
     E.f.h_inf = 1; void me; this.salva(1);
   },
 

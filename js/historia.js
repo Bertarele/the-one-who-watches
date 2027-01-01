@@ -31,7 +31,6 @@ import { COMER } from './comer.js';
 import { COMODOS } from './comodos.js';
 import { CACADAS } from './cacadas.js';
 import { formas, peca } from './modelos.js';
-import { VERSOS } from './marcas.js';
 
 formas().then(() => peca('croissant', null, new THREE.Matrix4())); // a textura já chega pronta à cena da mesa
 
@@ -76,7 +75,7 @@ export class Historia {
   fundo(g) { const r = { g, e: null }; this.fundos.add(r); return () => this.fundos.delete(r); }
   corta(erro) { const l = [...this.esperas]; this.esperas.clear(); this.fundos.clear(); for (const e of l) e.rej(erro); }
   para() {
-    this.cata?.larga(); this.world.gavetas.zera(); for (const a of [this.nor, this.cac, this.hom]) if (a) { a.toque = a.olho = null; a.semFreio = a.encara = a.arromba = false; } this.palmando = this.naLinha = this.pingando = this.contando = this.revelando = this.abrindoMala = this.cacando = false; this.xT = 0; this.pags = null; this.pensou = this.ouvido = this.escapou = undefined; this.me.arfa = 0; this.comendo = this.falaComendo = null; this.falha = this.pz = null; if (this.negro?.parent) this.escondePorta(); this.world.guarda(null); this.world.geral = true; this.world.fundura(null); this.cac.p.duto = null; this.nor.oculta = false; this.world.acesas = null; this.world.ints = {}; this.world.semForca = this.corte = false; for (const l of this.world.lamps) { l.muda = false; if (l.antes) { [l.k, l.forte] = l.antes; l.antes = null; } } this.tok = null; this.corta(new Parou()); this.on = false; for (const v of this.vozes) v.h?.stop(0.1); this.vozes.clear(); this.falando = 0; this.legenda(); this.nor.some(); this.cac.modo = 'fora'; this.cac.some(); this.hom?.some(); this.semSom = this.sagaz = this.esconde = this.pulavel = false; this.maosEu = null; this.me.levado = false; this.audio.dip(1, 0.1); this.seg = null; this.quedaAlvo = undefined; for (const a of [this.nor, this.cac]) { a.encara = a.livre = a.parada = a.oculta = false; a.olho = a.luz = null; a.dy = 0; a.giro = a === this.cac ? 9 : 7; a.p.olhosFechados = false; a.p.soPes(false); a.p.segura(null); } this.foco = null; this.dyn = null; this.susto = this.prazo = this.limite = this.travado = this.soEsconde = null; this.claro = false; this.nor.p.cama = null; this.nor.facho = this.cac.facho = null; this.api.facho(null); this.barulho = false; this.morte = null; this.toca = false; this.podeDiscar = false; this.plan = this.armarioAberto = null; this.forca = null; this.rosto = 0; this.breu = 0; this.empurrao = null; this.mistura = null; this.espEm = null; this.ultimaSala = null; this.cac.toque = null; this.cac.furia = 0; this.brasa = 0; this.olhos = this.fechadas = this.mau = null; this.luzK = 1; this.fogos = this.giz = null; this.cata && (this.cata.curva = null); this.world.board.rotation.y = 0.12; this.extras = []; this.medo = 0; this.cel.mostra(false); this.cel.k = 0; this.bolsa.fecha(); this.quebra.fecha(1);
+    this.cata?.larga(); this.world.gavetas.zera(); for (const a of [this.nor, this.cac, this.hom]) if (a) { a.toque = a.olho = null; a.semFreio = a.encara = a.arromba = false; } this.palmando = this.naLinha = this.pingando = this.contando = this.revelando = this.abrindoMala = this.cacando = false; this.xT = 0; this.pags = null; this.pensou = this.ouvido = this.escapou = undefined; this.me.arfa = 0; this.comendo = this.falaComendo = null; this.falha = this.pz = null; if (this.negro?.parent) this.escondePorta(); this.world.guarda(null); this.world.geral = true; this.world.fundura(null); this.cac.p.duto = null; this.nor.oculta = false; this.world.acesas = null; this.world.ints = {}; this.world.semForca = this.corte = false; for (const l of this.world.lamps) { l.muda = false; if (l.antes) { [l.k, l.forte] = l.antes; l.antes = null; } } this.tok = null; this.corta(new Parou()); this.on = false; for (const v of this.vozes) v.h?.stop(0.1); this.vozes.clear(); this.falando = 0; this.legenda(); this.nor.some(); this.cac.modo = 'fora'; this.cac.some(); this.hom?.some(); this.semSom = this.sagaz = this.esconde = this.pulavel = false; this.maosEu = null; this.me.levado = false; this.audio.dip(1, 0.1); this.seg = null; this.quedaAlvo = undefined; for (const a of [this.nor, this.cac]) { a.encara = a.livre = a.parada = a.oculta = false; a.olho = a.luz = null; a.dy = 0; a.giro = a === this.cac ? 9 : 7; a.p.olhosFechados = false; a.p.soPes(false); a.p.segura(null); } this.foco = null; this.dyn = null; this.susto = this.prazo = this.limite = this.travado = this.soEsconde = null; this.claro = false; this.nor.p.cama = null; this.nor.facho = this.cac.facho = null; this.api.facho(null); this.barulho = false; this.morte = null; this.toca = false; this.podeDiscar = false; this.plan = this.armarioAberto = this.rumos = null; this.forca = null; this.rosto = 0; this.breu = 0; this.empurrao = null; this.mistura = null; this.espEm = null; this.ultimaSala = null; this.cac.toque = null; this.cac.furia = 0; this.brasa = 0; this.olhos = this.fechadas = this.mau = null; this.luzK = 1; this.fogos = this.giz = null; this.cata && (this.cata.curva = null); this.world.board.rotation.y = 0.12; this.extras = []; this.medo = 0; this.cel.mostra(false); this.cel.k = 0; this.bolsa.fecha(); this.quebra.fecha(1);
     for (const id of [...this.coisas.keys()]) this.tira(id); for (const l of this.world.lamps) { l.apagada = false; l.acesa = 0; } this.world.tvMat.uniforms.k.value = 1; Object.assign(this.me, { preso: false, queda: 0, deita: 0, cama: null, hide: null, status: 'alive' }); this.api.paper(null); this.api.fov(74);
   }
   sair() { this.para(); this.S.solo = false; }
@@ -93,14 +92,18 @@ export class Historia {
 
   // ------------------------------------------------------------ textos
   // o idioma mudou no meio do jogo
-  traduz() { $('#objetivo').textContent = tr(this.objTxt || ''); this.legenda(); if (this.S.reading && this.lendo) this.api.folha(folhaTela(...this.lendo, 2)); if (this.bolsa.aberto) this.bolsa.pinta(); if (this.quebra.aberto) this.quebra.abre(this.quebra.id); }
+  traduz() { this.pintaObj(this.objTxt || ''); this.legenda(); if (this.S.reading && this.lendo) this.api.folha(folhaTela(...this.lendo, 2)); if (this.bolsa.aberto) this.bolsa.pinta(); if (this.quebra.aberto) this.quebra.abre(this.quebra.id); }
   // ela vai até você, onde você estiver. Para usar com yield* dentro de um fundo
   *vemAte(A, d, vel = 1.2, lim = 45) {
     const { me } = this, fim = this.t + lim, onde = () => (me.hide ? { x: me.hide.ex, y: me.hide.l * 3, z: me.hide.ez } : me), perto = () => { const p = onde(); return Math.abs(A.y - p.y) < 1.1 && Math.hypot(A.x - p.x, A.z - p.z) < d; };
     while (!perto() && this.t < fim) { const p = onde(), y = H.levelOf(p.y) * 3; if (H.findPath({ x: A.x, y: A.y, z: A.z }, { x: p.x, y, z: p.z }, (id) => this.trancas.has(id))) A.ir(p.x, y, p.z, { vel }).catch(() => {}); const t = this.t + 1.4; yield () => perto() || this.t > t; }
     A.para(); A.faz('idle'); if (perto()) return; this.fx.fade(1); yield 0.5; const q = this.atras(1.1) || [me.x, me.z]; A.por(q[0], H.levelOf(me.y) * 3, q[1]); this.fx.unfade(0.8);
   }
-  obj(t) { const o = $('#objetivo'); if (this.objTxt !== t || (t && !o.textContent)) { this.objTxt = t; o.textContent = tr(t); o.classList.remove('novo'); void o.offsetWidth; if (t) o.classList.add('novo'); } }
+  obj(t) { const R = this.rumos; if (R?.era.has(t)) t = R.agora; const o = $('#objetivo'), antes = this.objTxt || ''; if (this.objTxt !== t || (t && !o.textContent)) { this.objTxt = t; this.pintaObj(o.textContent ? antes : ''); } }
+  // um objetivo por linha. Só a linha nova chama a atenção
+  pintaObj(antes) { const v = antes.split('\n'); $('#objetivo').replaceChildren(...(this.objTxt || '').split('\n').filter(Boolean).map((t) => { const d = document.createElement('div'); d.textContent = tr(t); if (!v.includes(t)) d.className = 'novo'; return d; })); }
+  // dois objetivos ao mesmo tempo. Um acontecimento pode cobrir os dois por um instante; quando ele devolve o que estava escrito, entra o que vale agora
+  rumo(id, t) { const R = (this.rumos ||= { l: { garagem: '', piano: '' }, era: new Set(['']), agora: '' }), livre = R.era.has(this.objTxt || ''); R.l[id] = t; R.agora = Object.values(R.l).filter(Boolean).join('\n'); R.era.add(R.agora); if (livre) this.obj(R.agora); }
   legenda(q, t, s) { const l = $('#legenda'); this.api.say(t || '', s || 0); l.className = q ? 'q' + q : ''; if (q && q !== 'E') { const b = document.createElement('b'); b.textContent = tr({ A: 'Ashley', O: 'Ashley', P: 'Polícia', M: 'Voz na porta', C: 'Menina', R: 'Ryan' }[q]); l.prepend(b); } }
 
   // ------------------------------------------------------------ sons
@@ -180,8 +183,8 @@ export class Historia {
   }
   bilhete(id) { if (this.tem(id)) return Promise.resolve(); const n = BILHETES.find((b) => b.id === id), k = 'nota' + id; if (this.coisas.has(k)) this.coisas.get(k).label = 'Ler o bilhete'; else this.poeNota(n); this.chamaOlhar(this.coisas.get(k)); return this.ate(() => this.tem(id) && !this.S.reading); }
   // enigma: põe o objetivo e espera ele resolver. ENIGMAS está em roteiro.js
-  async enigma(id) {
-    const G = ENIGMAS[id], { E } = this, k = 'e_' + id; if (E.f[k]) return; this.obj(G.o);
+  async enigma(id, diz = (t) => this.obj(t)) {
+    const G = ENIGMAS[id], { E } = this, k = 'e_' + id; if (E.f[k]) return; diz(G.o);
     this.poe('enigma_' + id, null, G.x, G.y, G.z, G.usa, () => { if (this.emCaca || this.jogando()) this.api.warn('Agora não. Ela está atrás de você.'); else this.quebra.abre(id); }, { bias: -0.05, r: 2.3 }); await this.ate(() => E.f[k] && !this.quebra.aberto); this.tira('enigma_' + id); this.cenario();
   }
   // o que muda na casa conforme os enigmas: baú, gaveta do piano e cofre
@@ -202,7 +205,7 @@ export class Historia {
     H.INTERRUPTORES.forEach((s, i) => { if (Math.abs(s.l * 3 - me.y) < 1.2 && Math.hypot(s.x - me.x, s.z - me.z) < 2) o.push({ id: 'int:' + i, label: world.acesaEm(s.room) ? 'Apagar a luz' : 'Acender a luz', x: s.x + s.nx * 0.02, y: s.y, z: s.z + s.nz * 0.02, r: 1.6, raio: 0.1, bias: -0.1 }); });
     if (this.E.cap > 1 && me.y < -2 && !this.corte && !this.dyn && (this.E.cap !== 4 || this.E.f.ligou)) o.push({ id: 'geral', label: this.E.luz ? 'Desligar a luz da casa' : 'Ligar a luz da casa', ...QUADRO, r: 1.4, raio: 0.35 });
     if (Math.hypot(me.x - 8, me.z - 11.84) < 2 && this.podeOlhar()) o.push({ id: 'olho', label: 'Olhar pelo olho mágico', x: 8, y: 1.52, z: 11.9, r: 1.5, raio: 0.16, bias: -0.2 });
-    if (!this.emCaca && !this.plan && me.status === 'alive') world.portraits.forEach((q, i) => { const p = q.g.position; if (VERSOS[q.arte] && Math.abs(p.y - me.y - 1.6) < 1 && Math.hypot(p.x - me.x, p.z - me.z) < 1.9) o.push({ id: 'quadro:' + i, label: 'Olhar atrás do quadro', x: p.x + Math.sin(q.g.rotation.y) * 0.03, y: p.y, z: p.z + Math.cos(q.g.rotation.y) * 0.03, r: 1.6, raio: 0.3, bias: 0.06 }); });
+    if (!this.emCaca && !this.plan && me.status === 'alive') world.portraits.forEach((q, i) => { const p = q.g.position; if (Math.abs(p.y - me.y - 1.6) < 1 && Math.hypot(p.x - me.x, p.z - me.z) < 1.9) o.push({ id: 'quadro:' + i, label: 'Pegar o quadro', x: p.x + Math.sin(q.g.rotation.y) * 0.03, y: p.y, z: p.z + Math.cos(q.g.rotation.y) * 0.03, r: 1.6, raio: 0.3, bias: 0.06 }); });
     if (world.tvMat.uniforms.k.value && this.E.cap > 1) o.push({ id: 'tv', label: 'Desligar a TV', x: 0.6, y: 1, z: 8.6 }); return o;
   }
   // o que se pega na mão só aparece com o cursor em cima, ou quase: o meio do objeto e o tamanho dele
@@ -214,14 +217,14 @@ export class Historia {
   usar(id, seco) {
     const { me } = this; if (id.startsWith('gav:')) { this.world.gavetas.clica(id.slice(4), this); return; } if (id.startsWith('int:')) { this.interruptor(+id.slice(4)); return; } if (id === 'geral') { const on = !this.E.luz; this.energia(on); this.audio.play(on ? 'acende' : 'apaga', { vol: 0.9 }); return; } if (id.startsWith('door:')) { this.porta(id.slice(5)); return; } if (id.startsWith('c:')) { this.coisas.get(id.slice(2))?.use(); return; }
     if (id.startsWith('hide:')) { const h = H.HIDES.find((q) => q.id === id.slice(5)), c = this.cac; c.viuEsconder = c.modo === 'caca' && ((this.ve(c) && c.dist < 4.2) || (c.visto < 0.4 && c.dist < 2.8)); if (seco) this.sfx('arm_fecha', h.x, h.l * 3 + 1, h.z, 0.7); else this.api.esconde(h, 0); me.status = 'hidden'; me.hide = h; me.yaw = h.yaw; me.pitch = 0; me.crouch = false; return; }
-    if (id === 'unhide') { if (this.travado) return; const h = me.hide; const p = seco ? null : this.api.esconde(h, this.salto || 1); me.status = 'alive'; me.hide = null; [me.x, me.z] = p && !h.olho ? p.chao : [h.ex, h.ez]; me.y = h.l * 3; if (h.olho) { this.api.fov(74); this.audio.play('click', { vol: 0.25, rate: 0.7 }); return; } if (seco) this.sfx('arm_abre', h.x, h.l * 3 + 1, h.z, 0.7); return; }
+    if (id === 'unhide') { if (this.travado || !me.hide) return; const h = me.hide; const p = seco ? null : this.api.esconde(h, this.salto || 1); me.status = 'alive'; me.hide = null; [me.x, me.z] = p && !h.olho ? p.chao : [h.ex, h.ez]; me.y = h.l * 3; if (h.olho) { this.api.fov(74); this.audio.play('click', { vol: 0.25, rate: 0.7 }); return; } if (seco) this.sfx('arm_abre', h.x, h.l * 3 + 1, h.z, 0.7); return; }
     if (id === 'olho' && !this.naPorta) { this.espiaFora().catch(() => {}); return; }
     if (id === 'tv') { this.audio.play('click', { vol: 0.7 }); this.tv(0); this.feito.tv = true; return; } this.feito[id] = true;
   }
   // embaixo da mesa e da cama só dá para se esconder depois que Ashley contou até dez pela primeira vez
   get debaixo() { const { E } = this; return !!(E.f.conta || E.f.v3 || E.cap > 3); }
   // não cede: trancada, ou a porta da frente depois que ele saiu
-  presa(id) { return this.trancada(id) || !!(this.E.cap === 5 && this.E.f.saiu && (id === 'frente' || id === 'fundos')); }
+  presa(id) { return this.trancada(id) || (this.naPorta && !this.world.isOpen(id) && (id === 'frente' || id === 'fundos')) || !!(this.E.cap === 5 && this.E.f.saiu && (id === 'frente' || id === 'fundos')); }
   // trancada só vale para porta fechada: a que alguém deixou aberta ainda se empurra, e aí sim o trinco prende
   trancada(id) { return (this.trancas.has(id) || !!this.fechadas?.has(id)) && !this.world.isOpen(id) && !this.entreaberta(id); }
   // a chave do bolso que serve nesta porta trancada
@@ -229,6 +232,7 @@ export class Historia {
   gira(id, k) { this.destranca(id); this.api.warn(tr('Você usou: {o}.', { o: tr(CHAVES[k].n).toLowerCase() }), 2.6); }
   porta(id) {
     const d = H.DOOR_BY_ID[id], w = this.world; if (this.E.cap === 5 && this.E.f.saiu && (id === 'frente' || id === 'fundos')) { this.forca_(d); this.api.warn('Trancada por dentro.'); return; }
+    if (this.naPorta && !w.isOpen(id) && !this.trancada(id) && (id === 'frente' || id === 'fundos')) { this.api.warn('Melhor ver quem é antes de abrir.', 3); return; }
     if (this.trancada(id)) {
       const k = this.chaveDe(id); if (k) { this.sfx('destranca', d.x, d.y + 1, d.z, 1); this.gira(id, k); return; }
       this.feito['tentou_' + id] = true; this.trancou = (this.trancou || 0) + 1; this.comenta(this.trancou > 3 ? 'ch3' : 'ch1', 1.2); this.forca_(d); if (id === 'portao') this.api.warn('Uma corrente prende o portão.'); else if (['oficinaFora', 'lateral', 'ligacao3'].includes(id)) this.api.warn('Emperrada. Não abre por aqui.'); else this.api.placa(this.nomeDaPorta(d), 'Trancada'); return;

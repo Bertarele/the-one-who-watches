@@ -125,7 +125,7 @@ export const PARANOIA = {
   // ------------------------------------------------------------ "Polícia, alguém em casa?"
   // espera você estar num quarto de cima, sem ninguém por perto
   async batida() {
-    const { me, E, cac: C } = this; const pode = () => E.cap === 5 && !E.f.saiu && !this.naPorta && !this.palmando && !C.on && (C.modo === 'fora' || (C.modo === 'dutos' && !C.rasto)) && H.levelOf(me.y) === 1 && QUARTOS.has(this.sala) && this.livrePara() && this.calmo(60);
+    const { me, E, cac: C } = this; const pode = () => E.cap === 5 && !E.f.saiu && !this.world.isOpen('frente') && !this.naPorta && !this.palmando && !C.on && (C.modo === 'fora' || (C.modo === 'dutos' && !C.rasto)) && H.levelOf(me.y) === 1 && QUARTOS.has(this.sala) && this.livrePara() && this.calmo(60);
     for (let n = 0; n < 2 && !E.f.policia; n++) { do { await this.ate(pode); await this.w(1.4); } while (!pode()); if (await this.naPortaDaFrente()) { E.f.policia = 1; this.salva(); await this.w(5); this.cel.msg('Eu tirei a voz dele de um vídeo. Você acreditou de novo.'); this.api.warn('Mensagem nova. T abre o celular.', 4); } else await this.w(40); }
   },
   // o olho mágico é um esconderijo de mentira: a câmera vai para o lado de fora da porta. Não esconde ninguém

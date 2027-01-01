@@ -72,6 +72,8 @@ Cortados e ajustados por `tools/corta-sons.py`. Os outros efeitos do jogo foram 
 | Respiração do Ethan (`ofego`) | `heavy-breathing-sound-effect`, da pasta do projeto | **Origem desconhecida.** Antes de vender o jogo, anote de onde veio e se o uso é permitido |
 | Porta trancada (`tranca_calma`, `tranca_pressa`) | [Trying to Open Locked Door Sound Effect](https://www.youtube.com/watch?v=KzUlDXT7rO8), de Tim C. | **Nada: a descrição está vazia.** Antes de vender o jogo, peça autorização ao canal ou troque o som |
 | Porta aberta com a chave (`chave_gira`, `chave_abre`) | [Door Opening Sound Effect](https://www.youtube.com/watch?v=AeHXs2R6VH0), de Sonic FX Archive | A descrição libera o uso em vídeos, transmissões e jogos (“Video games”) |
+| Batidas na parede do quarto de criança (`par_bate1` a `par_bate3`) | [binaural knocking](https://www.youtube.com/watch?v=nDAfnDnT2gA), de 8D KNOCK KNOCK 15 sec for Twitch | O arquivo não traz licença. Antes de vender o jogo, confira na página |
+| Ethan batendo de volta (`par_ethan`) | [Punching wall](https://www.youtube.com/watch?v=KAp86iCK0ug), título SOUND EFFECT - (HEADPHONES) | O arquivo não traz licença. Antes de vender o jogo, confira na página |
 | Interruptor da parede (`luz_liga`, `luz_desliga`) | `onoff`, da pasta do projeto. O arquivo se identifica como “Switch On Off Sound Effect”, “Free Download & No Copyright” | Falta anotar o endereço de onde veio |
 | Lanterna ligando e desligando (`lant_liga`, `lant_desliga`) | `flashlight`, da pasta do projeto | **Origem desconhecida.** Antes de vender o jogo, anote de onde veio e se o uso é permitido |
 

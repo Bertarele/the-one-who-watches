@@ -1,7 +1,14 @@
 // Espanhol neutro, com "tú".
 export default {
   // ---------------------------------------------------------- olhar de perto: o que está escrito atrás e embaixo das coisas
-  'Olhar atrás do quadro': 'Mirar detrás del cuadro',
+  'Pegar o quadro': 'Descolgar el cuadro',
+  '12 de março de 1974': '12 de marzo de 1974',
+  'Vovó.\nFoi o vovô quem pintou.': 'La abuela.\nLa pintó el abuelo.',
+  'Vovó e eu.\nO último aniversário dela.': 'La abuela y yo.\nSu último cumpleaños.',
+  'Ethan e eu na praia.\nNossa primeira viagem.': 'Ethan y yo en la playa.\nNuestro primer viaje.',
+  'Vovó aos setenta anos.\nEla não gostava de foto.': 'La abuela a los setenta.\nNo le gustaban las fotos.',
+  'Ethan e eu.\nEu pisquei. Ele quis\nguardar assim mesmo.': 'Ethan y yo.\nParpadeé. Él quiso\nguardarla igual.',
+  'A casa, 1963.\nO ano em que nós chegamos.': 'La casa, 1963.\nEl año en que llegamos.',
   'Espelho de mão': 'Espejo de mano',
   'Quadro': 'Cuadro',
   'guarda': 'guarda',
@@ -237,7 +244,7 @@ export default {
   'Idioma das legendas e bilhetes': 'Idioma de los subtítulos y las notas', 'Som': 'Sonido', 'Volume geral': 'Volumen general', 'Efeitos e sustos': 'Efectos y sustos', 'Vozes': 'Voces', 'Música e ambiente': 'Música y ambiente', 'Sensibilidade do mouse': 'Sensibilidad del mouse', 'Qualidade da imagem': 'Calidad de imagen', 'Baixa': 'Baja', 'Média': 'Media', 'Alta': 'Alta', 'Desfoque de movimento': 'Desenfoque de movimiento',
   'Andar': 'Caminar', 'Correr': 'Correr', 'Agachar, sem fazer barulho': 'Agacharse, sin hacer ruido', 'Usar, ler, segurar para agir': 'Usar, leer, mantener para actuar', 'Lanterna': 'Linterna', 'Celular': 'Celular', 'Inventário': 'Inventario', 'Conversar': 'Chatear',
   'Tentar de novo': 'Intentar de nuevo', 'Voltar à sala': 'Volver a la sala', 'Esperando quem criou a sala.': 'Esperando a quien creó la sala.', 'Abrindo a casa': 'Abriendo la casa', 'Jogo salvo': 'Partida guardada',
-  'Pressione': 'Presiona', 'para guardar': 'para guardar', 'Espaço': 'Espacio', 'para pular': 'para saltar', '({n} de {t})': '({n} de {t})', 'Mensagem': 'Mensaje', 'Mensagem para o grupo': 'Mensaje para el grupo', 'Objetos do ritual': 'Objetos del ritual',
+  'Pressione': 'Presiona', 'para guardar': 'para guardar', 'para sair': 'para salir', 'Espaço': 'Espacio', 'para pular': 'para saltar', '({n} de {t})': '({n} de {t})', 'Mensagem': 'Mensaje', 'Mensagem para o grupo': 'Mensaje para el grupo', 'Objetos do ritual': 'Objetos del ritual',
   'Clique na tela para controlar a câmera': 'Haz clic en la pantalla para controlar la cámara', 'Este navegador não prende o mouse. Arraste para olhar em volta, ou abra o jogo no Chrome ou no Edge.': 'Este navegador no captura el mouse. Arrastra para mirar alrededor, o abre el juego en Chrome o Edge.',
   // ---------------------------------------------------------- escritos pela casa
   'dormindo': 'durmiendo', 'me procurando': 'buscándome', 'com medo :)': 'con miedo :)', 'minha vez': 'me toca', 'ele nunca olha pra cima': 'nunca mira hacia arriba',
@@ -448,6 +455,7 @@ export default {
   'Olhar as fotos': 'Mirar las fotos',
   'Pegar a foto': 'Coger la foto',
   'Bater de volta': 'Devolver los golpes',
+  'Melhor ver quem é antes de abrir.': 'Mejor ver quién es antes de abrir.',
   'Porta da frente': 'Puerta principal', 'Porta dos fundos': 'Puerta trasera',
   'Quarto de criança': 'Cuarto infantil',
   'Trancada': 'Cerrada con llave',

@@ -21,7 +21,7 @@ export class Exame {
   pinta() { const a = this.a, t = this.tela; if (!t) return; t.hidden = false; t.classList.remove('on'); t.querySelector('b').textContent = tr(a.o.nome || ''); t.querySelector('p').textContent = ''; t.querySelector('.q').hidden = !a.o.devolve; t.querySelector('.e').hidden = !!a.o.so && !!a.o.devolve; t.querySelector('.e span').textContent = tr(a.o.guarda || 'guarda'); document.body.classList.add('exame'); t.offsetWidth; t.classList.add('on'); }
   // dx, dy: pontos do mouse
   move(dx, dy, sens = 1) { const a = this.a; if (!a || a.vai < 0) return; a.pend[0] += dx * 0.0062 * sens; a.pend[1] += dy * 0.0062 * sens; a.mexeu = 1; }
-  roda(d) { const a = this.a; if (a) a.zoomA = clamp(a.zoomA + Math.sign(d) * 0.08, 0.74, 1.2); }
+  roda(d) { const a = this.a; if (a) a.zoomA = clamp(a.zoomA + Math.sign(d) * 0.08, a.o.perto || 0.74, 1.2); }
   // como: 'guarda' ou 'devolve'. pressa: a caçada começou
   fecha(como, pressa) { const a = this.a; if (!a || a.vai < 0) return; a.como = a.o.so && a.o.devolve ? 'devolve' : como === 'devolve' && !a.o.devolve ? 'guarda' : como; a.vai = pressa ? -2.4 : -1; this.some(); }
   some() { const t = this.tela; t?.classList.remove('on'); document.body.classList.remove('exame'); if (t) setTimeout(() => { if (!this.a || this.a.vai < 0) t.hidden = true; }, 260); }
