@@ -2,6 +2,7 @@
 import { galope, meioCiclo } from './galope.js';
 import * as THREE from 'three';
 import { lit, canvasTex, grime, noise, simple, mat, paint, fbm } from './materials.js';
+import { lanternaMalha } from './lanterna.js';
 import { articula } from './corpo3.js';
 import { pessoa, materiais, CARAS, CARAS_OUTRA, peleSolta } from './pessoas.js';
 import { montar, ossosDaMao } from './corpo.js';
@@ -231,6 +232,7 @@ export class Person {
     this.comeca();
   }
   lanterna() {
+    if (this.o.lanterna === 2) { const f = (this.torch = lanternaMalha()); this.lens = f.userData.lente; this.j.haR.add(f); this.mao(1.25, 'R'); return; }
     { const J = this.j, f = new THREE.Group(), m = simple('#26262a', { metalness: 0.5, roughness: 0.4 }), a = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.13, 12), m), b = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.018, 0.05, 14), m); b.position.y = 0.085; this.lens = new THREE.Mesh(new THREE.CircleGeometry(0.025, 16), new THREE.MeshBasicMaterial({ color: 0xfff0d0 })); this.lens.rotation.x = -Math.PI / 2; this.lens.position.y = 0.111; f.add(a, b, this.lens); f.rotation.x = Math.PI; f.position.set(-0.016, -0.066, 0.004); J.haR.add(f); this.mao(1.25, 'R'); this.torch = f; }
   }
   comeca() {
@@ -287,7 +289,7 @@ export class Person {
   // no corpo baixado a palma da mão direita olha para o meio do corpo
   naPalma() { for (const n of ['faca', 'copo', 'fone', 'escova']) { this[n].position.set(...PEGA[n].p); this[n].quaternion.set(...PEGA[n].q); } }
   pega(n, m = 'R') { const J = this.j, { d, po } = PEGA[n], s = m === 'L' ? -1 : 1; for (let i = 0; i < 4; i++) { J[`da${m}${i}`].rotation.set(d[i * 4 + 3], 0, s * d[i * 4]); J[`db${m}${i}`].rotation.set(0, 0, s * d[i * 4 + 1]); J[`dc${m}${i}`].rotation.set(0, 0, s * d[i * 4 + 2]); } J['po' + m].rotation.set(po[0], s * po[1], s * po[2]); J['pp' + m].rotation.set(0, 0, s * po[3]); J['pq' + m].rotation.set(0, 0, s * po[4]); }
-  diagonal(a) { const { q } = PEGA.lanterna; this.torch.quaternion.set(q[0], -q[1], -q[2], q[3]).premultiply(_q.setFromAxisAngle(_v.set(1, 0, 0), a)); }
+  diagonal(a, s = -1) { const { q } = PEGA.lanterna; this.torch.quaternion.set(q[0], s * q[1], s * q[2], q[3]).premultiply(_q.setFromAxisAngle(_v.set(1, 0, 0), a)); }
   // com o celular na direita, a lanterna passa para a esquerda
   lanternaNa(esq) { if (!!this.esq === !!esq) return; this.esq = !!esq; const { p, q } = PEGA.lanterna, s = esq ? -1 : 1, f = this.torch; this.j[esq ? 'haL' : 'haR'].add(f); f.position.set(s * p[0], p[1], p[2]); f.quaternion.set(q[0], s * q[1], s * q[2], q[3]); }
   // correndo ou golpeando ela gira a faca na mão: a lâmina sai pelo lado do mindinho e, com o braço no alto, aponta para a frente

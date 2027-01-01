@@ -76,7 +76,7 @@ dt{font-weight:600}dd{color:var(--fraco)}
 #itens li.ok{opacity:1;color:var(--osso)}
 #folego{position:fixed;left:50%;bottom:26px;width:180px;height:3px;margin-left:-90px;background:rgba(216,207,187,.16);opacity:0;transition:opacity .4s}
 #folego.on{opacity:1}#folego i{display:block;height:100%;background:var(--osso)}
-#legenda{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);max-width:min(760px,90vw);text-align:center;font-size:23px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 10px #000,0 0 18px #000;pointer-events:none;text-wrap:balance}
+#legenda,#sussurro{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);max-width:min(760px,90vw);text-align:center;font-size:23px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 10px #000,0 0 18px #000;pointer-events:none;text-wrap:balance}
 #frase{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:8vw;font:italic 400 clamp(24px,3.2vw,42px)/1.35 Fell,Georgia,serif;opacity:0;transition:opacity .9s;pointer-events:none;text-shadow:0 0 20px #000,0 0 50px #000;text-wrap:balance}
 #frase.on{opacity:1}
 .jogando #frase:not(.titulo){place-content:start center;padding-top:13vh;font-size:clamp(20px,2.5vw,32px)}
@@ -100,13 +100,15 @@ dt{font-weight:600}dd{color:var(--fraco)}
 #carrega.fim{opacity:0;pointer-events:none}
 @media (max-height:640px){.painel{justify-content:flex-start}}
 
-#hud,#aviso,#legenda,#frase{pointer-events:none}
+#hud,#aviso,#legenda,#sussurro,#frase{pointer-events:none}
 body.jogando{user-select:none}
 
 /* ---------------------------------------------------------------- modo história */
 #legenda b{font-weight:600;margin-right:.45em;color:#9fb8c4}
+#sussurro{z-index:30;opacity:0;transition:opacity .5s}#sussurro.on{opacity:1}#sussurro b{font-weight:600;margin-right:.45em;color:#d9705f}
 #legenda.qO b{color:#d9705f}
 #legenda.qC b{color:#d8a2ae}
+#legenda.qR b{color:#8fb89a}
 #legenda.qP b,#legenda.qM b{color:#c9b98f}
 #objetivo.novo{animation:chega 1.6s ease-out}
 @keyframes chega{0%{opacity:0;transform:translateX(-10px)}100%{opacity:1;transform:none}}

@@ -23,7 +23,7 @@ const de = (o) => ({ r: 0.02, eixo: [0, 1, 0], palma: [1, 0, 0], f: 0.5, mao: 'a
 export const COISAS = {
   chave: de({ g: [0, 0.004, -0.004], r: 0, eixo: [1, 0, 0], palma: [0, 1, 0], mao: 'pinca', pinca: 1, vem: 'cima', longe: 0.33, baixo: 0.11, som: 'chaves' }),
   nota: de({ g: [0.075, -0.05, 0], r: 0.004, mao: 'aperto', f: 0.6, vem: 'cima', longe: 0.34, baixo: 0.05, lado: 0.06, olha: 0.06, som: 'paper', fim: 'usa' }),
-  lanterna: cabo({ g: [0, 0.026, 0.03], r: 0.017, mao: 'frente', longe: 0.42, baixo: 0.24, lado: 0.13, olha: 0.3, fim: 'fica' }),
+  lanterna: cabo({ g: [0, 0.0245, 0.02], r: 0.0145, mao: 'frente', longe: 0.42, baixo: 0.24, lado: 0.13, olha: 0.3, fim: 'fica' }),
   alicate: cabo({ g: [0, 0.016, 0.1], r: 0.032, f: 0.46, longe: 0.46, baixo: 0.24, lado: 0.05, olha: 0.45 }),
   bola: de({ g: [0, 0.11, 0], r: 0.1, f: 0.16, mao: 'palma', longe: 0.5, baixo: 0.32 }), urso: de({ g: [0, 0.1, 0], r: 0.05, f: 0.32, longe: 0.44, baixo: 0.2, olha: 0.5 }), boneca: de({ g: [0, 0.075, 0], r: 0.034, f: 0.42, longe: 0.42, baixo: 0.18, olha: 0.5 }),
   relogio: de({ g: [0, 0.007, 0], r: 0.007, eixo: [1, 0, 0], palma: [0, -1, 0], sim: [1, 0, 0], f: 0.3, mao: 'palma', vem: 'cima', longe: 0.34, baixo: 0.17 }), tesoura: cabo({ g: [0, 0.007, 0.045], r: 0.012 }), lupa: cabo({ g: [0, 0.0105, 0.09], r: 0.01, baixo: 0.18 }), espelho: cabo({ g: [0, 0.012, 0.085], r: 0.009, longe: 0.43, baixo: 0.19, lado: 0.02, olha: 0.75 }), escova: cabo({ g: [0, 0.0115, 0.05], r: 0.01, baixo: 0.18 }),

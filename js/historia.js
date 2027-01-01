@@ -9,7 +9,8 @@ import { Inventario } from './inventario.js';
 import { Quebra, cadeado3D, cofre3D, gaveta3D } from './enigmas.js';
 import { tr, legendaDe } from './i18n.js';
 import { TRANCADA } from './macaneta.js';
-import { folhaTela, folha3D, chave3D, panelas3D, cacos3D, lanterna3D, brilho, realce } from './objetos.js';
+import { folhaTela, folha3D, chave3D, panelas3D, cacos3D, brilho, realce } from './objetos.js';
+import { lanterna3D } from './lanterna.js';
 import { ashleyNormal, ashleyOutra } from './characters.js';
 import { faixa } from './labios.js';
 import { CENAS } from './capitulos.js';
@@ -24,13 +25,15 @@ import { RITUAL } from './ritual.js';
 import { ESPELHO } from './espelho.js';
 import { PALMAS } from './palmas.js';
 import { ACORDAR } from './acordar.js';
+import { AGONIA } from './agonia.js';
+import { AMIGO } from './amigo.js';
 
 const $ = (s) => document.querySelector(s), PI = Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), volta = (a) => Math.atan2(Math.sin(a), Math.cos(a)), R = (a, b) => a + Math.random() * (b - a), um = (l) => l[Math.floor(Math.random() * l.length)], ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const baralha = (l) => { const o = [...l]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
 class Parou extends Error {}
 const guarda = { le(k, d) { try { return JSON.parse(localStorage.getItem('towa.' + k)) ?? d; } catch { return d; } }, poe(k, v) { try { localStorage.setItem('towa.' + k, JSON.stringify(v)); } catch { /* sem armazenamento */ } } };
-const SEMPRE = new Set(['velas', 'fornalha', 'caldeira', 'poste']), CAUDA = { E: 0.75, A: 1.0, O: 1.6, P: 0.2, M: 0.9, C: 0.6 };
+const SEMPRE = new Set(['velas', 'fornalha', 'caldeira', 'poste']), CAUDA = { E: 0.75, A: 1.0, O: 1.6, P: 0.2, M: 0.9, C: 0.6, R: 0.3 };
 const RECADOS = ['Tá frio aí?', 'Eu te vi agora.', 'Não vale se trancar.', 'Você respira muito alto.', 'Olha a janela.', 'Tô mais perto do que você pensa.', 'Lembra quando era você que se escondia?', 'Não cansa, amor.'];
 
 const PERDIDO = 180; // segundos longe do caminho até a seta aparecer
@@ -66,7 +69,7 @@ export class Historia {
   fundo(g) { const r = { g, e: null }; this.fundos.add(r); return () => this.fundos.delete(r); }
   corta(erro) { const l = [...this.esperas]; this.esperas.clear(); this.fundos.clear(); for (const e of l) e.rej(erro); }
   para() {
-    this.cata?.larga(); this.world.gavetas.zera(); for (const a of [this.nor, this.cac, this.hom]) if (a) { a.toque = a.olho = null; a.semFreio = a.encara = false; } this.palmando = false; if (this.negro?.parent) this.escondePorta(); this.world.guarda(null); this.world.geral = true; this.world.fundura(null); this.cac.p.duto = null; this.nor.oculta = false; this.world.acesas = null; this.world.ints = {}; this.world.semForca = this.corte = false; for (const l of this.world.lamps) { l.muda = false; if (l.antes) { [l.k, l.forte] = l.antes; l.antes = null; } } this.tok = null; this.corta(new Parou()); this.on = false; for (const v of this.vozes) v.h?.stop(0.1); this.vozes.clear(); this.falando = 0; this.legenda(); this.nor.some(); this.cac.modo = 'fora'; this.cac.some(); this.hom?.some(); this.semSom = this.sagaz = this.esconde = this.pulavel = false; this.maosEu = null; this.me.levado = false; this.audio.dip(1, 0.1); this.seg = null; this.quedaAlvo = undefined; for (const a of [this.nor, this.cac]) { a.encara = a.livre = a.parada = a.oculta = false; a.olho = a.luz = null; a.dy = 0; a.giro = a === this.cac ? 9 : 7; a.p.olhosFechados = false; a.p.soPes(false); a.p.segura(null); } this.foco = null; this.dyn = null; this.gu = null; this.susto = this.prazo = this.limite = this.travado = this.soEsconde = null; this.claro = false; this.nor.p.cama = null; this.nor.facho = this.cac.facho = null; this.api.facho(null); this.barulho = false; this.morte = null; this.toca = false; this.podeDiscar = false; this.plan = this.armarioAberto = null; this.forca = null; this.rosto = 0; this.breu = 0; this.empurrao = null; this.mistura = null; this.espEm = null; this.ultimaSala = null; this.cac.toque = null; this.cac.furia = 0; this.brasa = 0; this.olhos = this.fechadas = this.mau = null; this.luzK = 1; this.fogos = this.giz = null; this.cata && (this.cata.curva = null); this.world.board.rotation.y = 0.12; this.extras = []; this.medo = 0; this.cel.mostra(false); this.cel.k = 0; this.bolsa.fecha(); this.quebra.fecha(1);
+    this.cata?.larga(); this.world.gavetas.zera(); for (const a of [this.nor, this.cac, this.hom]) if (a) { a.toque = a.olho = null; a.semFreio = a.encara = false; } this.palmando = this.naLinha = false; this.falha = this.pz = null; if (this.negro?.parent) this.escondePorta(); this.world.guarda(null); this.world.geral = true; this.world.fundura(null); this.cac.p.duto = null; this.nor.oculta = false; this.world.acesas = null; this.world.ints = {}; this.world.semForca = this.corte = false; for (const l of this.world.lamps) { l.muda = false; if (l.antes) { [l.k, l.forte] = l.antes; l.antes = null; } } this.tok = null; this.corta(new Parou()); this.on = false; for (const v of this.vozes) v.h?.stop(0.1); this.vozes.clear(); this.falando = 0; this.legenda(); this.nor.some(); this.cac.modo = 'fora'; this.cac.some(); this.hom?.some(); this.semSom = this.sagaz = this.esconde = this.pulavel = false; this.maosEu = null; this.me.levado = false; this.audio.dip(1, 0.1); this.seg = null; this.quedaAlvo = undefined; for (const a of [this.nor, this.cac]) { a.encara = a.livre = a.parada = a.oculta = false; a.olho = a.luz = null; a.dy = 0; a.giro = a === this.cac ? 9 : 7; a.p.olhosFechados = false; a.p.soPes(false); a.p.segura(null); } this.foco = null; this.dyn = null; this.gu = null; this.susto = this.prazo = this.limite = this.travado = this.soEsconde = null; this.claro = false; this.nor.p.cama = null; this.nor.facho = this.cac.facho = null; this.api.facho(null); this.barulho = false; this.morte = null; this.toca = false; this.podeDiscar = false; this.plan = this.armarioAberto = null; this.forca = null; this.rosto = 0; this.breu = 0; this.empurrao = null; this.mistura = null; this.espEm = null; this.ultimaSala = null; this.cac.toque = null; this.cac.furia = 0; this.brasa = 0; this.olhos = this.fechadas = this.mau = null; this.luzK = 1; this.fogos = this.giz = null; this.cata && (this.cata.curva = null); this.world.board.rotation.y = 0.12; this.extras = []; this.medo = 0; this.cel.mostra(false); this.cel.k = 0; this.bolsa.fecha(); this.quebra.fecha(1);
     for (const id of [...this.coisas.keys()]) this.tira(id); for (const l of this.world.lamps) { l.apagada = false; l.acesa = 0; } this.world.tvMat.uniforms.k.value = 1; Object.assign(this.me, { preso: false, queda: 0, deita: 0, cama: null, hide: null, status: 'alive' }); this.api.paper(null); this.api.fov(74);
   }
   sair() { this.para(); this.S.solo = false; }
@@ -105,7 +108,7 @@ export class Historia {
     A.para(); A.faz('idle'); if (perto()) return; this.fx.fade(1); yield 0.5; const q = this.atras(1.1) || [me.x, me.z]; A.por(q[0], H.levelOf(me.y) * 3, q[1]); this.fx.unfade(0.8);
   }
   obj(t, alvo = null, depois) { this.guiaPara(alvo, depois); const o = $('#objetivo'); if (this.objTxt !== t || (t && !o.textContent)) { this.objTxt = t; o.textContent = tr(t); o.classList.remove('novo'); void o.offsetWidth; if (t) o.classList.add('novo'); } }
-  legenda(q, t, s) { const l = $('#legenda'); this.api.say(t || '', s || 0); l.className = q ? 'q' + q : ''; if (q && q !== 'E') { const b = document.createElement('b'); b.textContent = tr({ A: 'Ashley', O: 'Ashley', P: 'Polícia', M: 'Voz na porta', C: 'Menina' }[q]); l.prepend(b); } }
+  legenda(q, t, s) { const l = $('#legenda'); this.api.say(t || '', s || 0); l.className = q ? 'q' + q : ''; if (q && q !== 'E') { const b = document.createElement('b'); b.textContent = tr({ A: 'Ashley', O: 'Ashley', P: 'Polícia', M: 'Voz na porta', C: 'Menina', R: 'Ryan' }[q]); l.prepend(b); } }
 
   // ------------------------------------------------------------ sons
   sfx(n, x, y, z, vol = 1, o = {}) { return this.audio.play(n, { pos: { x, y, z }, vol, ref: 2, ...o }); }
@@ -272,8 +275,8 @@ export class Historia {
   // Ethan só anda pela casa. Ele descobre que consegue correr na primeira vez em que ela vem atrás dele de verdade
   get podeCorrer() { const { E } = this; return !!(E.f.corre || E.f.caca1 || E.cap > 5); }
   aprendeCorrer() { if (this.podeCorrer) return; this.E.f.corre = 1; const { me } = this; this.fundo((function* (h) { let u = h.t, n = 0; for (const f = h.t + 9; h.t < f && n < 0.7; ) { h.api.warn('Segure Shift para correr!', 1.2); yield 0.25; if (me.run) n += h.t - u; u = h.t; } })(this)); }
-  inicioCaca(a) { this.aprendeCorrer(); this.audio.loop('chase', 'chase', 0.62, { fade: 0.25 }); this.sfx('puxafaca', a.x, a.y + 1.2, a.z, 1.1); this.sfx('gargalhada', a.x, a.y + 1.5, a.z, 0.9, { delay: 0.3 }); this.audio.play('sting2', { vol: 0.8 }); this.fx.hit(0.3); this.fx.shake(0.4); this.feito.cacou = true; }
-  fimCaca() { this.audio.end('chase', 2.4); this.anotaSusto(); }
+  inicioCaca(a) { this.aprendeCorrer(); this.audio.loop('chase', 'caca_trilha', 0.7, { fade: 0.25 }); this.sfx('puxafaca', a.x, a.y + 1.2, a.z, 1.1); this.sfx('gargalhada', a.x, a.y + 1.5, a.z, 0.9, { delay: 0.3 }); this.audio.play('sting2', { vol: 0.8 }); this.fx.hit(0.3); this.fx.shake(0.4); this.feito.cacou = true; }
+  fimCaca() { this.audio.end('chase', 5.5); /* a música vai embora aos poucos */ this.anotaSusto(); }
   sumiu() { this.feito.fugiu = true; if (this.pendente) this.fundo((function* (h) { yield 2; if (h.pendente) h.salva(); })(this)); }
   // na perseguição, quem é visto entrando num esconderijo é arrancado de lá; quem é achado na busca, também
   morre(a, como) {
@@ -357,7 +360,7 @@ export class Historia {
     this.world.gavetas.update(dt, this);
     // medo: perto dela a imagem e o som apertam
     const c = this.cac, D = c.on && c.modo !== 'fora' ? c.dist : 99; this.medo += (clamp(1 - (D - 1) / 9, 0, 1) * (this.emCaca ? 1 : 0.75) - this.medo) * (1 - Math.exp(-dt * 4)); if (jogo && this.barulho && !this.emCaca && !this.jogando() && (this.prox -= dt) < 0 && !S.reading) { this.evento(); this.prox = R(13, 30); }
-    if (jogo) this.passaEspelho(); if ((this.somT -= dt) <= 0) { this.somT = 0.4; this.ambiente(); } if (this.E.cap === 6 && jogo) this.sussurra(dt); this.cel.forte = !this.E.lanterna; this.cel.perto = me.status === 'hidden'; this.cel.fala = this.falando && this.cel.estado === 'ligacao'; this.cel.update(dt, this.cam, me.light && !this.breu && this.luzK > 0.1);
+    if (jogo) { this.passaEspelho(); this.falhas(dt); this.resmunga(dt); } if ((this.somT -= dt) <= 0) { this.somT = 0.4; this.ambiente(); } if (this.E.cap === 6 && jogo) this.sussurra(dt); this.cel.forte = !this.E.lanterna; this.cel.perto = me.status === 'hidden'; this.cel.fala = this.falando && this.cel.estado === 'ligacao'; this.cel.update(dt, this.cam, me.light && !this.breu && this.luzK > 0.1);
   }
   ambiente() {
     const { audio, me, E } = this, cine = this.S.mode === 'cine', p = this.cam.position, fora = !H.dentro(p.x, p.y, p.z), r = H.roomAt(p.x, p.z, p.y - 1.4), l = H.levelOf(p.y - 1.4), mal = E.cap > 2 && !this.world.morning; audio.lugar(fora ? 'fora' : l < 0 ? 'porao' : l > 1 ? 'sotao' : r?.floor === 'ladrilho' ? 'duro' : r?.id?.startsWith('corredor') ? 'corredor' : 'quarto');
@@ -379,4 +382,4 @@ export class Historia {
   eu(x, y, z, yaw = 0) { Object.assign(this.me, { entra: null, cama: null, x, y, z, yaw, pitch: 0, vx: 0, vz: 0, eye: H.EYE }); }
   aqui(x, y, z, yaw) { const p = this.E.pos; if (p) this.eu(...p); else this.eu(x, y, z, yaw); this.E.pos = null; }
 }
-for (const m of [CENAS, NOITES, SUSTOS, PARANOIA, JANELA, MENINA, CASINHA, PROCURA, RITUAL, ESPELHO, PALMAS, ACORDAR]) Object.defineProperties(Historia.prototype, Object.getOwnPropertyDescriptors(m)); // com os getters
+for (const m of [CENAS, NOITES, SUSTOS, PARANOIA, JANELA, MENINA, CASINHA, PROCURA, RITUAL, ESPELHO, PALMAS, ACORDAR, AGONIA, AMIGO]) Object.defineProperties(Historia.prototype, Object.getOwnPropertyDescriptors(m)); // com os getters

@@ -116,7 +116,7 @@ export class Cacadora extends Ator {
   comeca(t = 6) { this.furia = 0; this.livre = false; this.some(); this.modo = 'dutos'; this.t = t; this.rasto = null; }
   solta(x, y, z, seg = 24, espera) { this.por(x, y, z); this.cacar(seg, espera); }
   fala(ids, chance = 1) { if (Math.random() < chance && this.h.t > (this.ft || 0)) { this.ft = this.h.t + 9; this.h.fala(um(ids), this, 1); } }
-  cacar(seg, espera = 1.9) { this.modo = 'caca'; this.larga = espera; this.brincou = false; this.para(); this.pressa = true; this.limite = seg ?? R(14, 20); this.durou = 0; this.visto = 0; this.rt = 0; this.aviso = 1; this.p.segura('faca'); this.face = this.furia ? 'grito' : 'riso'; this.h.inicioCaca(this); }
+  cacar(seg, espera = 1.9) { this.modo = 'caca'; this.larga = espera; this.brincou = false; this.berroAte = 0; this.bt = R(0.8, 2.2); this.para(); this.pressa = true; this.limite = seg ?? R(14, 20); this.durou = 0; this.visto = 0; this.rt = 0; this.aviso = 1; this.p.segura('faca'); this.face = this.furia ? 'grito' : 'riso'; this.h.inicioCaca(this); }
   // te alcançou cedo demais: matar agora não teria graça. Ela ri e deixa você passar, uma vez por perseguição
   brinca() { const h = this.h; this.brincou = true; this.larga = this.durou + 2.3; this.para(); this.p.segura('faca'); this.face = 'riso'; h.fx.shake(0.7); h.fx.hit(0.4); h.audio.play('sting4', { vol: 0.6 }); h.sfx('riscafaca', this.x, this.y + 1.1, this.z, 0.8); this.ft = 0; this.fala(['k9']); }
   get dist() { const m = this.h.me; return Math.hypot(this.x - m.x, (this.y - m.y) * 1.6, this.z - m.z); }
@@ -136,7 +136,7 @@ export class Cacadora extends Ator {
       this.visto = ve ? 0 : this.visto + dt; if (ve) this.ultimo = { x: m.x, y: m.y, z: m.z }; const cansou = this.durou > this.limite; this.vel = this.durou < this.larga + 1.4 ? 2.2 : cansou ? 2.0 : 2.62 + 0.5 * clamp((D - 2.5) / 5, 0, 1); if (this.furia) this.vel *= 1.24; /* depois de se ver no espelho */ this.anda = 'correFaca'; this.fim = 'andaFaca'; if (D < 0.98 && !morto && this.durou >= this.larga && Math.abs(this.y - m.y) < 1.2) { if (this.durou < 3.2 && !this.brincou) this.brinca(); else h.morre(this); return; }
       if (morto) { if (this.viuEsconder) { const e = m.hide; if (Math.hypot(this.x - e.ex, this.z - e.ez) < 1.7 && Math.abs(this.y - e.l * 3) < 0.6 && H.los({ x: this.x, y: this.y, z: this.z }, { x: e.ex, y: e.l * 3, z: e.ez }, h.world.isOpen)) { h.fimCaca(); h.visita('confere', this, { achar: true, rapido: true }); return; } this.ultimo = { x: e.ex, y: e.l * 3, z: e.ez }; } else if (this.visto > 1.2) { this.procura(); return; } }
       if (this.durou < this.larga) { this.rota = null; this.anim = 'andaFaca'; this.virar(m.x, m.z); return; } // para, ri e puxa a faca: é a chance de correr
-      if ((this.rt -= dt) <= 0) { this.rt = 0.28; const a = this.visto < 1.8 && !morto ? m : this.ultimo || m; this.traca(a.x, a.y, a.z); if (this.rota) this.anim = this.anda; }
+      h.berra(this, dt); if ((this.rt -= dt) <= 0) { this.rt = 0.28; const a = this.visto < 1.8 && !morto ? m : this.ultimo || m; this.traca(a.x, a.y, a.z); if (this.rota) this.anim = this.anda; }
       if (cansou && D > 1.7) { this.foge(); return; } if (this.visto > 5) { this.procura(); return; } if (this.durou > 5) this.fala(['k3', 'k9', 'k8'], dt * 0.16); return;
     }
     if (this.modo === 'sobe') { this.sobe(dt); return; }

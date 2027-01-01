@@ -2,7 +2,7 @@
 // Mudou uma fala? Rode de novo: node tools/falas.mjs <pasta> e tools/falas.ps1, tools/sons2.py (ver README).
 
 // id: [quem, voz em inglês, legenda, efeito]
-// quem: E Ethan, A Ashley, O a outra, P policial. efeito: n no cômodo, t telefone, s sussurro, v voz de dentro da cabeça
+// quem: E Ethan, A Ashley, O a outra, P policial, R Ryan. efeito: n no cômodo, t telefone, s sussurro, v voz de dentro da cabeça
 // em cima de um barril, no pé da escada do porão
 export const LANTERNA = { x: 12.9, y: -2.06, z: 11.36 };
 export const FALAS = {
@@ -163,6 +163,29 @@ export const FALAS = {
   // final da fuga
   u1: ['E', 'I ran until I couldn\'t hear her anymore.', 'Eu corri até não ouvir mais a voz dela.', 'v'],
   u2: ['E', 'I never went back. Nobody ever found Ashley.', 'Nunca mais voltei. Ninguém nunca encontrou a Ashley.', 'v'],
+  // a lanterna falhando e o que ele resmunga sozinho
+  la1: ['E', 'Ah... not now. Come on.', 'Ah... agora não. Vai.', 'v'],
+  la2: ['E', 'Please, don\'t stop working now.', 'Por favor, não para de funcionar agora.', 'v'],
+  la3: ['E', 'If you shut down, everything between us is over.', 'Se você apagar, acabou tudo entre a gente.', 'v'],
+  re1: ['E', 'Please, God, get me out of here.', 'Por favor, meu Deus, me tira daqui.', 'v'],
+  // a ligação de Ryan (amigo.js)
+  ry1: ['R', 'Ethan! Bro! Where are you guys? This party is insane!', 'Ethan! Cara! Cadê vocês? Essa festa tá insana!', 't'],
+  ra1: ['E', 'Ryan? Ryan, keep your voice down.', 'Ryan? Ryan, fala baixo.', 'v'],
+  ry2: ['R', 'What? I can\'t hear you, man! Where\'s Ash? Put her on!', 'Quê? Não tô te ouvindo, cara! Cadê a Ash? Passa pra ela!', 't'],
+  ra2: ['E', 'Listen to me. Something\'s wrong with Ash. She\'s trying to kill me.', 'Me escuta. Tem alguma coisa errada com a Ash. Ela tá tentando me matar.', 'v'],
+  ry3: ['R', 'Okay, okay. Good one. What is it this time? Another prank?', 'Tá, tá. Essa foi boa. O que é dessa vez? Outra pegadinha?', 't'],
+  ra3: ['E', 'It\'s not a prank. She has a knife. I\'m hiding, and she\'s looking for me.', 'Não é pegadinha. Ela tá com uma faca. Eu tô escondido, e ela tá me procurando.', 'v'],
+  ry4: ['R', 'Wait. Are you serious? Hold on, I\'m going outside.', 'Peraí. É sério? Espera, eu vou lá pra fora.', 't'],
+  ry5: ['R', 'Okay. Talk to me. Did you call the police?', 'Pronto. Fala comigo. Você ligou pra polícia?', 't'],
+  ra4: ['E', 'I tried. She was the one who answered.', 'Eu tentei. Quem atendeu foi ela.', 'v'],
+  ry6: ['R', 'What? Ethan, that doesn\'t make any sense.', 'Quê? Ethan, isso não faz sentido nenhum.', 't'],
+  ra5: ['E', 'I know it doesn\'t. But that\'s not her anymore.', 'Eu sei que não faz. Mas aquela não é mais ela.', 'v'],
+  ry7: ['R', 'Stay where you are. I\'m coming over.', 'Fica onde você está. Eu tô indo praí.', 't'],
+  ra6: ['E', 'No! Don\'t come alone. It\'s too dangerous.', 'Não! Não vem sozinho. É perigoso demais.', 'v'],
+  ry8: ['R', 'Then I won\'t be alone. I have two friends here with me. All three of us are coming.', 'Então eu não vou sozinho. Tem dois amigos aqui comigo. Vamos nós três.', 't'],
+  ra7: ['E', 'Please, hurry. And Ryan... if she opens the door, don\'t believe her. Even if she\'s smiling.', 'Por favor, vem rápido. E, Ryan... se ela abrir a porta, não acredita nela. Nem se ela estiver sorrindo.', 'v'],
+  ry9: ['R', 'Just stay alive, man. We\'re on our way.', 'Só fica vivo, cara. A gente tá a caminho.', 't'],
+  ra8: ['E', 'She\'s here. I have to go.', 'Ela tá aqui. Eu preciso desligar.', 'v'],
   u3: ['O', 'Ready or not, here I come.', 'Pronto ou não, lá vou eu.', 't'],
 };
 
@@ -235,6 +258,11 @@ export const LUGARES = {
   xicara: [[3.55, 0.762, 3.6], [1.45, 1.438, 0.33, 'cozinha_armarioAereo_2']], sino: [[12.9, 0.786, 9.9], [15.6, 0.102, 9.216, 'jantar_cristaleira_p1']], geleia: [[14.05, 0.98, 3.75], [4.85, 1.438, 0.33, 'cozinha_armarioAereo2_1']], ferro: [[10.3, 0.872, 0.42]], pregadores: [[11.95, 0.002, 3.05], [12.3, 0.002, 1.25]],
   escova: [[11.2, 3.022, 4.58, 'banheiro2_pia_1'], [14.24, 0.852, 0.36]], tesoura: [[17.58, 3.79, 6.13, 'hospedes_comoda_gD'], [19.05, 3.831, 0.5]], sapatilha: [[21.9, 3.568, 10.5], [17.0, 3.15, 5.88, 'hospedes_comoda_pE']], lamparina: [[12.2, -2.138, 11.5], [3.6, -2.238, 4.2]], regador: [[18.1, 0.932, -10.55], [20.6, 3.002, 13.1]],
 };
+
+// falas que entram sozinhas, desde que o áudio exista. QUEIXAS: a lanterna piscando, ou apagada. RESMUNGOS: escondido e sozinho, ou logo depois de um susto. NA_PAUSA: dela, as que Ashley sussurra com o jogo parado; enquanto não chegam, antes e cedo (capítulo 2)
+export const QUEIXAS = { pisca: ['la2', 'la3'], apagou: ['la1'] };
+export const RESMUNGOS = { escondido: ['re1'], depois: ['re1'] };
+export const NA_PAUSA = { dela: ['ps1', 'ps2', 'ps3', 'ps4', 'ps5', 'ps6'], antes: ['c2i', 'k4', 'k7', 'k5'], cedo: ['c2i'] };
 
 // quartos que a história tranca no capítulo 2, até Ethan achar cada chave
 export const BUSCA = ['despensa', 'escritorio', 'banheiro', 'infancia'];

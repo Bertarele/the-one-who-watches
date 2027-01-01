@@ -294,7 +294,7 @@ export const CENAS = {
     const { me, E, cel, fx, cac: C } = this; this.world.setMood(2); this.esconde = true; this.destranca(...H.DOORS.map((d) => d.id)); if (!E.f.c6) E.casa = false; this.luzes(null); this.sagaz = true; this.aqui(8, 0, 13.6, 0); fx.unfade(1.6);
     if (!E.f.c6) { E.f.c6 = 1; this.fundo((function* (h) { yield 3; cel.msg('Destranquei tudo. Agora é justo.'); })(this)); }
     if (!this.tem(10)) { this.obj('Suba até o sótão.'); this.barulho = true; this.prox = 14; const p = this.bilhete(10); await this.ate(() => this.tem(10) || (H.levelOf(me.y) === 2 && this.veVoce(5, 6.5, 10, 0.6, 9))); if (!this.tem(10)) await this.fala('t1'); await p; await this.w(0.4); this.salva(); }
-    for (const o of Object.keys(OBJETOS)) if (!E.itens.includes(o)) this.poeObjeto(o); this.barulho = true; C.comeca(E.f.r6 ? 34 : 45); E.f.r6 = 1;
+    for (const o of Object.keys(OBJETOS)) if (!E.itens.includes(o)) this.poeObjeto(o); this.barulho = true; C.comeca(E.f.r6 ? 34 : 45); E.f.r6 = 1; if (!E.f.ryan) this.ryan().catch(() => {});
     this.dyn = () => this.alvosRitual(); if (await this.ritual()) await this.fimVolta(); else await this.fimVence();
   },
   poeObjeto(o, ja) {

@@ -300,4 +300,6 @@ export default {
   'Adega': 'Wine cellar',
   'Quartinho': 'Small room',
   'Escada do porão': 'Basement stairs',
+  'Fique escondido': 'Stay hidden',
+  'Ryan': 'Ryan',
 };

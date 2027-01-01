@@ -133,8 +133,6 @@ export function chave3D(n = 1) {
   }
   if (n > 1) { const a = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0011, 8, 30), lit(new THREE.MeshStandardMaterial({ color: '#85898e', roughness: 0.34, metalness: 0.5 }))); a.rotation.x = PI / 2 - 0.12; a.position.set(0, 0.0062, -0.0205); g.add(a); } return g;
 }
-// lanterna de metal, deitada. vidro = a lente
-export function lanterna3D() { const B = new Builder(), c = '#23262b'; B.cyl('metal', 0.017, 0.017, 0.15, 0, 0.026, 0.02, c, PI / 2, 0, 0, 20); for (let i = 0; i < 6; i++) B.cyl('liso', 0.0185, 0.0185, 0.006, 0, 0.026, 0.05 + i * 0.013 - 0.03, '#0f1013', PI / 2, 0, 0, 20); B.cyl('metal', 0.028, 0.018, 0.045, 0, 0.026, -0.075, c, -PI / 2, 0, 0, 24); B.cyl('metal', 0.0295, 0.0295, 0.012, 0, 0.026, -0.1, '#8b8f96', PI / 2, 0, 0, 24); B.cyl('liso', 0.024, 0.024, 0.004, 0, 0.026, -0.1065, '#dfe6ea', PI / 2, 0, 0, 24); B.cyl('metal', 0.0185, 0.0185, 0.012, 0, 0.026, 0.098, '#8b8f96', PI / 2, 0, 0, 20); B.box('liso', 0.012, 0.007, 0.022, 0, 0.0445, -0.03, '#a3231c'); return B.build(); }
 export function alicate3D() { const B = new Builder(); for (const s of [-1, 1]) { B.cyl('metal', 0.012, 0.012, 0.5, s * 0.053, 0.016, 0.24, '#7c1d18', PI / 2, 0, s * -0.16); B.cyl('liso', 0.016, 0.016, 0.15, s * 0.085, 0.016, 0.44, '#17171a', PI / 2, 0, s * -0.16); B.box('metal', 0.026, 0.018, 0.13, s * 0.013, 0.016, -0.06, '#4c4f54', 0, s * 0.16); } B.cyl('metal', 0.013, 0.013, 0.036, 0, 0.018, -0.02, '#9a9da2'); return B.build(); }
 export function faca3D() { const B = new Builder(); B.box('metal', 0.0025, 0.034, 0.19, 0, 0, -0.095, '#c9cdd2'); B.box('liso', 0.018, 0.027, 0.115, 0, 0.003, 0.057, '#1a1210'); return B.build(); }
 // o que ela derruba na cozinha
