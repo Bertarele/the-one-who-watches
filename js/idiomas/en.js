@@ -1,6 +1,7 @@
 // Inglês. As legendas das falas não ficam aqui: em inglês elas são a própria fala, em roteiro.js.
 export default {
   // ---------------------------------------------------------- olhar de perto: o que está escrito atrás e embaixo das coisas
+  'Chave da porta entre os quartos': 'Key to the door between the bedrooms',
   'Pegar o quadro': 'Take the picture down',
   '12 de março de 1974': 'March 12, 1974',
   'Vovó.\nFoi o vovô quem pintou.': 'Grandma.\nGrandpa painted it.',
@@ -260,7 +261,7 @@ export default {
   'Espelho de mão no inventário.': 'Hand mirror added to your inventory.',
   'Ela não enxerga. Esconda-se!': 'She can\'t see. Hide!',
   'Espelho de mão. Se Ash pegar você, ele pode atordoá-la uma única vez. Depois quebra.': 'Hand mirror. If Ash catches you, it can stun her one single time. Then it breaks.',
-  'A roda do mouse sobe e desce pelas conversas.': 'The mouse wheel scrolls through the conversations.',
+  'A roda do mouse troca de conversa.': 'Use the mouse wheel to switch conversations.',
   'para virar a página': 'to turn the page',
   'PASSAGEM RODOVIÁRIA': 'BUS TICKET',
   '1 adulto': '1 adult',

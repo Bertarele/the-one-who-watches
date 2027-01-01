@@ -103,7 +103,7 @@ export const COMODOS = {
   // ele acabou de ver por onde ela anda. Ela passa agora, por cima da cabeça dele
   async contoOficina() {
     const { E } = this; if (E.f.h_ofi) return; await this.ate(() => E.f.planta && this.sossegado('oficina')); E.f.h_ofi = 1; await this.w(1.5); const P = [[22.6, 1.0], [21.4, 2.6], [20.2, 3.9], [18.4, 4.6], [16.4, 5.0]];
-    for (let i = 0; i < P.length; i++) { const [x, z] = P[i]; this.sfx('duto' + (1 + (i % 3)), x, 2.72, z, 1.5, { ref: 2.8, livre: 1, muf: 2600 }); for (let k = 0; k < 16; k++) this.api.po?.add({ x: x + R(-0.4, 0.4), y: 2.7, z: z + R(-0.4, 0.4), vx: R(-0.06, 0.06), vy: -0.1, vz: R(-0.06, 0.06), g: 0.5, vida: 1.6, tam: R(0.004, 0.011), cor: [0.5, 0.45, 0.38], a: 0, piso: 0.01 }); await this.w(0.95); }
+    for (let i = 0; i < P.length; i++) { const [x, z] = P[i]; this.sfx('duto' + (1 + i), x, 2.72, z, 1.5, { ref: 2.8, livre: 1, muf: 2600 }); for (let k = 0; k < 16; k++) this.api.po?.add({ x: x + R(-0.4, 0.4), y: 2.7, z: z + R(-0.4, 0.4), vx: R(-0.06, 0.06), vy: -0.1, vz: R(-0.06, 0.06), g: 0.5, vida: 1.6, tam: R(0.004, 0.011), cor: [0.5, 0.45, 0.38], a: 0, piso: 0.01 }); await this.w(0.95); }
     await this.w(0.7); this.sfx('risobaixo', 16.3, 2.6, 5.1, 0.8, { ref: 2, livre: 1, muf: 2200 }); await this.w(1.2); this.fala('so5', null, 1);
   },
 

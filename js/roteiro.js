@@ -74,7 +74,6 @@ export const FALAS = {
   c2g: ['A', 'Cold. So cold. Now look up.', 'Frio. Tá muito frio. Agora olha pra cima.', 't'],
   c2h: ['E', 'All right, Ash. You win. I give up.', 'Tá bom, Ash. Você venceu. Eu desisto.', 'v'],
   c2i: ['A', 'Nobody gives up. That was your rule.', 'Ninguém desiste. A regra era sua.', 't'],
-  c2j: ['E', 'Is that her? In the yard?', 'É ela? No quintal?', 'v'],
   c2k: ['E', 'There were three mannequins in here.', 'Tinha três manequins aqui.', 'v'],
   // capítulo 3
   c3a: ['O', 'Don\'t look back.', 'Não olhe para trás.', 's'],
@@ -236,7 +235,7 @@ export const BILHETES = [
   { id: 1, d: 1, x: 5.6, y: 1.36, z: 0.79, parede: 0, t: 'Minha vez!\n\nEu me escondo,\nvocê procura.\n\nComeça onde tudo entra\nsujo e sai limpinho.\n\nMenos você.  — Ash', o: 'Descubra de que lugar ela está falando.' },
   { id: 2, d: 1, x: 11.05, y: 0.9, z: 0.45, t: 'Você grita mais\nfino do que eu.\n\nE nem terminou\no seu pão.\n\nTão mal-educado.', o: 'Procure o que ela escondeu.' },
   { id: 3, d: 1, x: 11.0, y: 4.18, z: 5.08, parede: 0, t: 'Quase! Você pisa\ntão pesado.\n\nO baú só abre com\no nome que você usa\nquando quer que\neu te perdoe.', o: 'Use as chaves do andar de cima.' },
-  { id: 4, d: 0, x: 19.5, y: 3.975, z: 0.556, parede: 0, grande: 1, lado: 0.2, t: 'NÃO OLHE\nPARA TRÁS', o: '' },
+  { id: 4, d: 0, x: 19.4, y: 3.848, z: 0.615, virado: 1, grande: 1, lado: 0.2, t: 'NÃO OLHE\nPARA TRÁS', o: '' },
   { id: 5, d: 1, x: 7.62, y: 1.5, z: 11.86, parede: 2, t: 'Escondi as chaves.\nTodas.\n\nVocê me assustou\ntrês vezes hoje.\nEu contei.\n\nSe você parar de\nprocurar, eu começo.', o: '' },
   { id: 6, d: 1, x: 9.62, y: -1.15, z: 5.25, parede: 1, t: 'Regra 3: quem apaga\na luz é quem manda.\n\nPode acender.\nEu apago de novo.\n\nAntes de subir,\nesquenta a mão.', o: 'Abra a garagem.' },
   { id: 7, d: 1, x: 19.35, y: 0.95, z: 7.55, capo: 1, t: 'Ia embora de carro?\nSem se despedir?\n\nQue engraçado.\nEu também ia.\n\nA outra chave mora\nna menor casa\nque a gente tem.', o: 'Escute. Tem alguém tocando.' },
@@ -272,6 +271,7 @@ export const CHAVES = {
   escritorio: { n: 'Chave do escritório', abre: ['escritorio', 'ligacao'], x: 12.5, y: 0.805, z: 8.86 },
   infancia: { n: 'Chave do quarto de criança', abre: ['infancia', 'ligacao2'], x: 0.93, y: 3.536, z: 3.6, em: 'escritorio_escrivaninha_2' },
   cima: { n: 'Chaves do andar de cima', abre: ['varanda', 'hospedes', 'atelie'], x: 11.0, y: 3.115, z: 5.42 },
+  passagem: { n: 'Chave da porta entre os quartos', abre: ['ligacao3'], atalho: 1, x: 20.8, y: 3.014, z: 3.95 }, // cai do bolso dela no ateliê. Não é obrigatória: abre um atalho, bem na hora da contagem
   garagem: { n: 'Chave da garagem', abre: ['garagem'], x: 14.8, y: -2.33, z: 2.7, prego: 0 },
   oficina: { n: 'Chave da oficina', abre: ['oficina'], x: 15.19, y: 3.124, z: 6.3 },
   biblioteca: { n: 'Chave da biblioteca', abre: ['biblioteca'], x: 14.9, y: 0.67, z: 7.3 },

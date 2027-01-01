@@ -9,7 +9,7 @@ export const EYE = 1.62;
 export const EYE_CROUCH = 0.95;
 export const PLAYER_R = 0.27;
 
-export const SPEED = { walk: 1.85, run: 4.5, crouch: 1.15 };
+export const SPEED = { walk: 1.85, trote: 3.1, run: 4.5, crouch: 1.15 };
 
 // ---------------------------------------------------------------- paredes
 // [nível, x1, z1, x2, z2, aberturas]; abertura: { k: porta|arco|janela, c, w, id }

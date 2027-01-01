@@ -1,6 +1,7 @@
 // Espanhol neutro, com "tú".
 export default {
   // ---------------------------------------------------------- olhar de perto: o que está escrito atrás e embaixo das coisas
+  'Chave da porta entre os quartos': 'Llave de la puerta entre los cuartos',
   'Pegar o quadro': 'Descolgar el cuadro',
   '12 de março de 1974': '12 de marzo de 1974',
   'Vovó.\nFoi o vovô quem pintou.': 'La abuela.\nLa pintó el abuelo.',
@@ -101,7 +102,6 @@ export default {
   'Frio. Tá muito frio. Agora olha pra cima.': 'Frío. Muy frío. Ahora mira hacia arriba.',
   'Tá bom, Ash. Você venceu. Eu desisto.': 'Está bien, Ash. Tú ganas. Me rindo.',
   'Ninguém desiste. A regra era sua.': 'Nadie se rinde. Esa regla era tuya.',
-  'É ela? No quintal?': '¿Es ella? ¿En el patio?',
   'Tinha três manequins aqui.': 'Aquí había tres maniquíes.',
   'Não olhe para trás.': 'No mires atrás.',
   'Se esconde, Ethan. Eu vou contar até dez.': 'Escóndete, Ethan. Voy a contar hasta diez.',
@@ -423,7 +423,7 @@ export default {
   'Espelho de mão no inventário.': 'Espejo de mano en el inventario.',
   'Ela não enxerga. Esconda-se!': 'No puede ver. ¡Escóndete!',
   'Espelho de mão. Se Ash pegar você, ele pode atordoá-la uma única vez. Depois quebra.': 'Espejo de mano. Si Ash te atrapa, puede aturdirla una sola vez. Después se rompe.',
-  'A roda do mouse sobe e desce pelas conversas.': 'La rueda del ratón recorre las conversaciones.',
+  'A roda do mouse troca de conversa.': 'La rueda del ratón cambia de conversación.',
   'para virar a página': 'para pasar la página',
   'PASSAGEM RODOVIÁRIA': 'BILLETE DE AUTOBÚS',
   '1 adulto': '1 adulto',

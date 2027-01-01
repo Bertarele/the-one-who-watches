@@ -72,12 +72,13 @@ export class Pegada {
   // exame: { abre(q) } quando dá para olhar de perto antes de guardar. so: a bolsa está cheia, só dá para olhar e devolver
   comeca(c, me, use, { pressa, mao, som, olhar, so }) {
     if (this.q) return; const m = c.m, e = COISAS[c.pega] || COISAS.perfume, n = mao || 'R', G = new V3(...e.g); if (n === 'L') G.applyMatrix4(espelho(e.sim || e.palma)); m.updateWorldMatrix(true, false);
-    const alvo = G.clone().applyMatrix4(m.matrixWorld), dx = alvo.x - me.x, dz = alvo.z - me.z, d = Math.hypot(dx, dz) || 1e-3, alt = alvo.y - me.y, baixo = alt < 0.42, perto = baixo ? 0.4 : alt < 1.1 ? 0.42 : 0.46, v = pressa ? 1.75 : 1; let a = [me.x, me.z];
+    const alvo = G.clone().applyMatrix4(m.matrixWorld), dx = alvo.x - me.x, dz = alvo.z - me.z, d = Math.hypot(dx, dz) || 1e-3, alt = alvo.y - me.y, baixo = alt < 0.42, perto = baixo ? 0.4 : alt < 1.1 ? 0.42 : alt > 1.5 ? 0.36 : 0.46, v = pressa ? 1.75 : 1; let a = [me.x, me.z];
     // o passo até o objeto: para onde os móveis deixam chegar
     if (d > perto) { let [x, z] = a; const N = Math.ceil((d - perto) / 0.05); for (let i = 0; i < N; i++) { const r = Math.hypot(alvo.x - x, alvo.z - z); if (r <= perto) break; const w = Math.min(0.05, r - perto); [x, z] = H.collide(x + ((alvo.x - x) / r) * w, z + ((alvo.z - z) / r) * w, me.y, H.PLAYER_R - 0.03, this.world.passa); } a = [x, z]; }
     const L = Math.hypot(a[0] - me.x, a[1] - me.z), T = clamp(L / 1.9, 0.12, 0.85), dd = Math.hypot(alvo.x - a[0], alvo.z - a[1]);
     // quanto o tronco precisa dobrar para o braço alcançar
-    let b = 0; for (; b < 1.05; b += 0.03) { const x = 0.34 * Math.sin(b), y = (baixo ? 0.76 : 1.42) - 0.45 * (1 - Math.cos(b)); if (Math.hypot(dd - x, y - alt, 0.15) < 0.54) break; }
+    // o que está do ombro para cima ele alcança de pé, só esticando o braço: dobrar o tronco o afastaria
+    const dobraMax = alt > 1.3 ? 0.09 : 1.05; let b = 0; for (; b < dobraMax; b += 0.03) { const x = 0.34 * Math.sin(b), y = (baixo ? 0.76 : 1.42) - 0.45 * (1 - Math.cos(b)); if (Math.hypot(dd - x, y - alt, 0.15) < 0.54) break; }
     const pega = Math.max(T * 0.9 + 0.16, baixo ? 0.8 : 0.46) + b * 0.12, sobe = pega + 0.15, alto = sobe + (baixo ? 0.72 : 0.56), fim = alto + e.olha, guarda = fim + (e.fim ? 0.3 : 0.55);
     this.q = { c, m, e, n, G, alvo, use, som, v, T, a, b, baixo, pega, sobe, alto, fim, guarda, livre: e.fim === 'usa' ? guarda : fim + 0.08, u: 0, de: [me.x, me.z], era: me.crouch, p0: m.position.clone(), q0: m.quaternion.clone(), w0: m.getWorldQuaternion(new Q()), rel: naMao(e, n, new Q()), brilho: m.children.filter((o) => o.isSprite), luzinha: m.userData.realce, luz0: m.userData.realce?.value, olhar: !pressa && !e.fim && olhar, so, k: 0, yaw: Math.atan2(-dx, -dz), dir: new V3(dx / d, 0, dz / d) };
   }

@@ -186,14 +186,14 @@ export const SUSTOS = {
   },
   // a tesoura de costura na mão dela: cabos no punho, lâminas para fora
   daTesoura(p) { if (p.tesoura) return; const g = new THREE.Group(), m = MODELOS.tesoura(0.15); m.rotation.set(0, -PI / 2, 0); m.scale.setScalar(1.45); m.position.set(0.082, 0, 0); m.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.add(m); g.visible = false; g.position.set(...PEGA.tesoura.p); g.quaternion.set(...PEGA.tesoura.q); p.j.haR.add(g); p.tesoura = g; },
-  // NÃO OLHE PARA TRÁS. Ele guarda o papel e a cabeça vira sozinha para a porta. Quando anda até ela, ela bate e não abre mais: só resta se virar.
+  // NÃO OLHE PARA TRÁS. Ele larga o papel e vai embora. Quando está chegando na porta, ela bate e não abre mais: só resta se virar.
   // Ashley está atrás dele com a tesoura. Ela corre para cima dele e não encosta: ele cai sentado, ela passa do lado, arromba a porta e some
   async naoOlhe() {
     const { me, audio, fx, world, cam, cac: C, cel } = this, D = H.DOOR_BY_ID.atelie, v = cam.position.clone(), cabeca = () => C.p.cara.getWorldPosition(v), dentro = () => this.sala === 'atelie' && me.status === 'alive', daPorta = () => Math.hypot(me.x - D.x, me.z - D.z), travas = this.fechadas;
     this.esconde = false; this.obj(''); await this.ate(() => dentro() && !this.S.reading && !me.preso && !this.exame?.a && !this.revelando); await this.w(0.3);
-    if (!world.isOpen('atelie')) { world.setDoor('atelie', true, 0.9, { x: D.x, z: D.z - 1 }); this.sfx('creak2', D.x, 4, D.z, 1, { ref: 3 }); } // ele tinha fechado: ela se abre devagar enquanto ele se vira
-    this.forca = { x: D.x, y: 4.35, z: D.z, k: 4.4 }; await this.ate(() => this.veVoce(D.x, 4.35, D.z, 0.14, 12), 1.2); await this.w(0.3); this.forca = null; audio.loop('peito', 'heart', 0.3, { fade: 2 });
-    const t1 = this.t, x0 = me.x, z0 = me.z; await this.ate(() => dentro() && !this.S.reading && ((this.t - t1 > 0.3 && daPorta() < 3.3 && Math.hypot(me.x - x0, me.z - z0) > 0.5) || this.t - t1 > 12));
+    if (!world.isOpen('atelie')) { world.setDoor('atelie', true, 0.9, { x: D.x, z: D.z - 1 }); this.sfx('creak2', D.x, 4, D.z, 1, { ref: 3 }); } // ele tinha fechado: ela se abre devagar
+    // a câmera é dele o tempo todo. Ele lê, larga o papel e anda até a porta: ela só bate quando ele está chegando
+    audio.loop('peito', 'heart', 0.3, { fade: 2 }); await this.ate(() => dentro() && !this.S.reading && !this.exame?.a && daPorta() < 1.85 && me.z < D.z - 0.3);
     // a porta
     this.fechadas = new Set([...(travas || []), 'atelie']); this.fecha('atelie', 'slam'); audio.play('impacto', { vol: 0.45 }); audio.play('arfada', { vol: 0.7, delay: 0.1 }); fx.hit(0.35); fx.shake(1); this.luzes([]); world.setMood(1); audio.loop('peito', 'heart', 0.7, { fade: 0.4 });
     // enquanto ele não olha, ela está sempre atrás dele, e a tesoura abre e fecha
@@ -203,7 +203,7 @@ export const SUSTOS = {
       if (this.sala !== 'atelie') { if (++fora > 45) return true; } else fora = 0; // ficou do lado de fora: a porta destranca e a cena acaba sem ela
       if (!C.on || !this.veAtor(C, 1.15, 20)) { const d = Math.hypot(C.x - me.x, C.z - me.z); if (!C.on || d > 3.4 || d < 1.7 || !H.los(me, C, world.isOpen)) { const p = lugar(); if (p) C.por(p[0], 3, p[1]).faz('idle', 'neutro'); } } if (C.on) C.yaw = Math.atan2(me.x - C.x, me.z - C.z);
       if (this.t > corta && C.on) { n++; this.sfx('tesoura', C.x, 4.2, C.z, 0.8 + n * 0.12, { ref: 2.4, rate: R(0.94, 1.05) }); corta = this.t + Math.max(0.75, 1.9 - n * 0.2); if (n === 3) this.fala('c3a', C).catch(() => {}); }
-      return C.on && dentro() && (this.veAtor(C, 0.6, 20) || this.t - t2 > 15);
+      return C.on && dentro() && (this.veAtor(C, 0.6, 20) || this.t - t2 > 22);
     });
     if (!dentro() || !C.on) { this.fechadas = travas; C.some(); C.p.segura(null); C.vol = 0.75; this.luzes(null); audio.end('peito', 3); this.esconde = true; return; }
     // onde ele vai cair (fora do caminho dela) e por onde ela passa até a porta
@@ -213,16 +213,16 @@ export const SUSTOS = {
     // os olhos dos dois se encontram, e ela já vem
     me.preso = true; me.crouch = me.run = false; cel.mostra(false); const olha = (this.forca = { get yaw() { cabeca(); return Math.atan2(-(v.x - cam.position.x), -(v.z - cam.position.z)); }, get pitch() { cabeca(); return clamp(Math.atan2(v.y - 0.1 - cam.position.y, Math.hypot(v.x - cam.position.x, v.z - cam.position.z)), -0.5, 0.95); }, x: 0, y: 0, z: 0, k: 15 }), luz = this.lampada(me.x, 4.9, me.z, 3.2, [0.86, 0.92, 1], 0.5); this.ilumina(C, me.light ? 0.3 : 0.6);
     C.face = 'riso'; C.encara = true; await this.ate(() => this.veAtor(C, 0.3, 20), 0.35); await this.w(0.16); audio.play('jumpscare3', { vol: 1.5 }); audio.play('scream', { vol: 1 }); audio.assustou = true; fx.hit(0.7); fx.shake(1.3); this.api.fov(64); C.face = 'grito'; C.vol = 1.2; C.pressa = true;
-    C.curva([[...lado, 5.2], [D.x, 4.75, 4.6], [D.x, 6.0, 5.6], [D.x, 7.3, 5.8]], { vel: 3.6, anim: 'correFaca' }).catch(() => {}); await this.ate(() => C.dist < 2.3, 0.3);
+    C.curva([[...lado, 5.2], [D.x, 4.75, 4.6], [D.x, 6.0, 5.6], [18.7, 7.2, 5.8], [17.7, 8.6, 5.8]], { vel: 3.6, anim: 'correFaca' }).catch(() => {}); this.fundo((function* (h) { yield () => C.z > 3.9 || C.chegou; h.derrubaChave('passagem', C.x, 3.95, C.z); })(this)); await this.ate(() => C.dist < 2.3, 0.3);
     const t0 = this.t, giro = me.yaw + PI + Math.atan2(Math.sin(frente - me.yaw - PI), Math.cos(frente - me.yaw - PI)), b = (me.cama = { t: 0, k: 0, linhas: caiSentado(me.x, me.z, fx1, fz1, me.yaw + PI, giro), luz: me.light }); let vai = 0; audio.play('arfada', { vol: 1.1 }); this.sfx('pano', me.x, 3.8, me.z, 0.7);
-    const larga = this.fundo((function* () { for (;;) { const t = this.t - t0; b.k = Math.min(1, t / 0.14); b.t = vai ? Math.min(CHAO.fim, CHAO.fica + this.t - vai) : Math.min(CHAO.fica, t); b.tomba = 0.16 * S((t - 0.2) / 0.3) * (1 - S((t - 0.9) / 0.9)); this.olhos = t > CHAO.bate && t < CHAO.bate + 2.8 ? { fecha: 0, turva: 0.55 * (1 - S((t - CHAO.bate) / 2.8)) } : null; yield null; } }).call(this));
+    const larga = this.fundo((function* () { for (;;) { const t = this.t - t0; b.k = Math.min(1, t / 0.14); b.t = vai ? Math.min(CHAO.fim, CHAO.fica + (this.t - vai) * 1.3) : Math.min(CHAO.fica, t); b.tomba = 0.16 * S((t - 0.2) / 0.3) * (1 - S((t - 0.9) / 0.9)); this.olhos = t > CHAO.bate && t < CHAO.bate + 2.8 ? { fecha: 0, turva: 0.55 * (1 - S((t - CHAO.bate) / 2.8)) } : null; yield null; } }).call(this));
     // a porta se escancara quando ela chega nela
     this.fundo((function* (h) { yield () => C.z > D.z - 1.05 || C.chegou; h.fechadas = travas; world.setDoor('atelie', true, 'burst', { x: D.x, z: D.z - 1 }); h.sfx('door_burst', D.x, 4, D.z, 0.8); fx.shake(0.8); })(this));
     await this.w(CHAO.bate); audio.play('fall', { vol: 1.5 }); fx.shake(1.7); this.api.fov(74); this.sfx('tesoura', C.x, 4.3, C.z, 1.5, { ref: 3, rate: 0.85 }); await this.ate(() => Math.hypot(C.x - lado[0], C.z - lado[1]) < 0.4 || C.z > lado[1] || C.chegou, 1); C.face = 'riso'; olha.k = 8; await this.w(0.3); C.encara = false; me.arfa = 15;
     await this.ate(() => C.chegou || C.z > 6.6, 2.5); this.sfx('gargalhada', C.x, 4.5, C.z, 0.9, { ref: 3.2 }); this.corre(C, null, { vel: 5.4, anim: 'correFaca', quieta: 1 }).then(() => { C.p.segura(null); C.pressa = false; C.vol = 0.75; }, () => {}); this.murcha((k) => { luz.cur = 0.5 * (1 - k); }, 1.6);
     // sozinho no chão. Ele ainda olha a porta balançando, e se levanta
-    this.forca = { x: D.x, y: 4.2, z: D.z, k: 3.4 }; await this.w(0.9); this.ilumina(); vai = this.t; this.sfx('pano', me.x, 3.4, me.z, 0.5, { delay: 0.4 }); await this.w(0.5); this.forca = { yaw: me.yaw, pitch: -0.12, k: 2 }; await this.w(CHAO.fim - CHAO.fica - 0.5); larga(); this.olhos = null; this.forca = null; me.eye = H.EYE; b.solta = true; me.preso = false; this.extras = this.extras.filter((q) => q !== luz);
-    this.fundo((function* (h) { yield () => h.contando || h.sala !== 'atelie'; h.luzes(null); })(this)); this.fundo((function* () { yield 5; audio.end('peito', 3); })()); await this.ate(() => !C.on, 6); this.esconde = true; await this.w(2.5);
+    this.forca = { x: D.x, y: 4.2, z: D.z, k: 3.4 }; await this.w(0.7); this.ilumina(); vai = this.t; audio.play('ofego', { vol: 0.85 }); audio.loop('peito', 'heart', 0.85, { fade: 0.4 }); this.sfx('pano', me.x, 3.4, me.z, 0.6, { delay: 0.2 }); fx.shake(0.25); await this.w(0.4); this.forca = { yaw: me.yaw, pitch: -0.12, k: 2 }; await this.w((CHAO.fim - CHAO.fica) / 1.3 - 0.4); larga(); this.olhos = null; this.forca = null; me.eye = H.EYE; b.solta = true; me.preso = false; me.arfa = 15; this.extras = this.extras.filter((q) => q !== luz); this.aprendeCorrer(); /* logo ela conta até dez: dali em diante ele pode correr */
+    this.fundo((function* (h) { yield () => h.contando || h.sala !== 'atelie'; h.luzes(null); })(this)); this.fundo((function* () { yield 9; audio.end('peito', 4); })()); await this.ate(() => !C.on, 6); this.esconde = true; await this.w(1.5);
   },
   // ------------------------------------------------------------ ela venceu
   // Uma imagem parada no tempo: o sótão cheio de velas, a lua na janela, e Ashley de joelhos com a cabeça de Ethan no colo,
