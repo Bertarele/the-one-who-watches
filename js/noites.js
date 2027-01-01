@@ -3,7 +3,8 @@
 import * as H from '../shared/house.js';
 import { tr } from './i18n.js';
 import { QUADRO } from './roteiro.js';
-import { cobertor3D, sanduiche3D } from './objetos.js';
+import { cobertor3D } from './objetos.js';
+import { croissant3D } from './comer.js';
 import { meiaVolta } from './corpo3.js';
 import { FASES } from './cama.js';
 import { ELA, BOCEJO } from './acordar.js';
@@ -30,8 +31,6 @@ export const NOITES = {
     })().catch(() => {});
     return () => { vale = false; };
   },
-  // repete uma dica de tempos em tempos até a cena andar
-  lembra(txt, s) { return this.fundo((function* (h) { for (;;) { yield s; if (!h.S.reading) h.api.warn(txt, 6); } })(this)); },
   get relogio() { const p = this.prazo; return p ? clamp(p.falta ? p.falta() : 1 - (this.t - p.t0) / p.s, 0, 1) : null; },
   // o E com o relógio em volta. O coração dele acelera conforme o círculo se fecha. falta: quanto resta (1 a 0) quando quem manda no relógio é a cena, e não o tempo
   async aperte(s = 6, falta) {
@@ -48,8 +47,10 @@ export const NOITES = {
   },
   // vira parada, sem passinhos: primeiro os olhos e a cabeça, depois o peito, e o corpo gira sobre um pé só. lento = quantas vezes mais devagar
   async viraPara(A, x, z, { lento = 1, segura = 0, fone = 0 } = {}) {
-    const alvo = Math.atan2(x - A.x, z - A.z), T = meiaVolta(A.x, A.z, A.yaw, alvo, A.p.hq, { segura, fone }), t0 = this.t, y = A.y; A.para(); A.encara = false; A.alvoYaw = undefined; A.faz('cama');
+    const alvo = Math.atan2(x - A.x, z - A.z), J = A.p.j, v = this.cam.position.clone(), pe = (n) => { J['ft' + n].getWorldPosition(v); return [v.x, v.z]; }, T = meiaVolta(A.x, A.z, A.yaw, alvo, A.p.hq, { segura, fone, alto: J.hips.position.y, pes: { L: pe('L'), R: pe('R') } }), t0 = this.t, y = A.y; A.para(); A.encara = false; A.alvoYaw = undefined; A.faz('cama');
     const por = (t) => { const d = (A.p.cama = T(t)); A.x = d.P[0]; A.z = d.P[2]; A.y = y; A.yaw = d.yaw[0]; A.alvoYaw = undefined; }; por(0); await this.ate(() => { por(Math.min(T.fim, (this.t - t0) / lento)); return (this.t - t0) / lento >= T.fim; }, T.fim * lento + 1);
+    // virou: continua ali, respirando e trocando o peso de pé, até outra pose começar
+    const d = A.p.cama; this.fundo((function* (h) { const t1 = h.t; while (A.on && A.anim === 'cama' && A.p.cama === d) { const y0 = A.y; T(T.fim + h.t - t1); A.x = d.P[0]; A.z = d.P[2]; A.y = y0; yield null; } })(this));
   },
   // a pose de quem virou se desfaz sozinha na próxima
   solta3(A, anim = 'idle', face) { A.p.cama = null; A.faz(anim, face); },
@@ -73,8 +74,8 @@ export const NOITES = {
     })(this));
     // o quarto não fica no breu: a luz do corredor entra pela porta que ela deixou aberta, e a lua, pela janela
     this.claridade(); await this.ate(() => saiu, 16); await this.w(0.9); const disse = this.fala('n1c', null, 0, 0.6); await this.w(0.7); await this.levantaEu(cob); await disse; this.acende(); me.preso = false; this.api.warn('WASD anda · C agacha · E usa', 8);
-    this.soEsconde = ['h_corredor2']; this.soPortas('quarto'); const fica = this.voltaDaEscada(['n1h', 'n1j', 'n1k', 'n1l', 'n1m'], { x: 7, z: 2.6 }); this.obj('Esconda-se no armário do corredor antes que Ashley volte.', GUARDA, 6, 'Armário'); const cala = this.lembra('Chegue perto do armário do corredor e aperte E para se esconder.', 28);
-    await this.ate(dentro); cala(); fica(); this.travado = 'Espere ela passar na sua frente'; this.soEsconde = null; this.obj('Fique quieto. Ashley está voltando.'); await this.w(1.4); await this.ate(() => naCozinha, 2.5); this.fundos.clear();
+    this.soEsconde = ['h_corredor2']; this.soPortas('quarto'); const fica = this.voltaDaEscada(['n1h', 'n1j', 'n1k', 'n1l', 'n1m'], { x: 7, z: 2.6 }); this.obj('Esconda-se no armário do corredor antes que Ashley volte.');
+    await this.ate(dentro); fica(); this.travado = 'Espere ela passar na sua frente'; this.soEsconde = null; this.obj('Fique quieto. Ashley está voltando.'); await this.w(1.4); await this.ate(() => naCozinha, 2.5); this.fundos.clear();
     // só agora ela volta. A luz fraca no rosto já vem com ela da escada: nada acende nem apaga por causa do susto
     A.por(8.85, H.groundY(8.85, 6.1, 0), 6.1, PI); A.p.segura('copo'); audio.end('agua', 0.1); this.ilumina(A, 0.26); ['creak2', 'creak3', 'creak1'].forEach((n, i) => this.sfx(n, 8.85, 1.8, 5, 0.5, { delay: 0.3 + 1.2 * i, livre: 1 }));
     // ela vai para o quarto e não para no corredor: sobe, passa na frente do armário e segue para a porta. Os olhos dele vão junto
@@ -111,8 +112,8 @@ export const NOITES = {
     } else {
       this.luzes(['banheiro2', 'corr2B', 'quarto']); this.claridade(); this.deitaEu(-1.45); me.light = false; const cob = this.poe('cobertor', cobertor3D(), 0, 0, 0); this.world.setDoor('quarto', true, 'now'); A.por(11.4, 3, 4.12, 0).faz('escova', 'escovando'); this.ilumina(A, 0.34); A.p.segura('escova'); this.world.setDoor('banheiro2', true, 'now'); await this.w(0.5); this.cobreEu(cob, [0]); cob.corpo(0, 1, 0.82, 0); fx.unfade(2); esc(); await this.w(2.4); await this.fala('n2a'); await this.levantaEu(cob); me.preso = false;
     }
-    this.soEsconde = ['h_corredor2']; this.soPortas('quarto', 'banheiro2'); const fica = this.voltaDaEscada(['n2h', 'n2i'], { x: 9.5, z: 1.25 }); this.obj('Vá até o banheiro e assuste Ashley.', A, 8, 'Ashley'); const cala = this.lembra('Ashley está escovando os dentes no banheiro de cima. Entre lá.', 30);
-    await this.ate(() => this.sala === 'banheiro2'); cala(); fica(); this.prende((x, z, y) => H.roomAt(x, z, y)?.id === 'banheiro2'); this.obj('Chegue por trás de Ashley.'); await this.aperte(4);
+    this.soEsconde = ['h_corredor2']; this.soPortas('quarto', 'banheiro2'); const fica = this.voltaDaEscada(['n2h', 'n2i'], { x: 9.5, z: 1.25 }); this.obj('Vá até o banheiro e assuste Ashley.');
+    await this.ate(() => this.sala === 'banheiro2'); fica(); this.prende((x, z, y) => H.roomAt(x, z, y)?.id === 'banheiro2'); this.obj('Chegue por trás de Ashley.'); await this.aperte(4);
     // de onde estiver, ele chega até as costas dela e grita
     this.quartoParaDentro();
     this.limite = null; this.obj(''); me.preso = true; me.crouch = false; this.forca = { x: A.x, y: A.y + 1.4, z: A.z, k: 7 }; { const d = Math.hypot(me.x - A.x, me.z - A.z); if (d > 1.3 || me.z > A.z - 0.2) { const l = [[11.4, 3.12], [10.75, 3.3], [12.05, 3.3]].filter(([x, z]) => H.isFree(x, z, 3)).sort((a, b) => Math.hypot(a[0] - me.x, a[1] - me.z) - Math.hypot(b[0] - me.x, b[1] - me.z))[0]; if (l) await this.levaEu(l[0], l[1], 1.9); } }
@@ -125,15 +126,15 @@ export const NOITES = {
   async noite3() {
     const { nor: A, me, fx, audio } = this, acesas = ['quarto', 'corr2A', 'corredor', 'corredorF', 'porao', 'jantar'], segue = this.segue, embaixo = () => H.levelOf(me.y) < 0; this.segue = false; this.soPortas('quarto', 'banheiro2', 'porao', 'caldeira'); /* o resto da casa só se abre depois do susto lá embaixo */ this.E.luz = true;
     if (segue) { for (const l of acesas) this.mudas.delete(l); this.energia(true); await this.w(1.8); await this.fala('n3a'); await this.w(0.3); await this.fala('n3b'); } else {
-      this.trancas.add('quarto').add('ligacao'); this.luzes(acesas); this.pousa(12.08, 0, 8.7, -PI / 2, 1.17); me.pitch = -0.45; me.light = false; A.some(); const pao = this.poe('lanche', sanduiche3D(), 12.55, 0.8, 8.7); await this.w(0.5); fx.unfade(2); await this.w(1.4); await this.morde(pao); await this.w(1.5); await this.morde(pao); await this.w(1.1); await this.fala('n3a'); await this.w(0.3); await this.fala('n3b'); await this.deCima(11.75, 8.35, 1.3); this.acende(); me.preso = false;
+      this.trancas.add('quarto').add('ligacao'); this.luzes(acesas); this.pousa(12.08, 0, 8.7, -PI / 2, 1.17); me.pitch = -0.45; me.light = false; A.some(); const pao = this.poe('lanche', croissant3D(), 12.6, 0.8, 8.7); pao.rotation.y = 0.3; await this.w(0.5); fx.unfade(2); await this.w(1.2); await this.come(pao, async () => { await this.w(0.9); await this.fala('n3a'); await this.w(0.3); await this.fala('n3b'); }); await this.w(0.3); await this.deCima(11.62, 8.3, 1.5); this.acende(); me.preso = false;
     }
-    this.obj('Desça ao porão e desligue a chave geral, na sala da caldeira.', QUADRO, 25);
+    this.obj('Desça ao porão e desligue a chave geral, na sala da caldeira.');
     // sem prazo: a luz só cai pela mão dele, e Ashley só sai do quarto quando ele já está escondido
-    this.dyn = () => [{ id: 'quadro', label: 'Desligar a luz da casa', ...QUADRO, r: 1.4, raio: 0.35 }]; const dica = this.lembra('Desça ao porão e desligue a chave geral, na sala da caldeira.', 60); await this.ate(() => this.feito.quadro); dica(); this.dyn = null; this.energia(false); audio.play('apaga', { vol: 0.9 }); this.obj('');
+    this.dyn = () => [{ id: 'quadro', label: 'Desligar a luz da casa', ...QUADRO, r: 1.4, raio: 0.35 }]; await this.ate(() => this.feito.quadro); this.dyn = null; this.energia(false); audio.play('apaga', { vol: 0.9 }); this.obj('');
     // os olhos se acostumam com o escuro: dá para achar o armário
     const olhos = this.lampada(11.3, -1.25, 9.3, 5, [0.6, 0.7, 0.92], 0); this.murcha((k) => { olhos.cur = 0.62 * k; }, 3.5); this.claro = true; await this.w(1.9); await this.fala('n3c', { x: 4.9, y: 4.4, z: 9.1 });
-    let la = embaixo(); this.soEsconde = ['h_porao']; this.prende((x, z, y) => { if (y < -2.9) la = true; return !la || y < -2.4; }, 'Se eu subir agora, ela me vê. O armário é aqui embaixo.'); this.obj('Esconda-se no armário do porão antes que Ashley desça.', ARMARIO, 4, 'Armário'); const cala = this.lembra('O armário fica no porão, na parede do fundo. Chegue perto e aperte E.', 28);
-    await this.ate(() => this.escondido && !me.entra); cala(); this.travado = 'Espere ela passar na sua frente'; this.soEsconde = null; this.obj('Fique quieto. Ashley está descendo.'); let chegou = false; await this.w(0.8); this.desceChamando(() => { chegou = true; }); await this.ate(() => chegou, 30);
+    let la = embaixo(); this.soEsconde = ['h_porao']; this.prende((x, z, y) => { if (y < -2.9) la = true; return !la || y < -2.4; }, 'Se eu subir agora, ela me vê. O armário é aqui embaixo.'); this.obj('Esconda-se no armário do porão antes que Ashley desça.');
+    await this.ate(() => this.escondido && !me.entra); this.travado = 'Espere ela passar na sua frente'; this.soEsconde = null; this.obj('Fique quieto. Ashley está descendo.'); let chegou = false; await this.w(0.8); this.desceChamando(() => { chegou = true; }); await this.ate(() => chegou, 30);
     // ela desce iluminando os degraus com o celular
     this.trancas.delete('quarto'); this.trancas.delete('ligacao'); A.por(8.85, 0, 1.5, 0).faz('idle', 'neutro'); A.vol = 0.8; A.p.segura('fone'); A.luz = { x: 0, y: 0, z: 0, r: 2.4, c: [0.75, 0.86, 1], cur: 0.16, box: [-99, -99, -99, 99, 99, 99], ops: [] }; A.facho = { k: 13, baixa: 0.62, alvo: 0.62 }; this.passo(8.85, 0, 1.6, 0.9); await this.w(0.5);
     const desce = A.ir(8.85, -3, 8.0, { vel: 1.12 }); await this.ate(() => A.y < -0.75, 8); const chama = this.fala('n3d', A, 0, 1.25); await desce; A.facho.alvo = 0.3; await chama;
@@ -143,6 +144,6 @@ export const NOITES = {
     this.travado = this.limite = null; me.light = false; this.usar('unhide'); me.preso = true; const olha = (this.forca = { x: A.x, y: A.y + 1.5, z: A.z, k: 7 }); await this.w(0.35); this.fala('bu'); audio.play('impacto', { vol: 0.35 }); audio.endAll(0.8); this.semSom = true; await this.w(2.3);
     // primeiro só a cabeça vira e olha para ele. Depois o corpo, devagar, sem um passo
     this.sfx('creak1', A.x, A.y, A.z, 0.35, { rate: 0.7, delay: 1 }); this.fundo((function* (h) { while (h.forca === olha) { olha.x = A.x; olha.z = A.z; yield null; } })(this)); await this.viraPara(A, me.x, me.z, { lento: 1.5, segura: 0.9, fone: 1 }); await this.w(0.9); await this.fala('n3f', A); await this.w(1.1); A.face = 'sorriso'; await this.w(1.5); await this.fala('b6', A); await this.w(0.5);
-    A.facho = A.luz = null; olhos.cur = 0; audio.play('click', { vol: 0.6 }); this.breu = 1; await this.w(0.7); A.p.segura(null); A.vol = 1; A.giro = 9; this.solta3(A); A.pressa = true; const foi = this.corre(A, [7.4, 0, 9.0], { quieta: 1, vel: 4.2 }); await this.w(1.6); this.forca = null; await this.fala('n3h'); await this.ate(() => !A.on || !this.aVista(A), 5); this.breu = 0; this.acende(); this.murcha((k) => { olhos.cur = 0.3 * k; }, 2.5); this.claro = false; me.preso = false; await foi; A.pressa = false; A.vol = 0.5; this.passosCima(4, 1); await this.w(1.6); this.sfx('creak2', me.x + 1, 0.8, me.z - 2, 1, { ref: 4 }); this.fechadas = null; this.sfx('destranca', me.x - 1.5, 0.9, me.z - 3, 0.9, { ref: 4, delay: 1.3 }); /* lá em cima, alguém destranca a casa */ await this.w(2.2); this.semSom = false; A.some(); this.emenda(A); this.extras = [olhos]; this.fundo((function* (h) { yield () => h.E.luz || !embaixo(); h.murcha((k) => { olhos.cur = 0.3 * (1 - k); }, 2); yield 2.2; h.extras = h.extras.filter((q) => q !== olhos); })(this));
+    /* ela só apaga a lanterna do celular: a chave geral já estava desligada, então nada faz barulho */ A.facho = A.luz = null; this.murcha((k) => { olhos.cur = 0.62 - 0.54 * k; }, 0.35); this.breu = 1; await this.w(0.7); A.p.segura(null); A.vol = 1; A.giro = 9; this.solta3(A); A.pressa = true; const foi = this.corre(A, [7.4, 0, 9.0], { quieta: 1, vel: 4.2 }); await this.w(1.6); this.forca = null; await this.fala('n3h'); await this.ate(() => !A.on || !this.aVista(A), 5); this.breu = 0; this.acende(); this.murcha((k) => { olhos.cur = 0.3 * k; }, 2.5); this.claro = false; me.preso = false; await foi; A.pressa = false; A.vol = 0.5; this.passosCima(4, 1); await this.w(1.6); this.sfx('creak2', me.x + 1, 0.8, me.z - 2, 1, { ref: 4 }); this.fechadas = null; this.sfx('destranca', me.x - 1.5, 0.9, me.z - 3, 0.9, { ref: 4, delay: 1.3 }); /* lá em cima, alguém destranca a casa */ await this.w(2.2); this.semSom = false; A.some(); this.emenda(A); this.extras = [olhos]; this.fundo((function* (h) { yield () => h.E.luz || !embaixo(); h.murcha((k) => { olhos.cur = 0.3 * (1 - k); }, 2); yield 2.2; h.extras = h.extras.filter((q) => q !== olhos); })(this));
   },
 };

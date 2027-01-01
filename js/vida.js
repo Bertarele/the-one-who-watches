@@ -41,7 +41,7 @@ export class MaoViva {
 export class Folego {
   constructor() { this.k = 0; this.r = 1; }
   passa(dt, me, audio, on, caca, calado) {
-    const e = me.stamina; let a = 0; if (on) a = Math.max(me.run ? 0.42 + (1 - e) * 0.62 : 0, me.tired ? 0.9 : clamp((0.62 - e) * 1.7, 0, 0.95), caca ? 0.5 : 0) * (calado ? 0.35 : 1);
+    me.arfa = Math.max(0, (me.arfa || 0) - dt); const e = me.stamina; let a = 0; if (on) a = Math.max(me.run ? 0.42 + (1 - e) * 0.62 : 0, me.tired ? 0.9 : clamp((0.62 - e) * 1.7, 0, 0.95), caca ? 0.5 : 0, Math.min(0.95, (me.arfa || 0) * 0.16)) * (calado ? 0.35 : 1);
     this.k += (a - this.k) * (1 - Math.exp(-dt / (!on ? 0.15 : a > this.k ? 0.45 : 1.3))); if (!audio.buf.ofego) return;
     const v = Math.round(this.k * 25) / 25; if (v < 0.04) { if (audio.loops.ofego) audio.end('ofego', 0.5); return; }
     const h = audio.loop('ofego', 'ofego', v * 0.85, { fade: 0.25 }), r = Math.round((0.94 + (1 - e) * 0.16) * 50) / 50; if (h && (r !== this.r || h !== this.h)) { this.r = r; this.h = h; h.rate(r); }

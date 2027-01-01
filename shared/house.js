@@ -483,6 +483,8 @@ function addWall(w) {
 WALLS.forEach(addWall);
 
 for (const it of FURNITURE) {
+  // cadeira em qualquer ângulo: um quadrado um pouco menor do que ela, para dar para passar rente
+  if (it.t === 'cadeira') { BOXES[it.l].push({ x0: it.x - 0.18, x1: it.x + 0.18, z0: it.z - 0.18, z1: it.z + 0.18, tall: false, furn: 1 }); continue; }
   if (!it.s || it.h <= 0) continue;
   const odd = Math.round(it.r) % 2 === 1;
   const w = (odd ? it.d : it.w) / 2;

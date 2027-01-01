@@ -1,5 +1,5 @@
 // Os enigmas da casa: cadeado de letras, piano e cofre. Cada um abre algo que a história precisa.
-// Ajuda aos poucos: errar ou demorar traz uma pista, depois outra, e no fim dá para forçar, fazendo barulho.
+// Sem dicas. Quem errar muito ou demorar demais pode forçar, fazendo barulho.
 import { Builder } from './builder.js';
 import { tr } from './i18n.js';
 import { ENIGMAS } from './roteiro.js';
@@ -25,7 +25,7 @@ export class Quebra {
   get aberto() { return !!this.id; }
   abre(id) {
     const G = ENIGMAS[id]; this.id = id; this.fim = 0; this.sel = 0; const m = (this.m = this.mem[id] ||= { n: 0, s: 0, v: (G.rodas || []).map((l) => (l.length > 8 ? 0 : 5)) }); this.seq = []; this.h.S.reading = true; this.h.api.solta(); this.h.audio.dip(0.6);
-    const r = this.r, c = el('div', 'peca ' + G.visual), dentro = el('div', 'dentro'); r.className = ''; r.replaceChildren(c); c.append(el('h2', '', tr(G.t)), dentro); this.pista = el('p', 'pista', tr(G.q)); c.append(this.pista); this.pe = el('p', 'teclas'); c.append(this.pe); r.hidden = false; document.body.classList.add('enigma'); this[G.tipo](dentro, G, m); this.ajuda(); if (G.tipo === 'piano') this.afina();
+    const r = this.r, c = el('div', 'peca ' + G.visual), dentro = el('div', 'dentro'); r.className = ''; r.replaceChildren(c); c.append(el('h2', '', tr(G.t)), dentro); this.pista = el('p', 'pista', tr(G.q)); c.append(this.pista); this.pe = el('p', 'teclas'); c.append(this.pe); r.hidden = false; document.body.classList.add('enigma'); this[G.tipo](dentro, G, m); this.tenta(); if (G.tipo === 'piano') this.afina();
   }
   fecha(sem) { if (!this.id) return; this.id = null; this.r.hidden = true; document.body.classList.remove('enigma'); this.h.S.reading = false; if (!sem) { this.h.audio.dip(1); this.h.api.lock(); } }
   // ------------------------------------------------------------ as peças
@@ -46,7 +46,7 @@ export class Quebra {
   marcaTecla(i) { this.sel = i; this.pecas.forEach((b, k) => b.classList.toggle('sel', k === i)); }
   // sete notas de piano feitas na hora: corda com harmônicos que somem cada um no seu tempo
   afina() { const { audio } = this.h, c = audio.ctx; if (!c || audio.buf.nota1) return; [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88].forEach((f, n) => { const N = Math.round(c.sampleRate * 1.9), b = c.createBuffer(1, N, c.sampleRate), d = b.getChannelData(0); for (let h = 1; h < 8; h++) { const w = (2 * Math.PI * f * h * Math.sqrt(1 + 0.0004 * h * h)) / c.sampleRate, a = 0.34 / h ** 1.25, q = (1.6 + h * 1.1) / c.sampleRate; for (let i = 0; i < N; i++) d[i] += Math.sin(w * i) * a * Math.exp(-q * i); } for (let i = 0; i < N; i++) d[i] *= Math.min(1, i / 90) * Math.min(1, (N - i) / 3000); audio.buf['nota' + (n + 1)] = b; }); }
-  // ------------------------------------------------------------ teclado, ajuda e fim
+  // ------------------------------------------------------------ teclado e fim
   teclas(l) { this.pe.replaceChildren(); for (const q of [...l, ['Esc', 'sair']]) { const t = q.pop(), s = el('span'); q.forEach((k) => s.append(el('kbd', '', k), ' ')); s.append(tr(t)); this.pe.append(s); } }
   tecla(c) {
     const G = ENIGMAS[this.id]; if (['Escape', 'Tab', 'KeyI'].includes(c)) { this.fecha(); return; } if (this.fim) return; const n = this.pecas.length, d = c === 'KeyD' || c === 'ArrowRight' ? 1 : c === 'KeyA' || c === 'ArrowLeft' ? -1 : 0, v = c === 'KeyS' || c === 'ArrowDown' ? 1 : c === 'KeyW' || c === 'ArrowUp' ? -1 : 0, k = /^(?:Digit|Numpad)(\d)$/.exec(c)?.[1], usa = c === 'KeyE' || c === 'Enter' || c === 'Space'; if (c === 'KeyF' && this.forca) { this.arromba(); return; }
@@ -54,12 +54,12 @@ export class Quebra {
     if (G.tipo === 'rodas') { if (v) this.gira(v); else if (usa) this.confere(); else if (k !== undefined && G.rodas[0][0] === '0') { this.m.v[this.sel] = +k; this.sel = Math.min(n - 1, this.sel + 1); this.som('click', 0.45, 1.5); this.mostra(); } } else if (usa) this.toca(this.sel); else if (k >= 1 && k <= n) this.toca(k - 1);
   }
   som(n, vol, rate = 1) { this.h.audio.play(n, { vol, rate }); }
-  errou(quieto) { this.m.n++; if (!quieto) this.som('door_locked', 0.7, 1.2); const p = this.r.firstChild; p.classList.remove('erro'); void p.offsetWidth; p.classList.add('erro'); this.ajuda(); }
-  ajuda() {
-    const { m } = this, G = ENIGMAS[this.id], k = m.n >= 6 || m.s > 90 ? 2 : m.n >= 3 || m.s > 40 ? 1 : 0; if (k !== this.nivel || this.dono !== this.id || !this.pista.dataset.k) { this.nivel = k; this.dono = this.id; this.pista.dataset.k = 1; this.pista.textContent = tr(k ? G.ajuda[k - 1] : G.q); this.pista.classList.toggle('dica', !!k); }
+  errou(quieto) { this.m.n++; if (!quieto) this.som('door_locked', 0.7, 1.2); const p = this.r.firstChild; p.classList.remove('erro'); void p.offsetWidth; p.classList.add('erro'); this.tenta(); }
+  tenta() {
+    const { m } = this;
     this.forca = m.n >= 9 || m.s > 150; if (this.forca && !this.r.querySelector('.forca')) { const b = el('button', 'forca'); b.type = 'button'; b.append(el('kbd', '', 'F'), ' ', tr('Forçar. Faz muito barulho.')); b.onclick = () => this.arromba(); this.pista.after(b); }
   }
   arromba() { if (this.fim) return; const G = ENIGMAS[this.id]; this.h.ouviu(G.x, Math.round(G.y - 0.9), G.z, 16); this.som('door_burst', 0.9); this.resolve(); }
   resolve() { const G = ENIGMAS[this.id]; this.h.E.f['e_' + this.id] = 1; this.fim = G.tipo === 'piano' ? 1.6 : 0.9; this.r.firstChild.classList.add('certo'); this.som(G.abre, 0.9); this.pista.textContent = ''; }
-  update(dt) { if (!this.id) return; if (this.fim) { this.fim -= dt; if (this.fim <= 0) this.fecha(); return; } this.m.s += dt; this.ajuda(); }
+  update(dt) { if (!this.id) return; if (this.fim) { this.fim -= dt; if (this.fim <= 0) this.fecha(); return; } this.m.s += dt; this.tenta(); }
 }

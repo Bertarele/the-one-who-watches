@@ -49,7 +49,7 @@ export const CASINHA = {
   },
   // capítulo 5: abrir a casinha, puxar a gaveta e só então pegar a chave
   async chaveDaCasinha() {
-    const { E } = this, c = CHAVES.oficina; this.guiaPara(c, c.longe); const passo = async (f, y, label, faz) => { if (E.f[f]) return; this.poe('casinha_' + f, null, 15.25, y, CASA.z, label, () => { faz().catch(() => {}); }, { bias: -0.1 }); await this.ate(() => E.f[f]); this.tira('casinha_' + f); };
+    const { E } = this; const passo = async (f, y, label, faz) => { if (E.f[f]) return; this.poe('casinha_' + f, null, 15.25, y, CASA.z, label, () => { faz().catch(() => {}); }, { bias: -0.1 }); await this.ate(() => E.f[f]); this.tira('casinha_' + f); };
     await passo('casinha', 3.45, 'Abrir a casinha', () => this.abreCasinha()); await passo('gavetinha', 3.17, 'Abrir a gavetinha', () => this.puxaGavetinha()); await this.chave('oficina', 1);
   },
 };

@@ -1,4 +1,5 @@
 // Quem anda pela casa no modo história: Ashley seguindo o roteiro e, depois, Ashley caçando.
+import { CORRIDA } from './cacadas.js';
 import * as H from '../shared/house.js';
 import { CatmullRomCurve3, Vector3 } from 'three';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), volta = (a) => Math.atan2(Math.sin(a), Math.cos(a)), R = (a, b) => a + Math.random() * (b - a), um = (l) => l[Math.floor(Math.random() * l.length)];
@@ -46,10 +47,13 @@ export class Ator {
     if (!this.rota) { this.va = Math.max(0, this.va - dt * 9); return 0; } const caca = this.modo === 'caca', vc = this.rota[this.ri]?.v, q = vc === undefined ? this.adiante() : { L: 9 }, corre = this.vel > 2.4, degrau = (this.p.degrau = !!H.stairAt(this.x, this.z, this.y)); let v = this.vel * (degrau ? (corre ? 0.86 : 0.7) : 1);
     if (vc !== undefined) v = vc; else if (!caca && !this.semFreio) v = Math.min(v, 0.16 + Math.sqrt(2 * (corre ? 4.6 : 1.7) * Math.max(0, q.L - 0.02))); if (q.curva) v = Math.min(v, this.vel * (1 - (caca ? 0.16 : 0.42) * Math.sin(Math.min(q.curva[1], 2.4) / 2) ** 2) + q.curva[0] * 2.4);
     if (q.porta) {
+      const [d, id] = q.porta, P = this.h.world.doors[id]; if (this.arromba) { /* fugindo a toda: a porta se escancara na frente dela, sem ela diminuir */ if (!P.open && d < 1.9) { const D = H.DOOR_BY_ID[id]; this.h.world.setDoor(id, true, 'burst', { x: this.x, z: this.z }); this.h.sfx('door_burst', D.x, D.y + 1, D.z, 0.8); } q.porta = null; }
+    }
+    if (q.porta) {
       const [d, id] = q.porta, P = this.h.world.doors[id], solta = (d - 0.42) * (corre ? 3.6 : 1.9), abrindo = P?.open && P.mao === undefined; if (!abrindo && d < (corre ? 0.98 : 0.86) + this.va * 0.05 && (!this.mao || this.mao.id !== id)) this.mao = { id, t: 0, forte: this.pressa, k: 0 };
       v = Math.min(v, Math.max(0, solta) + (P.cur > 0.5 ? 0.7 : 0.05)); if (d < 0.36 && P.cur < 0.55) v = 0;
     }
-    this.va = v > this.va ? Math.min(v, this.va + dt * (corre ? 6.5 : 3.2)) : Math.max(v, this.va - dt * (q.porta ? 12 : 9)); let falta = this.va * dt, d0 = 0;
+    this.va = v > this.va ? Math.min(v, this.va + dt * (this.arromba ? 20 : corre ? 6.5 : 3.2)) : Math.max(v, this.va - dt * (q.porta ? 12 : 9)); let falta = this.va * dt, d0 = 0;
     while (falta > 0 && this.rota) {
       const w = this.rota[this.ri], dx = w.x - this.x, dz = w.z - this.z, d = Math.hypot(dx, dz); if (d < 0.03) { if (++this.ri >= this.rota.length) { this.rota = null; this.chegou = true; this.anim = this.fim ?? 'idle'; } continue; }
       const m = Math.min(d, falta); this.x += (dx / d) * m; this.z += (dz / d) * m; this.y = H.groundY(this.x, this.z, this.y); this.alvoYaw = Math.atan2(dx, dz); falta -= m; d0 += m;
@@ -86,7 +90,7 @@ export class Ator {
   update(dt) {
     if (!this.on) { this.p.root.visible = false; return; } const p = this.p, r = p.root, x0 = this.x, z0 = this.z, anima = !(this.rota || this.livre), d1 = this.segue(dt); dt = Math.max(dt, 1e-4);
     // o corpo corta as quinas do caminho: segue um pouco atrás do ponto exato, sem trancos
-    const ax = this.rx, az = this.rz, f = this.livre || this.corta ? 0 : Math.exp(-dt * 13); if (d1) { this.rx -= this.x - x0; this.rz -= this.z - z0; } this.rx *= f; this.rz *= f; const mx = (d1 ? this.x - x0 : 0) + this.rx - ax, mz = (d1 ? this.z - z0 : 0) + this.rz - az, d = this.corta ? d1 : Math.hypot(mx, mz); void anima;
+    const ax = this.rx, az = this.rz, f = this.livre || this.corta ? 0 : Math.exp(-dt * 13); if (d1) { this.rx -= this.x - x0; this.rz -= this.z - z0; } this.rx *= f; this.rz *= f; const mx = (d1 ? this.x - x0 : 0) + this.rx - ax, mz = (d1 ? this.z - z0 : 0) + this.rz - az, d = this.parede ? this.parede * dt /* no teto e na parede quem conta o passo é a cena */ : this.corta ? d1 : Math.hypot(mx, mz); void anima;
     if (d / dt > 0.35 && this.rota) this.alvoYaw = Math.atan2(mx, mz);
     if (this.alvoYaw !== undefined && !this.livre) { const g = this.rota ? this.giro || 7 : Math.min(this.giro || 4.2, 9), k = volta(this.alvoYaw - this.yaw), w = clamp(k * 9, -g, g); this.vy += (w - this.vy) * (1 - Math.exp(-dt * 20)); this.yaw += Math.abs(this.vy * dt) > Math.abs(k) && Math.sign(this.vy) === Math.sign(k) ? k : this.vy * dt; if (Math.abs(k) < 0.01 && !this.rota) { this.alvoYaw = undefined; this.vy = 0; } } else this.vy = 0;
     this.deita(dt); r.visible = !this.oculta; r.position.set(this.x + this.rx, this.y + (this.dy || 0), this.z + this.rz); if (!this.livre) r.rotation.set(0, this.yaw, 0); p.speed = d / dt;
@@ -101,8 +105,10 @@ export class Ator {
     const t = (this.p.tomba ||= { r: 0, f: 0 }), corre = this.rota && !this.livre && this.vel > 2.4 && this.anim !== 'quatro', k = 1 - Math.exp(-dt * 8), v = this.va, a = clamp((v - (this.vb ?? v)) / dt, -12, 9); this.vb = v; this.ac = (this.ac || 0) + (a - (this.ac || 0)) * (1 - Math.exp(-dt * 12));
     t.r += ((corre ? clamp(Math.atan((v * this.vy) / 9.8) * 0.48, -0.25, 0.25) : 0) - t.r) * k; t.f += ((corre ? clamp(this.ac * 0.026, -0.2, 0.12) : 0) - t.f) * k; if (this.corta) t.r = t.f = 0;
   }
+  // de ponta-cabeça: a conta é feita no espaço do corpo
+  viraNoTeto(k) { const J = this.p.j, v = this.vo, o = this.p.root.worldToLocal((this._t ||= this.h.cam.position.clone()).copy(this.h.cam.position)), on = this.olhaEu; v[0] += ((on ? clamp(Math.atan2(o.x, o.z), -1.5, 1.5) * 0.5 : 0) - v[0]) * k; v[1] += ((on ? clamp(Math.atan2(0.75 - o.y, Math.hypot(o.x, o.z)), -0.8, 0.9) * 0.5 : 0) - v[1]) * k; v[2] = 0; J.neck.rotation.y += v[0]; J.head.rotation.y += v[0]; J.head.rotation.x += v[1]; this.p.root.updateMatrixWorld(true); }
   // a cabeça acompanha quem ela olha
-  vira(k) { const o = this.olho || this.h.cam.position, v = this.vo, J = this.p.j, on = this.encara && !this.p.cama?.corpo3, a = on ? clamp(volta(Math.atan2(o.x - this.x, o.z - this.z) - this.p.root.rotation.y), -1.3, 1.3) * 0.46 : 0, e = on ? clamp(Math.atan2(this.y + (this.dy || 0) + (OLHOS[this.anim] || 1.55) - o.y, Math.hypot(o.x - this.x, o.z - this.z)), -0.7, 0.7) * 0.75 : 0; v[0] += (a - v[0]) * k; v[1] += (e - v[1]) * k; J.neck.rotation.y += v[0]; J.head.rotation.y += v[0]; v[2] = this.p.aceno || 0; J.head.rotation.x += v[1] + v[2]; this.p.root.updateMatrixWorld(true); }
+  vira(k) { if (this.parede) { this.viraNoTeto(k); return; } const o = this.olho || this.h.cam.position, v = this.vo, J = this.p.j, on = this.encara && !this.p.cama?.corpo3, a = on ? clamp(volta(Math.atan2(o.x - this.x, o.z - this.z) - this.p.root.rotation.y), -1.3, 1.3) * 0.46 : 0, e = on ? clamp(Math.atan2(this.y + (this.dy || 0) + (OLHOS[this.anim] || 1.55) - o.y, Math.hypot(o.x - this.x, o.z - this.z)), -0.7, 0.7) * 0.75 : 0; v[0] += (a - v[0]) * k; v[1] += (e - v[1]) * k; J.neck.rotation.y += v[0]; J.head.rotation.y += v[0]; v[2] = this.p.aceno || 0; J.head.rotation.x += v[1] + v[2]; this.p.root.updateMatrixWorld(true); }
 }
 
 export const CINTA = [0.165, 0.1, 0.035], PUNHO = [0, 0, 0.45];
@@ -112,11 +118,11 @@ const FUGAS = { lavanderia: 'lavanderia', banheiro: 'banheiro', despensa: 'despe
 export class Cacadora extends Ator {
   constructor(p, h) { super(p, h); this.modo = 'fora'; this.t = 0; this.aviso = 0; this.vol = 0.75; this.visto = 0; this.durou = 0; this.sala = 'sotao'; this.giro = 9; }
   // fora: segue o roteiro. cena: paranoia.js manda nela. dutos: rastejando por dentro das paredes. ronda, procura, caca, foge, sobe (entrando no duto).
-  desliga() { this.vez = (this.vez || 0) + 1; this.furia = 0; this.modo = 'fora'; this.livre = false; this.some(); this.h.fimCaca(); }
-  comeca(t = 6) { this.furia = 0; this.livre = false; this.some(); this.modo = 'dutos'; this.t = t; this.rasto = null; }
+  desliga() { this.vez = (this.vez || 0) + 1; this.furia = 0; this.bicho = this.de4 = false; this.parede = 0; this.modo = 'fora'; this.livre = false; this.some(); this.h.fimCaca(); }
+  comeca(t = 6) { this.furia = 0; this.bicho = this.de4 = false; this.ritmoC = 1; this.livre = false; this.some(); this.modo = 'dutos'; this.t = t; this.rasto = null; }
   solta(x, y, z, seg = 24, espera) { this.por(x, y, z); this.cacar(seg, espera); }
   fala(ids, chance = 1) { if (Math.random() < chance && this.h.t > (this.ft || 0)) { this.ft = this.h.t + 9; this.h.fala(um(ids), this, 1); } }
-  cacar(seg, espera = 1.9) { this.modo = 'caca'; this.larga = espera; this.brincou = false; this.berroAte = 0; this.bt = R(0.8, 2.2); this.para(); this.pressa = true; this.limite = seg ?? R(14, 20); this.durou = 0; this.visto = 0; this.rt = 0; this.aviso = 1; this.p.segura('faca'); this.face = this.furia ? 'grito' : 'riso'; this.h.inicioCaca(this); }
+  cacar(seg, espera = 1.9) { this.modo = 'caca'; this.larga = espera; this.brincou = !!this.furia; /* furiosa ela não deixa passar */ this.berroAte = 0; this.bt = R(0.8, 2.2); this.para(); this.pressa = true; this.limite = seg ?? R(14, 20); this.durou = 0; this.visto = 0; this.rt = 0; this.aviso = 1; if (!this.de4) this.p.segura('faca'); this.face = this.furia ? 'grito' : 'riso'; this.h.inicioCaca(this); }
   // te alcançou cedo demais: matar agora não teria graça. Ela ri e deixa você passar, uma vez por perseguição
   brinca() { const h = this.h; this.brincou = true; this.larga = this.durou + 2.3; this.para(); this.p.segura('faca'); this.face = 'riso'; h.fx.shake(0.7); h.fx.hit(0.4); h.audio.play('sting4', { vol: 0.6 }); h.sfx('riscafaca', this.x, this.y + 1.1, this.z, 0.8); this.ft = 0; this.fala(['k9']); }
   get dist() { const m = this.h.me; return Math.hypot(this.x - m.x, (this.y - m.y) * 1.6, this.z - m.z); }
@@ -133,12 +139,13 @@ export class Cacadora extends Ator {
     const D = this.dist, ve = h.ve(this), morto = h.escondido;
     if (this.modo === 'caca') {
       // perto de você ela não acelera; longe, aperta o passo
-      this.visto = ve ? 0 : this.visto + dt; if (ve) this.ultimo = { x: m.x, y: m.y, z: m.z }; const cansou = this.durou > this.limite; this.vel = this.durou < this.larga + 1.4 ? 2.2 : cansou ? 2.0 : 2.62 + 0.5 * clamp((D - 2.5) / 5, 0, 1); if (this.furia) this.vel *= 1.24; /* depois de se ver no espelho */ this.anda = 'correFaca'; this.fim = 'andaFaca'; if (D < 0.98 && !morto && this.durou >= this.larga && Math.abs(this.y - m.y) < 1.2) { if (this.durou < 3.2 && !this.brincou) this.brinca(); else h.morre(this); return; }
+      this.visto = ve ? 0 : this.visto + dt; if (ve) this.ultimo = { x: m.x, y: m.y, z: m.z }; const cansou = this.durou > this.limite; this.vel = this.durou < this.larga + 1.4 ? 2.2 : cansou ? 2.0 : 2.62 + 0.5 * clamp((D - 2.5) / 5, 0, 1); this.vel *= this.furia ? 1.24 /* depois de se ver no espelho */ : this.ritmoC || 1; /* de quatro ela só se levanta para o bote */ if (this.bicho) { const q = this.de4 ? D > 2.9 : D > 5.5 && ve; if (q !== this.de4) { this.de4 = q; this.p.segura(q ? null : 'faca'); if (!q) h.sfx('puxafaca', this.x, this.y + 1, this.z, 0.8); } } this.anda = this.bicho && this.de4 ? 'quatro' : 'correFaca'; this.fim = this.de4 && this.bicho ? 'quatro' : 'andaFaca'; if (D < 0.98 && !morto && this.durou >= this.larga && Math.abs(this.y - m.y) < 1.2) { if (this.durou < 3.2 && !this.brincou) this.brinca(); else h.morre(this); return; }
       if (morto) { if (this.viuEsconder) { const e = m.hide; if (Math.hypot(this.x - e.ex, this.z - e.ez) < 1.7 && Math.abs(this.y - e.l * 3) < 0.6 && H.los({ x: this.x, y: this.y, z: this.z }, { x: e.ex, y: e.l * 3, z: e.ez }, h.world.isOpen)) { h.fimCaca(); h.visita('confere', this, { achar: true, rapido: true }); return; } this.ultimo = { x: e.ex, y: e.l * 3, z: e.ez }; } else if (this.visto > 1.2) { this.procura(); return; } }
-      if (this.durou < this.larga) { this.rota = null; this.anim = 'andaFaca'; this.virar(m.x, m.z); return; } // para, ri e puxa a faca: é a chance de correr
+      if (this.durou < this.larga) { this.rota = null; this.anim = this.fim; this.virar(m.x, m.z); return; } // para, ri e puxa a faca: é a chance de correr
       h.berra(this, dt); if ((this.rt -= dt) <= 0) { this.rt = 0.28; const a = this.visto < 1.8 && !morto ? m : this.ultimo || m; this.traca(a.x, a.y, a.z); if (this.rota) this.anim = this.anda; }
       if (cansou && D > 1.7) { this.foge(); return; } if (this.visto > 5) { this.procura(); return; } if (this.durou > 5) this.fala(['k3', 'k9', 'k8'], dt * 0.16); return;
     }
+    if (this.modo === 'vasculha') { this.vasculhaPasso(dt, D, ve, morto); return; }
     if (this.modo === 'sobe') { this.sobe(dt); return; }
     if (this.modo === 'foge') { // entra num cômodo e fecha a porta na sua cara
       if (this.chegou || this.t < 0) { const id = FUGAS[this.sala], d = H.DOOR_BY_ID[id]; if (d) h.fecha(id, 'slam'); h.ri(this, 0.9); h.fimCaca(); const g = (this.gr = H.DUTOS.find((q) => q.room === this.sala)); this.modo = 'sobe'; this.fase = 0; this.t = 6; this.para(); if (g) { const [x, z] = H.collide(g.x + g.nx * 0.5, g.z + g.nz * 0.5, g.l * 3, 0.28, h.world.isOpen); this.vel = 3.3; this.anda = 'correFaca'; this.fim = 'idle'; this.chegou = !this.traca(x, g.l * 3, z) || !this.rota; if (this.rota) this.anim = this.anda; } } return;
@@ -163,13 +170,14 @@ export class Cacadora extends Ator {
     else if (t < 1.1) { const k = e(0.6, 1.1); Y = b - 0.96 + 0.42 * k - 0.05 * Math.sin(clamp((t - 0.52) / 0.16, 0, 1) * Math.PI); d.T = 0.05 + 0.45 * k; d.pe = null; d.solta = 0; D = 0.36 - 0.06 * k; } else { const k = e(1.1, 1.75), m = e(1.45, 2.25); d.T = 0.5 + 1.02 * k; D = 0.3 - 0.22 * k - 1.25 * m; Y = b + 0.13 - Math.max(0, D) / Math.tan(d.T) - 0.12 * (1 - e(1.1, 1.3)); d.solta = 0; }
     { const den = Math.max(0, 0.06 - D), arr = den > 0 ? Math.atan(den / 0.12) : 0, ch = t > 0.5 ? Math.sin(t * 11) * 0.3 * (1 - e(1.3, 1.8)) : 0, base = t < 0.52 ? 0.1 : 0.05 + 0.45 * e(1.0, 1.5); for (const i of [0, 1]) { const c = i ? ch : -ch; d.L[i] = Math.max(arr, base + c * 0.7); d.kn[i] = Math.max(0.05, (0.45 + c) * (1 - e(1.5, 1.95))); } }
     d.mao[0] = b - Y + (t < 0.6 ? -0.02 : 0.05 * e(0.9, 1.2)); d.mao[1] = D - 0.05 + 0.03 * e(0.9, 1.2) + 0.5 * e(1.5, 2); d.baixa = 0.55 * e(0.8, 1.3); this.x = g.x + g.nx * (f0 + D) + lado[0]; this.z = g.z + g.nz * (f0 + D) + lado[1]; this.y = Y;
-    p.root.rotation.set(0, this.yaw, 0); if (t < 2.25) return; p.salto = null; h.world.grade(g.room, false, 1); h.sfx('grade', g.x, g.y, g.z, 0.8); h.sfx('duto2', g.x - g.nx, g.y, g.z - g.nz, 0.9, { delay: 0.5 }); this.livre = false; this.furia = 0; this.modo = 'dutos'; this.some(); this.rasto = null; this.t = R(h.sagaz ? 26 : 38, h.sagaz ? 44 : 62); h.sumiu(this.sala);
+    p.root.rotation.set(0, this.yaw, 0); if (t < 2.25) return; p.salto = null; h.world.grade(g.room, false, 1); h.sfx('grade', g.x, g.y, g.z, 0.8); h.sfx('duto2', g.x - g.nx, g.y, g.z - g.nz, 0.9, { delay: 0.5 }); this.livre = false; this.furia = 0; this.ritmoC = 1; this.modo = 'dutos'; this.some(); this.rasto = null; this.t = R(h.sagaz ? 26 : 38, h.sagaz ? 44 : 62) * [1.35, 1.2, 0.95, 0.75][h.certos]; h.sumiu(this.sala);
   }
   vaiPerto(r) { if (!r) return; for (let i = 0; i < 12; i++) { const x = R(r.x0 + 0.5, r.x1 - 0.5), z = R(r.z0 + 0.5, r.z1 - 0.5); if (r.fora || !H.isFree(x, z, this.y)) continue; if (this.traca(x, this.y, z)) { this.vel = 1.5; return; } } }
-  procura() { this.modo = 'procura'; this.pressa = false; this.voltas = 0; this.tp = 0; this.vel = 2.3; this.t = R(14, 20); this.aviso = 0.35; const u = this.ultimo || this.h.me; this.traca(u.x, u.y, u.z); this.h.fimCaca(); }
+  procura() { this.bicho = this.de4 = false; this.p.segura('faca'); this.modo = 'procura'; this.pressa = false; this.voltas = 0; this.tp = 0; this.vel = 2.3; this.t = R(14, 20); this.aviso = 0.35; const u = this.ultimo || this.h.me; this.traca(u.x, u.y, u.z); this.h.fimCaca(); }
   foge(calma) {
     const h = this.h, m = h.me, aqui = H.roomAt(m.x, m.z, m.y)?.id, meu = H.roomAt(this.x, this.z, this.y)?.id, l = Object.keys(FUGAS).filter((r) => r !== aqui && !h.salaFechada(r)).map((r) => { const q = H.ROOMS.find((k) => k.id === r), c = { x: (q.x0 + q.x1) / 2, y: q.l * 3, z: (q.z0 + q.z1) / 2 }; return [Math.hypot(c.x - this.x, (c.y - this.y) * 2.4, c.z - this.z) + (r === meu ? -3 : 0) - Math.min(5, Math.hypot(c.x - m.x, c.z - m.z)) * 0.7, r, c]; }).sort((a, b) => a[0] - b[0]);
-    for (const [, r, c] of l.slice(0, 5)) { const d = H.DOOR_BY_ID[FUGAS[r]]; if (!d) continue; const s = Math.sign(d.axis === 'x' ? c.z - d.z : c.x - d.x) || 1, px = d.axis === 'x' ? d.x : d.x + s * 0.95, pz = d.axis === 'x' ? d.z + s * 0.95 : d.z; if (!this.traca(px, d.y, pz)) continue; this.sala = r; this.modo = 'foge'; this.chegou = !this.rota; this.fim = 'idle'; this.vel = calma ? 1.8 : 4.3; this.anda = calma ? 'andaFaca' : 'correFaca'; this.anim = this.anda; this.pressa = !calma; this.t = 14; if (!calma) this.fala(['k9', 'k3'], 0.5); return; }
+    for (const [, r, c] of l.slice(0, 5)) { const d = H.DOOR_BY_ID[FUGAS[r]]; if (!d) continue; const s = Math.sign(d.axis === 'x' ? c.z - d.z : c.x - d.x) || 1, px = d.axis === 'x' ? d.x : d.x + s * 0.95, pz = d.axis === 'x' ? d.z + s * 0.95 : d.z; if (!this.traca(px, d.y, pz)) continue; this.sala = r; this.modo = 'foge'; this.bicho = this.de4 = false; this.chegou = !this.rota; this.fim = 'idle'; this.vel = calma ? 1.8 : 4.3; this.anda = calma ? 'andaFaca' : 'correFaca'; this.anim = this.anda; this.pressa = !calma; this.t = 14; if (!calma) this.fala(['k9', 'k3'], 0.5); return; }
     if (h.escondido) { this.modo = 'ronda'; this.t = R(8, 14); this.para(); this.ponto = null; this.tp = 9; return; } /* sem saída à vista: segue andando, nunca plantada na frente dele */ this.procura();
   }
 }
+Object.assign(Cacadora.prototype, CORRIDA);

@@ -27,16 +27,23 @@ import { PALMAS } from './palmas.js';
 import { ACORDAR } from './acordar.js';
 import { AGONIA } from './agonia.js';
 import { AMIGO } from './amigo.js';
+import { COMER } from './comer.js';
+import { COMODOS } from './comodos.js';
+import { CACADAS } from './cacadas.js';
+import { formas, peca } from './modelos.js';
+import { VERSOS } from './marcas.js';
+
+formas().then(() => peca('croissant', null, new THREE.Matrix4())); // a textura já chega pronta à cena da mesa
 
 const $ = (s) => document.querySelector(s), PI = Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), volta = (a) => Math.atan2(Math.sin(a), Math.cos(a)), R = (a, b) => a + Math.random() * (b - a), um = (l) => l[Math.floor(Math.random() * l.length)], ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const baralha = (l) => { const o = [...l]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
 class Parou extends Error {}
+const _mira = new THREE.Vector3();
 const guarda = { le(k, d) { try { return JSON.parse(localStorage.getItem('towa.' + k)) ?? d; } catch { return d; } }, poe(k, v) { try { localStorage.setItem('towa.' + k, JSON.stringify(v)); } catch { /* sem armazenamento */ } } };
 const SEMPRE = new Set(['velas', 'fornalha', 'caldeira', 'poste']), CAUDA = { E: 0.75, A: 1.0, O: 1.6, P: 0.2, M: 0.9, C: 0.6, R: 0.3 };
 const RECADOS = ['Tá frio aí?', 'Eu te vi agora.', 'Não vale se trancar.', 'Você respira muito alto.', 'Olha a janela.', 'Tô mais perto do que você pensa.', 'Lembra quando era você que se escondia?', 'Não cansa, amor.'];
 
-const PERDIDO = 180; // segundos longe do caminho até a seta aparecer
 export class Historia {
   constructor(api) {
     Object.assign(this, { api, me: api.me, cam: api.cam, audio: api.audio, world: api.world, fx: api.fx, S: api.S, scene: api.scene });
@@ -60,7 +67,7 @@ export class Historia {
   salvo() { const e = guarda.le('hist', null); if (!(e?.v === 1 && e.cap >= 1 && e.cap <= 6)) return null; if (!e.lug) { e.lug = this.sorteiaLugares(); delete e.spots; } /* jogo salvo antes dos lugares por cômodo */ return e; }
   get liberado() { return guarda.le('cap', 0); }
   salva(quieto) {
-    if (this.cac.modo !== 'fora' && this.cac.modo !== 'dutos') { this.pendente = true; return; } this.pendente = false; const { me, E } = this; E.pos = [me.x, me.y, me.z, me.yaw].map((n) => +n.toFixed(2)); E.msgs = this.cel.msgs.slice(-12); guarda.poe('hist', E); guarda.poe('cap', Math.max(this.liberado, E.cap)); if (!quieto) { const s = $('#salvo'); s.classList.add('on'); clearTimeout(this.ts); this.ts = setTimeout(() => s.classList.remove('on'), 2200); }
+    if (this.cac.modo !== 'fora' && this.cac.modo !== 'dutos') { this.pendente = true; return; } this.pendente = false; const { me, E } = this; E.pos = [me.x, me.y, me.z, me.yaw].map((n) => +n.toFixed(2)); E.msgs = this.cel.msgs.slice(-40); guarda.poe('hist', E); guarda.poe('cap', Math.max(this.liberado, E.cap)); if (!quieto) { const s = $('#salvo'); s.classList.add('on'); clearTimeout(this.ts); this.ts = setTimeout(() => s.classList.remove('on'), 2200); }
   }
 
   // ------------------------------------------------------------ tempo: tudo o que espera para quando se sai ou morre
@@ -69,13 +76,13 @@ export class Historia {
   fundo(g) { const r = { g, e: null }; this.fundos.add(r); return () => this.fundos.delete(r); }
   corta(erro) { const l = [...this.esperas]; this.esperas.clear(); this.fundos.clear(); for (const e of l) e.rej(erro); }
   para() {
-    this.cata?.larga(); this.world.gavetas.zera(); for (const a of [this.nor, this.cac, this.hom]) if (a) { a.toque = a.olho = null; a.semFreio = a.encara = false; } this.palmando = this.naLinha = false; this.falha = this.pz = null; if (this.negro?.parent) this.escondePorta(); this.world.guarda(null); this.world.geral = true; this.world.fundura(null); this.cac.p.duto = null; this.nor.oculta = false; this.world.acesas = null; this.world.ints = {}; this.world.semForca = this.corte = false; for (const l of this.world.lamps) { l.muda = false; if (l.antes) { [l.k, l.forte] = l.antes; l.antes = null; } } this.tok = null; this.corta(new Parou()); this.on = false; for (const v of this.vozes) v.h?.stop(0.1); this.vozes.clear(); this.falando = 0; this.legenda(); this.nor.some(); this.cac.modo = 'fora'; this.cac.some(); this.hom?.some(); this.semSom = this.sagaz = this.esconde = this.pulavel = false; this.maosEu = null; this.me.levado = false; this.audio.dip(1, 0.1); this.seg = null; this.quedaAlvo = undefined; for (const a of [this.nor, this.cac]) { a.encara = a.livre = a.parada = a.oculta = false; a.olho = a.luz = null; a.dy = 0; a.giro = a === this.cac ? 9 : 7; a.p.olhosFechados = false; a.p.soPes(false); a.p.segura(null); } this.foco = null; this.dyn = null; this.gu = null; this.susto = this.prazo = this.limite = this.travado = this.soEsconde = null; this.claro = false; this.nor.p.cama = null; this.nor.facho = this.cac.facho = null; this.api.facho(null); this.barulho = false; this.morte = null; this.toca = false; this.podeDiscar = false; this.plan = this.armarioAberto = null; this.forca = null; this.rosto = 0; this.breu = 0; this.empurrao = null; this.mistura = null; this.espEm = null; this.ultimaSala = null; this.cac.toque = null; this.cac.furia = 0; this.brasa = 0; this.olhos = this.fechadas = this.mau = null; this.luzK = 1; this.fogos = this.giz = null; this.cata && (this.cata.curva = null); this.world.board.rotation.y = 0.12; this.extras = []; this.medo = 0; this.cel.mostra(false); this.cel.k = 0; this.bolsa.fecha(); this.quebra.fecha(1);
+    this.cata?.larga(); this.world.gavetas.zera(); for (const a of [this.nor, this.cac, this.hom]) if (a) { a.toque = a.olho = null; a.semFreio = a.encara = a.arromba = false; } this.palmando = this.naLinha = this.pingando = this.contando = this.revelando = this.abrindoMala = this.cacando = false; this.xT = 0; this.pags = null; this.pensou = this.ouvido = this.escapou = undefined; this.me.arfa = 0; this.comendo = this.falaComendo = null; this.falha = this.pz = null; if (this.negro?.parent) this.escondePorta(); this.world.guarda(null); this.world.geral = true; this.world.fundura(null); this.cac.p.duto = null; this.nor.oculta = false; this.world.acesas = null; this.world.ints = {}; this.world.semForca = this.corte = false; for (const l of this.world.lamps) { l.muda = false; if (l.antes) { [l.k, l.forte] = l.antes; l.antes = null; } } this.tok = null; this.corta(new Parou()); this.on = false; for (const v of this.vozes) v.h?.stop(0.1); this.vozes.clear(); this.falando = 0; this.legenda(); this.nor.some(); this.cac.modo = 'fora'; this.cac.some(); this.hom?.some(); this.semSom = this.sagaz = this.esconde = this.pulavel = false; this.maosEu = null; this.me.levado = false; this.audio.dip(1, 0.1); this.seg = null; this.quedaAlvo = undefined; for (const a of [this.nor, this.cac]) { a.encara = a.livre = a.parada = a.oculta = false; a.olho = a.luz = null; a.dy = 0; a.giro = a === this.cac ? 9 : 7; a.p.olhosFechados = false; a.p.soPes(false); a.p.segura(null); } this.foco = null; this.dyn = null; this.susto = this.prazo = this.limite = this.travado = this.soEsconde = null; this.claro = false; this.nor.p.cama = null; this.nor.facho = this.cac.facho = null; this.api.facho(null); this.barulho = false; this.morte = null; this.toca = false; this.podeDiscar = false; this.plan = this.armarioAberto = null; this.forca = null; this.rosto = 0; this.breu = 0; this.empurrao = null; this.mistura = null; this.espEm = null; this.ultimaSala = null; this.cac.toque = null; this.cac.furia = 0; this.brasa = 0; this.olhos = this.fechadas = this.mau = null; this.luzK = 1; this.fogos = this.giz = null; this.cata && (this.cata.curva = null); this.world.board.rotation.y = 0.12; this.extras = []; this.medo = 0; this.cel.mostra(false); this.cel.k = 0; this.bolsa.fecha(); this.quebra.fecha(1);
     for (const id of [...this.coisas.keys()]) this.tira(id); for (const l of this.world.lamps) { l.apagada = false; l.acesa = 0; } this.world.tvMat.uniforms.k.value = 1; Object.assign(this.me, { preso: false, queda: 0, deita: 0, cama: null, hide: null, status: 'alive' }); this.api.paper(null); this.api.fov(74);
   }
   sair() { this.para(); this.S.solo = false; }
 
   inicia(E) {
-    E.lanterna ??= E.cap > 4 || !!E.f.religou; // histórias salvas antes de a lanterna virar objeto
+    E.lanterna ??= E.cap > 4 || !!E.f.religou; E.chaves = E.chaves.filter((k) => CHAVES[k]); E.notas = E.notas.filter((n) => BILHETES.some((b) => b.id === n)); // histórias salvas por versões antigas
     this.para(); const { S, me, world, audio } = this; this.E = E; this.t = 0; this.sustoEm = this.conferido = undefined; this.f = {}; this.feito = {}; this.on = true; S.solo = true; S.phase = 'solo'; S.ended = false; S.reading = false; audio.start(); audio.endAll(0.6); audio.historia(Object.keys(FALAS).map((k) => 'f_' + k)); this.veste(E.f.prologo ? 'pijama' : 'dia'); world.setMorning(false); world.showNote(null); world.showItems({}); world.dishTarget = 0; world.ringing = false; world.surge = 1;
     for (const d of H.DOORS) world.setDoor(d.id, false, 'now'); this.esquecidas.zera(); this.trancas = new Set(H.DOORS.filter((d) => d.locked && !E.abertas.includes(d.id)).map((d) => d.id)); if (E.cap === 2) this.trancaBusca(); this.cel.msgs = [...(E.msgs || [])]; this.cel.novas = 0; this.cel.poe('inicio', {}); this.ultimoEv = ''; this.prox = 20; this.somT = 0; this.obj(''); this.quebra.mem = {}; for (const [k, G] of Object.entries(ENIGMAS)) if (E.chaves.includes(G.chave)) E.f['e_' + k] = 1; this.cenario(1);
     Object.assign(me, { crouch: false, light: E.cap > 2 && E.lanterna, stamina: 1, tired: false, pitch: 0, vx: 0, vz: 0, moving: false }); this.api.setMode('play'); this.api.show(null); this.fx.fade(1); this.luzes(null); this.roda();
@@ -87,27 +94,13 @@ export class Historia {
   // ------------------------------------------------------------ textos
   // o idioma mudou no meio do jogo
   traduz() { $('#objetivo').textContent = tr(this.objTxt || ''); this.legenda(); if (this.S.reading && this.lendo) this.api.folha(folhaTela(...this.lendo, 2)); if (this.bolsa.aberto) this.bolsa.pinta(); if (this.quebra.aberto) this.quebra.abre(this.quebra.id); }
-  // guia: uma seta para quem se perdeu. alvo = ponto, ator ou função. Só aparece depois de 3 minutos (ou mais, se depois pedir) sem ele
-  // chegar mais perto do lugar certo, e fica parada no ar do cômodo aonde ele tem de ir. Dentro do cômodo, some; se ele ficar outros
-  // 3 minutos lá sem achar, ela aparece em cima da coisa
-  guiaPara(alvo, depois = 0) { this.gu = alvo ? { alvo, depois: Math.max(PERDIDO, depois), t: this.t, rt: 0, min: 1e9, d: 1e9 } : null; }
-  guia() {
-    const g = this.gu, { me } = this; if (!g || me.preso || this.emCaca || this.toca || this.morte || me.status === 'hidden') return null;
-    if (this.t > g.rt) {
-      g.rt = this.t + 0.5; const a = typeof g.alvo === 'function' ? g.alvo() : g.alvo; g.a = a && a.on !== false ? a : null; if (!g.a) return null; const y = H.levelOf(a.y + (a.p ? 0 : -0.4)) * 3, q = H.roomAt(a.x, a.z, y + 0.1), id = q ? q.id : 'fora'; if (id !== g.id) Object.assign(g, { id, q, t: this.t, min: 1e9, em: null });
-      g.la = !!q && !q.fora && H.roomAt(me.x, me.z, me.y)?.id === id; const r = H.findPath(me, { x: a.x, y, z: a.z }, (p) => this.trancas.has(p) && !Object.keys(CHAVES).some((c) => CHAVES[c].abre.includes(p) && this.E.chaves.includes(c))); g.d = 0; if (r) for (let i = 1; i < r.length; i++) g.d += Math.hypot(r[i].x - r[i - 1].x, r[i].z - r[i - 1].z) + Math.abs(r[i].y - r[i - 1].y); else g.d = Math.hypot(a.x - me.x, (a.y - me.y) * 3, a.z - me.z);
-      // chegou mais perto do que nunca: está no caminho, e o tempo recomeça
-      if (g.la !== g.era) { g.era = g.la; g.t = this.t; g.min = g.d; } else if (!g.la && g.d < g.min - 1.5 && this.t - g.t < g.depois) { g.min = g.d; g.t = this.t; }
-    }
-    if (!g.a || this.t - g.t < g.depois) return null; const { a, q } = g; if (g.la || !q || q.fora) return { x: a.x, y: a.y + (a.p ? 1.75 : 0.3), z: a.z, nome: '' }; return { x: (q.x0 + q.x1) / 2, y: q.l * 3 + 1.7, z: (q.z0 + q.z1) / 2, nome: q.n };
-  }
   // ela vai até você, onde você estiver. Para usar com yield* dentro de um fundo
   *vemAte(A, d, vel = 1.2, lim = 45) {
     const { me } = this, fim = this.t + lim, onde = () => (me.hide ? { x: me.hide.ex, y: me.hide.l * 3, z: me.hide.ez } : me), perto = () => { const p = onde(); return Math.abs(A.y - p.y) < 1.1 && Math.hypot(A.x - p.x, A.z - p.z) < d; };
     while (!perto() && this.t < fim) { const p = onde(), y = H.levelOf(p.y) * 3; if (H.findPath({ x: A.x, y: A.y, z: A.z }, { x: p.x, y, z: p.z }, (id) => this.trancas.has(id))) A.ir(p.x, y, p.z, { vel }).catch(() => {}); const t = this.t + 1.4; yield () => perto() || this.t > t; }
     A.para(); A.faz('idle'); if (perto()) return; this.fx.fade(1); yield 0.5; const q = this.atras(1.1) || [me.x, me.z]; A.por(q[0], H.levelOf(me.y) * 3, q[1]); this.fx.unfade(0.8);
   }
-  obj(t, alvo = null, depois) { this.guiaPara(alvo, depois); const o = $('#objetivo'); if (this.objTxt !== t || (t && !o.textContent)) { this.objTxt = t; o.textContent = tr(t); o.classList.remove('novo'); void o.offsetWidth; if (t) o.classList.add('novo'); } }
+  obj(t) { const o = $('#objetivo'); if (this.objTxt !== t || (t && !o.textContent)) { this.objTxt = t; o.textContent = tr(t); o.classList.remove('novo'); void o.offsetWidth; if (t) o.classList.add('novo'); } }
   legenda(q, t, s) { const l = $('#legenda'); this.api.say(t || '', s || 0); l.className = q ? 'q' + q : ''; if (q && q !== 'E') { const b = document.createElement('b'); b.textContent = tr({ A: 'Ashley', O: 'Ashley', P: 'Polícia', M: 'Voz na porta', C: 'Menina', R: 'Ryan' }[q]); l.prepend(b); } }
 
   // ------------------------------------------------------------ sons
@@ -117,7 +110,7 @@ export class Historia {
   // fala com legenda. a = quem fala (ator ou ponto); solta = não espera e não atropela outra fala
   fala(id, a, solta, vol = 1, atraso = 0) { // vol também vale para a voz que sai da boca de alguém
     const [q, , , ef] = FALAS[id], txt = legendaDe(id); if (solta && this.falando > 0.3) return Promise.resolve(); const b = this.audio.buf['f_' + id], fv = b ? this.audio.fim('f_' + id) : 0, d = Math.max(1, b ? clamp(b.duration - CAUDA[q], fv, fv + 0.5) : 0.6 + txt.length * 0.065); this.falando = d; this.legenda(q, txt, d + 0.5); const quem = a?.p || (q === 'A' && this.nor.on ? this.nor.p : q === 'O' && this.cac.on ? this.cac.p : null); if (quem && (ef !== 'v' || a?.p)) { quem.falando = d; const f = b && faixa(id, b); quem.voz = f ? { f, x: this.audio.ctx, t0: this.audio.ctx.currentTime + atraso } : null; }
-    const boca = () => (ef === 's' || (ef === 'n' && !a) ? this.nuca(0.5) : a.p ? this.bocaDe(a) : a), pos = ef === 'n' || ef === 's' || ef === 'p' ? boca() : null, L = pos && this.claro ? this.longeDe(pos) : null, longe = ef === 'p' && Math.hypot(pos.x - this.me.x, (pos.y - this.me.y - 1.5) * 1.6, pos.z - this.me.z) > 7, h = this.audio.play('f_' + id, pos ? { pos, vol: (ef === 's' ? 1.5 : ef === 'p' ? 2 : 1.6) * vol * (L?.g ?? 1), ref: ef === 'p' || this.claro ? 6 : 2.3, livre: ef !== 'n' || this.claro, muf: L ? L.hz : longe ? 1500 : 0, cauda: this.cauda } : { vol: (ef === 't' ? 0.85 : 0.9) * vol, tel: ef === 't' && !this.cel.naOrelha, orelha: ef === 't' && this.cel.naOrelha, delay: atraso, cauda: this.cauda }); if (h && pos) this.vozes.add({ h, boca, ate: this.t + (b?.duration || 4), cresce: L ? 1.6 * vol : 0, u: this.t }); return this.w(d);
+    const boca = () => (ef === 's' || (ef === 'n' && !a) ? this.nuca(0.5) : a.p ? this.bocaDe(a) : a), pos = ef === 'n' || ef === 's' || ef === 'p' ? boca() : null, L = pos && this.claro ? this.longeDe(pos) : null, longe = ef === 'p' && Math.hypot(pos.x - this.me.x, (pos.y - this.me.y - 1.5) * 1.6, pos.z - this.me.z) > 7, h = this.audio.play('f_' + id, pos ? { pos, vol: (ef === 's' ? 1.5 : ef === 'p' ? 2 : 1.6) * vol * (L?.g ?? 1), ref: ef === 'p' || this.claro || a?.livre === 1 ? 6 : 2.3, livre: ef !== 'n' || this.claro || a?.livre === 1, muf: L ? L.hz : longe ? 1500 : 0, cauda: this.cauda } : { vol: (ef === 't' ? 0.85 : 0.9) * vol, tel: ef === 't' && !this.cel.naOrelha, orelha: ef === 't' && this.cel.naOrelha, delay: atraso, cauda: this.cauda }); if (h && pos) this.vozes.add({ h, boca, ate: this.t + (b?.duration || 4), cresce: L ? 1.6 * vol : 0, u: this.t }); return this.w(d);
   }
   // de onde sai a voz: a cabeça de verdade, deitada, sentada ou em pé, sempre no andar em que a pessoa está. Acima disso o som sairia abafado, como se viesse do andar de cima
   bocaDe(a) { const v = (this._bo ||= this.cam.position.clone()), r = a.p.root, y0 = H.stairAt(a.x, a.z, a.y) ? 1e9 : H.levelOf(a.y) * 3 + 1.45; if (a.p.cara && r.visible && Math.hypot(r.position.x - a.x, r.position.z - a.z) < 0.6 && Math.abs(r.position.y - a.y) < 0.6) a.p.cara.getWorldPosition(v); else v.set(a.x, a.y + 1.5, a.z); return { x: v.x, y: Math.min(v.y, y0), z: v.z }; }
@@ -133,9 +126,10 @@ export class Historia {
     const { me } = this, l = H.levelOf(y), eu = H.levelOf(me.y); if (l === eu + 1 && H.dentro(me.x, me.y + 1, me.z)) { if (Math.hypot(x - me.x, z - me.z) < 13) this.audio.play('cima' + (1 + Math.floor(Math.random() * 8)), { vol: vol * 1.9, pos: { x, y, z }, ref: 2.6, livre: 1, rate: R(0.93, 1.07) }); return; }
     const n = this.piso(x, z, y); this.sfx(n + (1 + Math.floor(Math.random() * (n === 'tile' ? 3 : n === 'wood' ? 7 : 4))), x, y + 0.05, z, vol * (this.descalco ? 0.8 : 1), { ref: 1.7, rate: R(0.86, 1) * (this.descalco ? 0.93 : 1), ...(this.descalco && n !== 'grass' ? { muf: 1700 } : {}) });
   }
-  passosCima(seg = 5, corre) {
-    const { me } = this, l = H.levelOf(me.y) + 1; if (l > 2) return; const p = [...H.WANDER, ...H.WANDER2].filter(([x, y, z]) => y === l * 3 && Math.hypot(x - me.x, z - me.z) < 8 && !this.salaFechada(H.roomAt(x, z, y)?.id)), a = um(p), b = p.length > 1 ? um(p.filter((q) => q !== a)) : null; if (!b) return; const s = this, dt = corre ? 0.27 : 0.56, N = Math.min(Math.round(seg / dt), Math.ceil(Math.hypot(a[0] - b[0], a[2] - b[2]) / (corre ? 1.05 : 0.68)));
-    this.fundo((function* () { for (let i = 0; i <= N; i++) { const k = i / Math.max(1, N); s.passo(a[0] + (b[0] - a[0]) * k, l * 3, a[2] + (b[2] - a[2]) * k, corre ? 0.85 : 0.6); yield dt * R(0.93, 1.08); } })());
+  // alguém anda no outro andar: em cima dele ou, com d = -1, embaixo
+  passosCima(seg = 5, corre, d = 1) {
+    const { me } = this, l = H.levelOf(me.y) + d; if (l > 2) return; const p = [...H.WANDER, ...H.WANDER2].filter(([x, y, z]) => y === l * 3 && Math.hypot(x - me.x, z - me.z) < 8 && !this.salaFechada(H.roomAt(x, z, y)?.id)), a = um(p), b = p.length > 1 ? um(p.filter((q) => q !== a)) : null; if (!b) return; const s = this, dt = corre ? 0.27 : 0.56, N = Math.min(Math.round(seg / dt), Math.ceil(Math.hypot(a[0] - b[0], a[2] - b[2]) / (corre ? 1.05 : 0.68)));
+    this.fundo((function* () { for (let i = 0; i <= N; i++) { const k = i / Math.max(1, N); if (d > 0) s.passo(a[0] + (b[0] - a[0]) * k, l * 3, a[2] + (b[2] - a[2]) * k, corre ? 0.85 : 0.6); else s.sfx('wood' + (1 + Math.floor(Math.random() * 7)), a[0] + (b[0] - a[0]) * k, l * 3 + 0.05, a[2] + (b[2] - a[2]) * k, 1.5, { ref: 3, livre: 1, muf: 850, rate: R(0.8, 0.9) }); yield dt * R(0.93, 1.08); } })());
   }
 
   // ------------------------------------------------------------ casa
@@ -174,7 +168,7 @@ export class Historia {
   tira(id) { const c = this.coisas.get(id); if (c?.m) this.g.remove(c.m); this.coisas.delete(id); }
   tem(n) { return this.E.notas.includes(n); }
   // desabafos: aparecem no capítulo certo e ficam lá, lendo ou não
-  soltas() { for (const n of BILHETES) if (n.livre && this.E.cap >= n.livre && !this.tem(n.id) && !this.coisas.has('nota' + n.id)) this.poeNota(n); if (!this.E.lanterna) this.poeLanterna(); if (this.E.cap > 1) for (const o of Object.keys(OBJETOS)) if (!this.E.itens.includes(o) && !this.coisas.has('obj_' + o)) this.poeObjeto(o); }
+  soltas() { for (const n of BILHETES) if (n.livre && this.E.cap >= n.livre && !this.tem(n.id) && !this.coisas.has('nota' + n.id)) this.poeNota(n); if (!this.E.lanterna) this.poeLanterna(); if (this.E.cap > 1) for (const o of Object.keys(OBJETOS)) if (!this.E.itens.includes(o) && !this.coisas.has('obj_' + o)) this.poeObjeto(o); this.montaComodos(); this.montaQuebrados(); }
   poeLanterna() {
     const m = realce(lanterna3D()); m.rotation.y = 0.7; this.lz = { r: 1.7, c: [1, 0.8, 0.5], cur: 0, box: [-99, -99, -99, 99, 99, 99], ops: [], x: LANTERNA.x - Math.sin(0.7) * 0.2, y: LANTERNA.y + 0.22, z: LANTERNA.z - Math.cos(0.7) * 0.2 }; this.poe('lanterna', m, LANTERNA.x, LANTERNA.y, LANTERNA.z, 'Pegar a lanterna', () => { this.tira('lanterna'); this.E.lanterna = true; this.acende(); this.api.warn('Lanterna no inventário. F acende e apaga.', 5); if (this.cel.aberto && this.cel.estado === 'inicio') this.cel.mostra(false); }, { bias: -0.1, pega: 'lanterna' });
   }
@@ -182,11 +176,11 @@ export class Historia {
     const { id } = n, m = realce(folha3D(n, this.E.desenhos[id]), '#ffe2b0', 0.42); if (n.parede !== undefined) m.rotation.y = (n.parede * PI) / 2; else { m.rotation.x = -PI / 2; m.rotation.z = n.grande ? 0 : id * 0.7 - 1; if (n.capo) m.rotation.x -= 0.05; }
     this.poe('nota' + id, m, n.x, n.y + (n.parede === undefined ? 0.012 : 0), n.z, 'Ler o bilhete', () => this.le(id), { bias: -0.12, r: 2.3, pega: 'nota' });
   }
-  bilhete(id) { if (this.tem(id)) return Promise.resolve(); const n = BILHETES.find((b) => b.id === id), k = 'nota' + id; if (this.coisas.has(k)) this.coisas.get(k).label = 'Ler o bilhete'; else this.poeNota(n); this.chamaOlhar(this.coisas.get(k)); this.guiaPara(n, 60); return this.ate(() => this.tem(id) && !this.S.reading); }
-  // enigma: põe o objetivo, espera resolver e lembra a pista de tempos em tempos. ENIGMAS está em roteiro.js
+  bilhete(id) { if (this.tem(id)) return Promise.resolve(); const n = BILHETES.find((b) => b.id === id), k = 'nota' + id; if (this.coisas.has(k)) this.coisas.get(k).label = 'Ler o bilhete'; else this.poeNota(n); this.chamaOlhar(this.coisas.get(k)); return this.ate(() => this.tem(id) && !this.S.reading); }
+  // enigma: põe o objetivo e espera ele resolver. ENIGMAS está em roteiro.js
   async enigma(id) {
-    const G = ENIGMAS[id], { E } = this, k = 'e_' + id; if (E.f[k]) return; this.obj(G.o, G, 60); const para = this.fundo((function* (h) { yield 100; for (;;) { if (!h.S.reading && !h.emCaca) h.api.warn(G.dica, 7); yield 70; } })(this));
-    this.poe('enigma_' + id, null, G.x, G.y, G.z, G.usa, () => { if (this.emCaca || this.jogando()) this.api.warn('Agora não. Ela está atrás de você.'); else this.quebra.abre(id); }, { bias: -0.05, r: 2.3 }); await this.ate(() => E.f[k] && !this.quebra.aberto); para(); this.tira('enigma_' + id); this.cenario();
+    const G = ENIGMAS[id], { E } = this, k = 'e_' + id; if (E.f[k]) return; this.obj(G.o);
+    this.poe('enigma_' + id, null, G.x, G.y, G.z, G.usa, () => { if (this.emCaca || this.jogando()) this.api.warn('Agora não. Ela está atrás de você.'); else this.quebra.abre(id); }, { bias: -0.05, r: 2.3 }); await this.ate(() => E.f[k] && !this.quebra.aberto); this.tira('enigma_' + id); this.cenario();
   }
   // o que muda na casa conforme os enigmas: baú, gaveta do piano e cofre
   cenario(ja) {
@@ -198,16 +192,21 @@ export class Historia {
   le(id) { const n = BILHETES.find((b) => b.id === id); this.tira('nota' + id); this.E.notas.push(id); this.S.reading = true; this.lendo = [n, this.E.desenhos[id]]; this.api.folha(folhaTela(...this.lendo, 2)); this.audio.play('paper', { vol: 0.8 }); }
   chave(id, ja) { // ja: está dentro de alguma coisa que acabou de abrir
     if (this.E.chaves.includes(id)) return Promise.resolve(); const c = CHAVES[id], k = realce(chave3D(id === 'cima' ? 3 : 1), '#ffdf9e', 1.15), g = new THREE.Group(); g.add(k); if (c.prego !== undefined) { k.rotation.x = PI / 2; g.rotation.y = (c.prego * PI) / 2; } else g.rotation.y = id.length; g.userData.realce = k.userData.realce;
-    this.poe('chave_' + id, g, c.x, c.y, c.z, 'Pegar ' + (id === 'cima' ? 'as chaves' : 'a chave'), () => { this.tira('chave_' + id); this.E.chaves.push(id); this.audio.play('chaves', { vol: 0.5, rate: 0.9 }); this.api.warn(tr('{o} no inventário.', { o: tr(c.n) }), 3); }, { bias: -0.1, pega: 'chave', nome: c.n, ja, em: c.em }); if (c.em) this.world.gavetas.entreabre(c.em); this.chamaOlhar(this.coisas.get('chave_' + id)); this.guiaPara(c, c.longe || 30); return this.ate(() => this.E.chaves.includes(id));
+    this.poe('chave_' + id, g, c.x, c.y, c.z, 'Pegar ' + (id === 'cima' ? 'as chaves' : 'a chave'), () => { this.tira('chave_' + id); this.E.chaves.push(id); this.trancou = 0; this.audio.play('chaves', { vol: 0.5, rate: 0.9 }); this.api.warn(tr('{o} no inventário.', { o: tr(c.n) }), 3); this.comenta('ch2', 1.1); }, { bias: -0.1, pega: 'chave', nome: c.n, ja, em: c.em }); if (c.em) this.world.gavetas.entreabre(c.em); this.chamaOlhar(this.coisas.get('chave_' + id)); return this.ate(() => this.E.chaves.includes(id));
   }
   alvos() {
-    const { me, world } = this, o = []; if (!this.on || this.morte) return o; for (const c of this.coisas.values()) if (c.label && !c.oculta && !(c.em && !world.gavetas.aberta(c.em)) && Math.abs(c.y - me.y - 1) < 2.2) o.push({ id: 'c:' + c.id, label: typeof c.label === 'function' ? c.label() : c.label, x: c.x, y: c.y, z: c.z, r: c.r, bias: c.bias, hold: c.hold, mute: c.mute, item: !!c.pega });
+    const { me, world } = this, o = []; if (!this.on || this.morte) return o; for (const c of this.coisas.values()) if (c.label && !c.oculta && !(c.em && !world.gavetas.aberta(c.em)) && Math.abs(c.y - me.y - 1) < 2.2) o.push({ id: 'c:' + c.id, label: typeof c.label === 'function' ? c.label() : c.label, x: c.x, y: c.y, z: c.z, r: c.r, bias: c.bias, hold: c.hold, mute: c.mute, item: !!c.pega, ...(c.pega && c.m && this.miraEm(c)) });
     if (!this.emCaca && !this.plan && me.status === 'alive') o.push(...world.gavetas.alvos(me, this.cam)); if (this.dyn) o.push(...this.dyn()); const baixo = this.debaixo; if (this.esconde) for (const h of H.HIDES) if (Math.abs(h.l * 3 - me.y) < 1 && (baixo || (h.n !== 'mesa' && h.n !== 'cama')) && (!this.soEsconde || this.soEsconde.includes(h.id))) o.push({ id: 'hide:' + h.id, label: { mesa: 'Se esconder embaixo da mesa', cama: 'Se esconder embaixo da cama', banheira: 'Se esconder na banheira', carro: 'Se esconder no carro' }[h.n] || `Se esconder no ${h.n}`, x: h.x, y: h.l * 3 + ({ mesa: 0.5, cama: 0.45, banheira: 0.6 }[h.n] || 1.2), z: h.z, r: 2.1, bias: 0.04 });
     H.INTERRUPTORES.forEach((s, i) => { if (Math.abs(s.l * 3 - me.y) < 1.2 && Math.hypot(s.x - me.x, s.z - me.z) < 2) o.push({ id: 'int:' + i, label: world.acesaEm(s.room) ? 'Apagar a luz' : 'Acender a luz', x: s.x + s.nx * 0.02, y: s.y, z: s.z + s.nz * 0.02, r: 1.6, raio: 0.1, bias: -0.1 }); });
     if (this.E.cap > 1 && me.y < -2 && !this.corte && !this.dyn && (this.E.cap !== 4 || this.E.f.ligou)) o.push({ id: 'geral', label: this.E.luz ? 'Desligar a luz da casa' : 'Ligar a luz da casa', ...QUADRO, r: 1.4, raio: 0.35 });
     if (Math.hypot(me.x - 8, me.z - 11.84) < 2 && this.podeOlhar()) o.push({ id: 'olho', label: 'Olhar pelo olho mágico', x: 8, y: 1.52, z: 11.9, r: 1.5, raio: 0.16, bias: -0.2 });
-    if (!this.emCaca && !this.plan && me.status === 'alive') world.portraits.forEach((q, i) => { const p = q.g.position; if (Math.abs(p.y - me.y - 1.6) < 1 && Math.hypot(p.x - me.x, p.z - me.z) < 1.9) o.push({ id: 'quadro:' + i, label: 'Olhar atrás do quadro', x: p.x + Math.sin(q.g.rotation.y) * 0.03, y: p.y, z: p.z + Math.cos(q.g.rotation.y) * 0.03, r: 1.6, raio: 0.3, bias: 0.06 }); });
+    if (!this.emCaca && !this.plan && me.status === 'alive') world.portraits.forEach((q, i) => { const p = q.g.position; if (VERSOS[q.arte] && Math.abs(p.y - me.y - 1.6) < 1 && Math.hypot(p.x - me.x, p.z - me.z) < 1.9) o.push({ id: 'quadro:' + i, label: 'Olhar atrás do quadro', x: p.x + Math.sin(q.g.rotation.y) * 0.03, y: p.y, z: p.z + Math.cos(q.g.rotation.y) * 0.03, r: 1.6, raio: 0.3, bias: 0.06 }); });
     if (world.tvMat.uniforms.k.value && this.E.cap > 1) o.push({ id: 'tv', label: 'Desligar a TV', x: 0.6, y: 1, z: 8.6 }); return o;
+  }
+  // o que se pega na mão só aparece com o cursor em cima, ou quase: o meio do objeto e o tamanho dele
+  miraEm(c) {
+    if (!c.alvo) { const cx = new THREE.Box3(), b = new THREE.Box3(), { m } = c; m.updateWorldMatrix(true, true); const inv = m.matrixWorld.clone().invert(); m.traverse((q) => { if (!q.isMesh || q.userData.sem || q.userData.marca) return; q.geometry.boundingBox || q.geometry.computeBoundingBox(); b.copy(q.geometry.boundingBox).applyMatrix4(inv.clone().multiply(q.matrixWorld)); cx.union(b); }); if (cx.isEmpty()) return null; const t = cx.getSize(new THREE.Vector3()); c.alvo = cx.getCenter(new THREE.Vector3()); c.folga = Math.min(0.24, t.length() * 0.42); }
+    const p = c.m.localToWorld(_mira.copy(c.alvo)), d = p.distanceTo(this.cam.position); return { x: p.x, y: p.y, z: p.z, raio: c.folga + Math.max(0.03, 0.032 * d) };
   }
   // seco: sem a animação de entrar e sair (cenas que já têm a sua)
   usar(id, seco) {
@@ -229,17 +228,19 @@ export class Historia {
     const d = H.DOOR_BY_ID[id], w = this.world; if (this.E.cap === 5 && this.E.f.saiu && (id === 'frente' || id === 'fundos')) { this.forca_(d); this.api.warn('Trancada por dentro.'); return; }
     if (this.trancada(id)) {
       const k = this.chaveDe(id); if (k) { this.sfx('destranca', d.x, d.y + 1, d.z, 1); this.gira(id, k); return; }
-      this.feito['tentou_' + id] = true; this.forca_(d); this.api.warn(id === 'portao' ? 'Uma corrente prende o portão.' : ['oficinaFora', 'lateral', 'ligacao3'].includes(id) ? 'Emperrada. Não abre por aqui.' : 'Trancada.'); return;
+      this.feito['tentou_' + id] = true; this.trancou = (this.trancou || 0) + 1; this.comenta(this.trancou > 3 ? 'ch3' : 'ch1', 1.2); this.forca_(d); if (id === 'portao') this.api.warn('Uma corrente prende o portão.'); else if (['oficinaFora', 'lateral', 'ligacao3'].includes(id)) this.api.warn('Emperrada. Não abre por aqui.'); else this.api.placa(this.nomeDaPorta(d), 'Trancada'); return;
     }
     const li = this.me.pressa ? 'ligeira' : null; if (w.isOpen(id)) this.fecha(id, li); else this.abre(id, li, this.me, 0.8); this.ouviu(d.x, d.y, d.z, 3.5);
   }
+  // o nome do cômodo que fica do outro lado da porta
+  nomeDaPorta(d) { const X = d.axis === 'x', s = (k) => H.roomAt(d.x + (X ? 0 : k), d.z + (X ? k : 0), d.y), l = [s(0.6), s(-0.6)], q = l.find((r) => r && r.id !== this.sala && !/^corredor|^tunel/.test(r.id)) || l.find((r) => r && r.id !== this.sala); if (['frente', 'fundos'].includes(d.id)) return 'Porta da frente'; return !q ? 'Porta' : q.id === 'infancia' ? 'Quarto de criança' : q.id.startsWith('escada') && d.id === 'sotao' ? 'Sótão' : q.n; }
   // porta que não abre: andando ele testa a maçaneta com calma; correndo, sacode com força. A mão e a folha seguem as batidas do som (macaneta.js)
   forca_(d) { if (Math.abs(this.t - (this.tf ?? -9)) < 0.5) return; this.tf = this.t; const jeito = this.me.pressa ? 'pressa' : 'calma', [som, bate, dura] = um(TRANCADA[jeito]); const { me, world } = this, X = d.axis === 'x', s = Math.sign(X ? me.z - d.z : me.x - d.x) || 1, x = d.x + (X ? d.hinge * -0.35 : s * 0.12), z = d.z + (X ? s * 0.12 : d.hinge * -0.35); if (d.id === 'portao') this.sfx('corrente', x, d.y + 1, z, 0.9, { ref: 3, livre: 1 }); this.sfx(som, x, d.y + 1, z, jeito === 'calma' ? 1.25 : 1.5, { ref: 3, livre: 1 }); world.doors[d.id].tranco = { t: 0, b: bate, dura, f: jeito === 'calma' ? 0.006 : 0.017 }; if (jeito === 'pressa') this.ouviu(d.x, d.y, d.z, 7); }
   interruptor(i) {
     const { world, E } = this, s = H.INTERRUPTORES[i]; world.ints[s.room] = world.acesaEm(s.room) ? 0 : 1; this.sfx('interruptor', s.x, s.y, s.z, 0.9, { ref: 2, livre: 1, rate: R(0.96, 1.04) }); if (world.ints[s.room] && world.semForca && this.t > (this.ti || 0)) { this.ti = this.t + 20; this.api.warn(E.luz ? 'A luz não acende.' : 'Sem energia. Quem manda é a chave geral, no porão.', 4); }
   }
   // ele só tem lanterna depois de achar uma, no porão
-  acende() { if (!this.E.lanterna) return; this.mau = null; this.luzK = 1; this.me.light = true; this.audio.play('click', { vol: 0.5 }); }
+  acende() { if (!this.E.lanterna) return; this.mau = null; this.luzK = 1; this.me.light = true; this.audio.play('lant_liga', { vol: 0.8 }); }
   // mau contato: a lanterna morre junto com a luz da casa. luzK é quanto ela ilumina, de 0 a 1
   morreLanterna() {
     if (!this.E.lanterna) return; const mau = (this.mau = { liga: 0 }), { me, audio } = this; this.fundo((function* (h) {
@@ -248,7 +249,7 @@ export class Historia {
   }
   // ele aperta o botão e bate no cabo: um clarão fraco, nada, pisca de novo, e só depois a luz firma
   insiste() {
-    const { mau, me, audio } = this, clique = (r) => { audio.play('click', { vol: 0.6, rate: r }); this.api.bate?.(1); }; if (mau.liga) { if (this.t > mau.liga + 0.25) { mau.liga = this.t; clique(1.1); } return; } mau.liga = this.t; me.light = true; this.luzK = 0; const vale = () => this.mau === mau && me.light;
+    const { mau, me, audio } = this, clique = (r) => { audio.play('lant_liga', { vol: 0.75, rate: r }); this.api.bate?.(1); }; if (mau.liga) { if (this.t > mau.liga + 0.25) { mau.liga = this.t; clique(1.1); } return; } mau.liga = this.t; me.light = true; this.luzK = 0; const vale = () => this.mau === mau && me.light;
     this.fundo((function* (h) {
       for (const tenta of [[[0, 0.3], [0.16, 0.07], [0, 0.8]], [[0.3, 0.06], [0, 0.09], [0.42, 0.05], [0, 0.95]], [[0.2, 0.12], [0.08, 0.1], [0.5, 0.06], [0, 0.16], [0.3, 0.22], [0.1, 0.1], [0, 0.75]], [[0.35, 0.08], [0, 0.1], [0.6, 0.06], [0.15, 0.12], [0.85, 0.07], [0.3, 0.1], [1, 0.3], [0.5, 0.06], [1, 0.1]]]) { clique(0.9 + Math.random() * 0.2); for (const [k, s] of tenta) { if (!vale()) break; if (k > h.luzK && k > 0.1) audio.play('static', { vol: 0.05 }); h.luzK = k; yield s * R(0.85, 1.2); } if (!vale()) break; }
       if (h.mau !== mau) return; if (!me.light) { mau.liga = 0; h.luzK = 1; return; } h.mau = null; h.luzK = 1; /* ainda falha umas vezes, cada vez menos */ for (let i = 0; i < 3; i++) { yield R(5, 9) * (1 + i * 0.5); if (h.mau || !me.light) break; for (const [k, s] of [[0.35, 0.05], [1, 0.07], [0.2, 0.08], [1, 0]]) { h.luzK = k; yield s; } } if (!h.mau) h.luzK = 1;
@@ -257,8 +258,8 @@ export class Historia {
   segura(id) { this.seg = id; this.prog = id === 'ritual' ? this.ritK || 0 : 0; }
   solta(o) { const { me, E } = this, i = E.itens.indexOf(o); if (i < 0) return; E.itens.splice(i, 1); const [x, z] = H.collide(me.x - Math.sin(me.yaw) * 0.6, me.z - Math.cos(me.yaw) * 0.6, me.y, 0.2, this.world.isOpen); E.soltos[o] = [x, H.groundY(x, z, me.y) + 0.005, z]; this.poeObjeto(o, 1); this.audio.play('click', { vol: 0.5, rate: 0.7 }); }
   tecla(c) {
-    if (c === 'KeyE' && this.podeReagir) { this.mostraEspelho().catch(() => {}); return true; } const { cel } = this; if (this.toca && (c === 'KeyE' || c === 'KeyT')) { this.toca = false; return true; } if (c === 'KeyT') { if (cel.estado === 'inicio') { cel.mostra(!cel.aberto); this.api.warn('', 0); this.audio.play('click', { vol: 0.3, rate: 1.6 }); } return true; }
-    if (c === 'KeyE' && this.podeDiscar && cel.aberto && cel.estado === 'inicio') { this.podeDiscar = false; this.feito.discou = true; return true; } return false;
+    if (c === 'KeyE' && this.podeReagir) { this.mostraEspelho().catch(() => {}); return true; } const { cel } = this; if (this.toca && (c === 'KeyE' || c === 'KeyT')) { this.toca = false; return true; } if (c === 'KeyT') { if (this.podeDiscar) { this.podeDiscar = false; this.feito.discou = true; this.api.warn('', 0); cel.poe('teclado', { num: '' }); cel.mostra(true); } else if (cel.estado === 'inicio') { cel.mostra(!cel.aberto); this.api.warn('', 0); if (cel.aberto && !this.E.f.rola && cel.podeRolar) { this.E.f.rola = 1; this.api.warn('A roda do mouse sobe e desce pelas conversas.', 4); } this.audio.play('click', { vol: 0.3, rate: 1.6 }); } return true; }
+    return false;
   }
 
   // ------------------------------------------------------------ quem vê e quem ouve
@@ -271,13 +272,13 @@ export class Historia {
 
   // ------------------------------------------------------------ caça
   get escondido() { return this.me.status === 'hidden' && !this.me.hide?.olho; }
-  get emCaca() { return this.cac.modo === 'caca'; }
+  get emCaca() { return this.cac.modo === 'caca' || this.cac.modo === 'vasculha'; }
   // Ethan só anda pela casa. Ele descobre que consegue correr na primeira vez em que ela vem atrás dele de verdade
   get podeCorrer() { const { E } = this; return !!(E.f.corre || E.f.caca1 || E.cap > 5); }
   aprendeCorrer() { if (this.podeCorrer) return; this.E.f.corre = 1; const { me } = this; this.fundo((function* (h) { let u = h.t, n = 0; for (const f = h.t + 9; h.t < f && n < 0.7; ) { h.api.warn('Segure Shift para correr!', 1.2); yield 0.25; if (me.run) n += h.t - u; u = h.t; } })(this)); }
   inicioCaca(a) { this.aprendeCorrer(); this.audio.loop('chase', 'caca_trilha', 0.7, { fade: 0.25 }); this.sfx('puxafaca', a.x, a.y + 1.2, a.z, 1.1); this.sfx('gargalhada', a.x, a.y + 1.5, a.z, 0.9, { delay: 0.3 }); this.audio.play('sting2', { vol: 0.8 }); this.fx.hit(0.3); this.fx.shake(0.4); this.feito.cacou = true; }
   fimCaca() { this.audio.end('chase', 5.5); /* a música vai embora aos poucos */ this.anotaSusto(); }
-  sumiu() { this.feito.fugiu = true; if (this.pendente) this.fundo((function* (h) { yield 2; if (h.pendente) h.salva(); })(this)); }
+  sumiu() { this.feito.fugiu = true; this.escapou = this.t; if (this.pendente) this.fundo((function* (h) { yield 2; if (h.pendente) h.salva(); })(this)); }
   // na perseguição, quem é visto entrando num esconderijo é arrancado de lá; quem é achado na busca, também
   morre(a, como) {
     if (this.morte || !this.on) return; const { me, audio, fx, cac } = this; const puxa = como === 'escondido' && me.hide; this.morte = { t: 0, puxa }; this.api.paper(null); this.S.reading = false; cac.modo = 'fora'; cac.livre = true; cac.oculta = false; cac.on = false; me.preso = true; if (me.hide && !puxa) { me.x = me.hide.ex; me.z = me.hide.ez; me.hide = null; } me.status = 'alive'; audio.end('chase', 0.3); this.barulho = false; this.cel.mostra(false); this.ilumina(); for (const v of this.vozes) v.h?.stop(0.1); this.vozes.clear(); if (puxa) { this.sfx('door_burst', puxa.x, puxa.l * 3 + 1, puxa.z, 1.3, { livre: 1 }); audio.play('jumpscare2', { vol: 1, delay: 0.08 }); this.morte.sons = [[0.5, 'empurrao', 1], [0.95, 'impacto', 0.6], [1.2, 'puxafaca', 0.9], [1.8, 'facada', 1], [2.2, 'facada', 0.9]]; fx.hit(0.5); fx.shake(1); return; } audio.play('jumpscare', { vol: 1.1 }); this.morte.sons = [[0.55, 'facada', 1], [0.95, 'facada', 0.9]]; /* seguem o tempo da cena, que o espelho deixa mais lento */ fx.hit(0.8); fx.shake(1); this.barulho = false; this.cel.mostra(false);
@@ -343,7 +344,7 @@ export class Historia {
       gaveta: () => { const d = um(H.DUTOS.filter((q) => q.room !== aqui && Math.abs(q.y - me.y) < 4 && Math.hypot(q.x - me.x, q.z - me.z) < 9)); if (!d) return 0; this.sfx('gav_abre', d.x, d.y - 1.6, d.z, 1); this.sfx('gav_fim', d.x, d.y - 1.6, d.z, 0.9, { delay: 1.2 }); return 1; },
       recado: () => { this.rec = (this.rec ?? Math.floor(R(0, 8))) + 1; this.cel.msg(RECADOS[this.rec % RECADOS.length]); return 1; },
     };
-    for (const k of baralha(Object.keys(L))) if (k !== this.ultimoEv && L[k]()) { this.ultimoEv = k; return k; } return null;
+    for (const k of baralha(Object.keys(L))) if (k !== this.ultimoEv && L[k]()) { this.ultimoEv = k; this.ouvido = { k, t: this.t }; return k; } return null;
   }
 
   // ------------------------------------------------------------ a cada quadro
@@ -360,7 +361,7 @@ export class Historia {
     this.world.gavetas.update(dt, this);
     // medo: perto dela a imagem e o som apertam
     const c = this.cac, D = c.on && c.modo !== 'fora' ? c.dist : 99; this.medo += (clamp(1 - (D - 1) / 9, 0, 1) * (this.emCaca ? 1 : 0.75) - this.medo) * (1 - Math.exp(-dt * 4)); if (jogo && this.barulho && !this.emCaca && !this.jogando() && (this.prox -= dt) < 0 && !S.reading) { this.evento(); this.prox = R(13, 30); }
-    if (jogo) { this.passaEspelho(); this.falhas(dt); this.resmunga(dt); } if ((this.somT -= dt) <= 0) { this.somT = 0.4; this.ambiente(); } if (this.E.cap === 6 && jogo) this.sussurra(dt); this.cel.forte = !this.E.lanterna; this.cel.perto = me.status === 'hidden'; this.cel.fala = this.falando && this.cel.estado === 'ligacao'; this.cel.update(dt, this.cam, me.light && !this.breu && this.luzK > 0.1);
+    if (jogo) { this.passaEspelho(); this.falhas(dt); this.resmunga(dt); this.pensaAlto(dt); this.luzVolta(dt); } if ((this.somT -= dt) <= 0) { this.somT = 0.4; this.ambiente(); } if (this.E.cap === 6 && jogo) this.sussurra(dt); this.cel.forte = !this.E.lanterna; this.cel.perto = me.status === 'hidden'; this.cel.fala = this.falando && this.cel.estado === 'ligacao'; this.cel.update(dt, this.cam, me.light && !this.breu && this.luzK > 0.1);
   }
   ambiente() {
     const { audio, me, E } = this, cine = this.S.mode === 'cine', p = this.cam.position, fora = !H.dentro(p.x, p.y, p.z), r = H.roomAt(p.x, p.z, p.y - 1.4), l = H.levelOf(p.y - 1.4), mal = E.cap > 2 && !this.world.morning; audio.lugar(fora ? 'fora' : l < 0 ? 'porao' : l > 1 ? 'sotao' : r?.floor === 'ladrilho' ? 'duro' : r?.id?.startsWith('corredor') ? 'corredor' : 'quarto');
@@ -382,4 +383,4 @@ export class Historia {
   eu(x, y, z, yaw = 0) { Object.assign(this.me, { entra: null, cama: null, x, y, z, yaw, pitch: 0, vx: 0, vz: 0, eye: H.EYE }); }
   aqui(x, y, z, yaw) { const p = this.E.pos; if (p) this.eu(...p); else this.eu(x, y, z, yaw); this.E.pos = null; }
 }
-for (const m of [CENAS, NOITES, SUSTOS, PARANOIA, JANELA, MENINA, CASINHA, PROCURA, RITUAL, ESPELHO, PALMAS, ACORDAR, AGONIA, AMIGO]) Object.defineProperties(Historia.prototype, Object.getOwnPropertyDescriptors(m)); // com os getters
+for (const m of [CENAS, NOITES, SUSTOS, PARANOIA, JANELA, MENINA, CASINHA, PROCURA, RITUAL, ESPELHO, PALMAS, ACORDAR, AGONIA, AMIGO, COMER, COMODOS, CACADAS]) Object.defineProperties(Historia.prototype, Object.getOwnPropertyDescriptors(m)); // com os getters

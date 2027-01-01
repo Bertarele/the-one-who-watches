@@ -434,7 +434,7 @@ export class World {
     A('banheiro', 14.6, 2.1, 1.7, 4.0, [0.8, 0.86, 0.75], [0.9, 0, 0], 'banheiro', { dome: 1, fl: 2 });
     A('quarto', 0.32, 3.9, 8.05, 6.5, w, [3.0, 0.8, 0.8], 'quarto', { bulb: 0.04, fl: 1, cup: [0.08, 0.15, 0.18, 3.84] });
     A('caldeira', 12.7, 0.4, 1.0, 2.4, [1.0, 0.36, 0.1], [0.4, 0.5, 0.5], 'lavanderia', { fl: 4 });
-    A('escritorio', 0.6, 4.05, 3.55, 5.0, [0.75, 0.95, 0.6], [1.9, 0, 0], 'escritorio', { bulb: 0.03, fl: 1 });
+    A('escritorio', 0.6, 4.05, 3.55, 5.0, [0.75, 0.95, 0.6], [1.9, 0, 0], 'escritorio', { bulb: 0.03, fl: 1, solta: 1 }); A('escritorioTeto', 3.2, 5.45, 3.7, 6.2, w, [0, 0, 0], 'escritorio', { dome: 1, fl: 1 }); // solta: o abajur não está ligado no interruptor
     A('corr2A', 7.35, 5.45, 3.4, 5.5, w, [1.7, 0, 0.5], 'corredor2', { dome: 1, fl: 2 });
     A('corr2B', 7.35, 5.45, 9.6, 5.5, w, [1.3, 0.6, 0], 'corredor2', { dome: 1, fl: 1 });
     A('banheiro2', 11.4, 5.25, 4.65, 5.5, [0.8, 0.92, 0.86], [2.0, 0, 0.8], 'banheiro2', { bulb: 0.045, fl: 2 });
@@ -459,7 +459,7 @@ export class World {
     A('fundosLuz', 8.9, 2.2, -0.35, 6.0, w, [1.4, 0, 0], 'patio', { bulb: 0.045, fl: 1 });
     A('galpao', 17.2, 2.05, -9.2, 4.6, w, [0, 0, 0], 'galpao', { bulb: 0.04, fio: 1, fl: 1 });
     for (const l of this.lamps) {
-      const c = this.caixa(l.room), r = c.r; l.box = l.caixa || c.box; l.ops = l.caixa ? [] : c.ops; l.level = r.l; l.cur = 0; l.chave = !l.moon && !['tv', 'caldeira', 'fornalha', 'velas', 'poste', 'entrada', 'fundosLuz'].includes(l.id); l.forte = Math.max(...(l.k || [])) || l.max || 2.2;
+      const c = this.caixa(l.room), r = c.r; l.box = l.caixa || c.box; l.ops = l.caixa ? [] : c.ops; l.level = r.l; l.cur = 0; l.chave = !l.moon && !l.solta && !['tv', 'caldeira', 'fornalha', 'velas', 'poste', 'entrada', 'fundosLuz'].includes(l.id); l.forte = Math.max(...(l.k || [])) || l.max || 2.2;
       if (l.moon) continue;
       const add = (geo, m, x, y, z) => { const e = new THREE.Mesh(geo, m); e.position.set(x, y, z); this.g.add(e); return e; };
       if (l.bulb || l.shade || l.dome) l.glow = glow(new THREE.Color(...l.c), 1);
@@ -545,7 +545,7 @@ export class World {
       if (l.cupMat) l.cupMat.emissiveIntensity = k * 0.42;
       if (l.flames) l.flames.forEach((f, i) => { f.visible = k > 0.05; f.scale.set(1, 1 + 0.18 * Math.sin(t * 17 + i * 2), 1); f.lookAt(cam.x, f.position.y, cam.z); });
       if (l.c2) l.c = l.c2;
-      l.sc = k < 0.02 ? 1e9 : Math.hypot(l.x - cam.x, l.z - cam.z) + Math.abs(l.level - cl) * 6 + (l.moon ? 1.5 : 0);
+      /* só disputam vaga as luzes dos cômodos que dá para ver daqui; as do cômodo em que se está vêm primeiro. Sem isso, apagar uma lâmpada abria vaga e outra acendia no cômodo ao lado */ const la = this.vis && !this.vis.has(l.room) && !(this.vendoFora && (l.room === 'rua' || l.room === 'patio')); l.sc = k < 0.02 ? 1e9 : la && !this.livre ? 40 + Math.hypot(l.x - cam.x, l.z - cam.z) + Math.abs(l.level - cl) * 6 : Math.hypot(l.x - cam.x, l.z - cam.z) * (cam.x > l.box[0] && cam.x < l.box[3] && cam.z > l.box[2] && cam.z < l.box[5] && l.level === cl ? 0.3 : 1) + Math.abs(l.level - cl) * 6 + (l.moon ? 1.5 : 0);
     }
     this.extra?.forEach((l) => { if ((l.anda ??= l.box[0] === -99)) this.prende(l); l.sc = l.cur < 0.02 ? 1e9 : Math.hypot(l.x - cam.x, l.y - cam.y, l.z - cam.z) * (l.peso ?? 1); }); /* peso menor que 1: luz de cena que não pode ficar de fora, mesmo longe */
     if (this.sol) for (const l of [this.sol]) U.uWC.value.setRGB(...l); else U.uWC.value.setRGB(...(this.morning ? [3.0, 2.4, 1.7] : [0.26, 0.37, 0.56]));

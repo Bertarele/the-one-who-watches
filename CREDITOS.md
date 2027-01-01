@@ -18,6 +18,8 @@ Modelos de [Poly Haven](https://polyhaven.com), licença [CC0](https://polyhaven
 | Gabriel Radić | Television_01 |
 | Yann Kervran e James Ray Cock | vintage_grandfather_clock_01 |
 | Jorge Camacho | Rockingchair_01 |
+| Dario Barresi e Greg Zaal | croissant |
+| James Ray Cock, Rico Cilliers e Jurita Burger | tea_set_01 (pratos, xícaras, pires, bule e açucareiro da mesa de jantar) |
 
 ## Roupas do varal
 
@@ -53,7 +55,7 @@ SOFTWARE.
 
 ## Vozes
 
-As falas da abertura e dos capítulos 1 a 4 foram geradas no [ElevenLabs](https://elevenlabs.io).
+As falas foram geradas no [ElevenLabs](https://elevenlabs.io).
 
 ## Efeitos sonoros
 
@@ -70,6 +72,7 @@ Cortados e ajustados por `tools/corta-sons.py`. Os outros efeitos do jogo foram 
 | Respiração do Ethan (`ofego`) | `heavy-breathing-sound-effect`, da pasta do projeto | **Origem desconhecida.** Antes de vender o jogo, anote de onde veio e se o uso é permitido |
 | Porta trancada (`tranca_calma`, `tranca_pressa`) | [Trying to Open Locked Door Sound Effect](https://www.youtube.com/watch?v=KzUlDXT7rO8), de Tim C. | **Nada: a descrição está vazia.** Antes de vender o jogo, peça autorização ao canal ou troque o som |
 | Porta aberta com a chave (`chave_gira`, `chave_abre`) | [Door Opening Sound Effect](https://www.youtube.com/watch?v=AeHXs2R6VH0), de Sonic FX Archive | A descrição libera o uso em vídeos, transmissões e jogos (“Video games”) |
+| Lanterna ligando e desligando (`lant_liga`, `lant_desliga`) | `flashlight`, da pasta do projeto | **Origem desconhecida.** Antes de vender o jogo, anote de onde veio e se o uso é permitido |
 
 ## Quadros
 

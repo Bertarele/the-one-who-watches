@@ -105,6 +105,7 @@ export const FALAS = {
   po4: ['E', 'No. Not yet.', 'Não. Ainda não.', 'v'],
   po5: ['P', 'Is she carrying a weapon?', 'Ela está armada?', 't'],
   po6: ['E', 'I don\'t know. I can hear her walking upstairs.', 'Eu não sei. Tô ouvindo ela andar lá em cima.', 'v'],
+  po6b: ['E', 'I don\'t know. I can hear her walking downstairs.', 'Eu não sei. Tô ouvindo ela andar lá embaixo.', 'v'], /* quando é ele que está em cima */
   po7: ['P', 'A car is on its way. Stay where you are, and keep talking to me.', 'Uma viatura já está a caminho. Fique onde está e continue falando comigo.', 't'],
   po8: ['P', 'Is the front door locked?', 'A porta da frente está trancada?', 't'],
   po9: ['E', 'Yes. She hid the keys.', 'Tá. Ela escondeu as chaves.', 'v'],
@@ -146,6 +147,15 @@ export const FALAS = {
   t4: ['O', 'Cold.', 'Frio.', 's'],
   t5: ['O', 'Warm. So warm.', 'Quente. Tá quente.', 's'],
   // final em que ela volta
+  // cega depois de se ver no espelho, e correndo atrás dele em seguida
+  x1: ['O', 'I\'m going to get you, you filthy pig!', 'Eu vou pegar você, seu porco imundo!', 'n'],
+  x2: ['O', 'Where are you, you bastard? Running from me like a little bitch!', 'Cadê você, seu maldito? Parece uma putinha fugindo de mim!', 'n'],
+  x3: ['O', 'My eyes! What did you do to my eyes, you piece of shit?', 'Os meus olhos! O que você fez com os meus olhos, seu merda?', 'n'],
+  x4: ['O', 'I\'m going to gut you, you coward!', 'Eu vou abrir você ao meio, seu covarde!', 'n'],
+  x5: ['O', 'I can smell you, you disgusting rat!', 'Eu sinto o seu fedor, seu rato nojento!', 'n'],
+  x6: ['O', 'Come out, you pathetic little shit!', 'Sai daí, seu merdinha patético!', 'n'],
+  x7: ['O', 'Hide, pig! Hide! I know every hole in this house!', 'Se esconde, porco! Se esconde! Eu conheço cada buraco desta casa!', 'n'],
+  x8: ['O', 'You\'re going to die crying for her, you miserable bastard!', 'Você vai morrer chorando por ela, seu desgraçado!', 'n'],
   f0: ['O', 'No! It\'s still my turn!', 'NÃO! Ainda é a minha vez!', 'n'],
   f1: ['A', 'Ethan? What time is it?', 'Ethan? Que horas são?', 'n'],
   f2: ['E', 'It\'s over, Ash. I\'m here.', 'Acabou, Ash. Eu tô aqui.', 'v'],
@@ -166,7 +176,7 @@ export const FALAS = {
   // a lanterna falhando e o que ele resmunga sozinho
   la1: ['E', 'Ah... not now. Come on.', 'Ah... agora não. Vai.', 'v'],
   la2: ['E', 'Please, don\'t stop working now.', 'Por favor, não para de funcionar agora.', 'v'],
-  la3: ['E', 'If you shut down, everything between us is over.', 'Se você apagar, acabou tudo entre a gente.', 'v'],
+  la3: ['E', 'If you don\'t show up now, everything between us is over.', 'Se você não aparecer agora, tudo entre nós está acabado.', 'v'],
   re1: ['E', 'Please, God, get me out of here.', 'Por favor, meu Deus, me tira daqui.', 'v'],
   // a ligação de Ryan (amigo.js)
   ry1: ['R', 'Ethan! Bro! Where are you guys? This party is insane!', 'Ethan! Cara! Cadê vocês? Essa festa tá insana!', 't'],
@@ -186,6 +196,36 @@ export const FALAS = {
   ra7: ['E', 'Please, hurry. And Ryan... if she opens the door, don\'t believe her. Even if she\'s smiling.', 'Por favor, vem rápido. E, Ryan... se ela abrir a porta, não acredita nela. Nem se ela estiver sorrindo.', 'v'],
   ry9: ['R', 'Just stay alive, man. We\'re on our way.', 'Só fica vivo, cara. A gente tá a caminho.', 't'],
   ra8: ['E', 'She\'s here. I have to go.', 'Ela tá aqui. Eu preciso desligar.', 'v'],
+  ra9: ['A', 'Who were you talking to, honey?', 'Com quem você tava falando, amor?', 'n'],
+  // ------------------------------------------------------------ o que ele pensa alto pela casa
+  so1: ['E', 'This house used to feel smaller.', 'Essa casa parecia menor.', 'v'],
+  so2: ['E', 'I never liked these paintings.', 'Eu nunca gostei desses quadros.', 'v'],
+  so3: ['E', 'Why is it so cold in here?', 'Por que tá tão frio aqui?', 'v'],
+  so4: ['E', 'It\'s just an old house. Old houses make noise.', 'É só uma casa velha. Casa velha faz barulho.', 'v'],
+  so5: ['E', 'Breathe, Ethan. Just breathe.', 'Respira, Ethan. Só respira.', 'v'],
+  so6: ['E', 'I don\'t remember leaving that open.', 'Eu não lembro de ter deixado isso aberto.', 'v'],
+  so7: ['E', 'I did this. I made her like this.', 'Fui eu. Eu deixei ela assim.', 'v'],
+  so8: ['E', 'I just wanted to make her laugh.', 'Eu só queria fazer ela rir.', 'v'],
+  ba1: ['E', 'What was that?', 'O que foi isso?', 'v'],
+  ba2: ['E', 'Ash? Was that you?', 'Ash? Foi você?', 'v'],
+  ba3: ['E', 'That came from upstairs.', 'Isso veio lá de cima.', 'v'],
+  ba4: ['E', 'That came from downstairs.', 'Isso veio lá de baixo.', 'v'],
+  es1: ['E', 'Don\'t breathe. Don\'t move.', 'Não respira. Não se mexe.', 'v'],
+  es2: ['E', 'Please walk past. Please walk past.', 'Passa direto. Por favor, passa direto.', 'v'],
+  es3: ['E', 'Is she gone?', 'Ela já foi?', 'v'],
+  es4: ['E', 'I think I lost her.', 'Acho que eu despistei ela.', 'v'],
+  es5: ['E', 'Since when is she so fast?', 'Desde quando ela é tão rápida?', 'v'],
+  ch1: ['E', 'Locked. Of course it\'s locked.', 'Trancada. Claro que tá trancada.', 'v'],
+  ch2: ['E', 'Finally. A key.', 'Até que enfim. Uma chave.', 'v'],
+  ch3: ['E', 'Okay, think. Where would she hide it?', 'Tá, pensa. Onde ela esconderia?', 'v'],
+  ch4: ['E', 'My hands are full. I have to leave something behind.', 'Minhas mãos estão cheias. Vou ter que deixar alguma coisa.', 'v'],
+  // ------------------------------------------------------------ com o jogo em pausa
+  ps1: ['A', 'Let\'s keep playing our game. You still haven\'t found me.', 'Vamos continuar nosso jogo. Você ainda não me encontrou.', 's'],
+  ps2: ['A', 'Why did you stop, Ethan? I\'m still hiding.', 'Por que você parou, Ethan? Eu ainda tô escondida.', 's'],
+  ps3: ['A', 'You can\'t pause me.', 'Você não pode me pausar.', 's'],
+  ps4: ['A', 'I can wait, honey. I have all night.', 'Eu espero, amor. Eu tenho a noite toda.', 's'],
+  ps5: ['A', 'Come back. It\'s my turn.', 'Volta. É a minha vez.', 's'],
+  ps6: ['A', 'I\'m right behind you.', 'Eu tô bem atrás de você.', 's'],
   u3: ['O', 'Ready or not, here I come.', 'Pronto ou não, lá vou eu.', 't'],
 };
 
@@ -193,22 +233,19 @@ export const FALAS = {
 // Só alguns levam marca de caneta (8, 10, 12, 14 e 15): os outros ficam limpos.
 // caneta: 'teste' = ela testou a caneta antes; 'risco' = um risco de ponta a ponta. livre: capítulo em que passa a existir, sem ser obrigatório.
 export const BILHETES = [
-  { id: 1, d: 1, x: 5.6, y: 1.32, z: 0.79, parede: 0, t: 'Minha vez de brincar!\n\nRegra 1: eu me escondo.\nRegra 2: você procura.\n\nAqui tudo entra sujo,\ngira, gira, gira\ne sai limpinho.\nMenos você.\n\n— Ash', o: 'Descubra de que lugar ela está falando.' },
-  { id: 2, d: 1, x: 11.05, y: 0.9, z: 0.45, t: 'Você grita mais\nfino do que eu.\n\nAgora sobe.\n\nTem um quarto lá em cima\nque ainda tem nove anos.\n\nEu também.', o: 'Suba. Que quarto tem nove anos?' },
-  { id: 3, d: 1, x: 11.0, y: 4.18, z: 5.08, parede: 0, t: 'Quase!\n\nVocê pisa tão pesado.\n\nO que eu guardei no baú\nsó abre com o nome que\nvocê usa quando quer\nque eu te perdoe.\n\nDepois toma um ar\ne me procura onde a vovó\ndava ponto em tudo.', o: 'Use as chaves. Onde a avó dela costurava?' },
-  { id: 4, d: 0, x: 19.5, y: 3.0, z: 2.9, grande: 1, t: 'NÃO OLHE\nPARA TRÁS', o: '' },
-  { id: 5, d: 1, x: 7.62, y: 1.5, z: 11.86, parede: 2, t: 'Escondi as chaves.\nTodas.\n\nVocê me assustou\ntrês vezes, Ethan.\nNuma noite só.\n\nEu contei.\nVocê nem lembra.\n\nSe você parar de procurar,\neu começo.', o: '' },
-  { id: 6, d: 1, x: 9.62, y: -1.15, z: 5.25, parede: 1, t: 'Regra 3: quem apaga\na luz é quem manda.\n\nPode acender.\nEu apago de novo.\n\nAntes de subir,\nesquenta a mão.\nEu espero onde\ndorme o que trouxe\na gente até aqui.', o: 'Suba. O que trouxe vocês até aqui?' },
-  { id: 7, d: 1, x: 19.35, y: 0.95, z: 7.55, capo: 1, t: 'Ia embora de carro?\nSem se despedir de mim?\n\nEu tirei uma pecinha.\n\nA chave das ferramentas\neu guardei na menor casa\nque a gente tem.\n\nLá ninguém grita.\nEu já testei.', o: 'Escute. Tem alguém tocando.' },
-  { id: 8, d: 1, x: 14.75, y: 1.22, z: 6.9, t: 'Toquei hoje de novo.\nVocê nem percebeu.\n\n3   2   1   2   ##3##  ##3##  ##3##\n\nO fim eu risquei.\nVocê nunca ficou\nacordado pra ouvir.\n\nÉ só voltar pro começo\ne bater três vezes.', o: 'A chave abre um lugar onde se fala baixo.' },
-  { id: 9, d: 1, x: -2.0, y: 0.78, z: 5.5, t: 'Eu parei o relógio\nda casa na hora em que\neu gritei pela primeira vez.\n\nPra você foi\nsó uma sexta-feira.\n\nPra mim ainda são\nessas horas.\n\nÉ a última porta.\nFica.', o: 'Abra a porta da frente e saia da casa.' },
-  { id: 10, d: 0, x: 4.55, y: 6.4, z: 9.72, tremida: 1, t: 'Ethan,\nela dorme um pouco\ndepois que ri. É a hora\nque eu consigo escrever.\n\nO tabuleiro quer três\ncoisas minhas, uma em\ncada marca. Não posso\nescrever quais: ela lê\ntudo ##dep## por cima\ndo meu ombro.\n\nSe você errar, ela nunca\nmais me devolve.', o: '' },
+  { id: 1, d: 1, x: 5.6, y: 1.36, z: 0.79, parede: 0, t: 'Minha vez!\n\nEu me escondo,\nvocê procura.\n\nComeça onde tudo entra\nsujo e sai limpinho.\n\nMenos você.  — Ash', o: 'Descubra de que lugar ela está falando.' },
+  { id: 2, d: 1, x: 11.05, y: 0.9, z: 0.45, t: 'Você grita mais\nfino do que eu.\n\nE nem terminou\no seu pão.\n\nTão mal-educado.', o: 'Procure o que ela escondeu.' },
+  { id: 3, d: 1, x: 11.0, y: 4.18, z: 5.08, parede: 0, t: 'Quase! Você pisa\ntão pesado.\n\nO baú só abre com\no nome que você usa\nquando quer que\neu te perdoe.', o: 'Use as chaves do andar de cima.' },
+  { id: 4, d: 0, x: 19.5, y: 3.975, z: 0.556, parede: 0, grande: 1, lado: 0.2, t: 'NÃO OLHE\nPARA TRÁS', o: '' },
+  { id: 5, d: 1, x: 7.62, y: 1.5, z: 11.86, parede: 2, t: 'Escondi as chaves.\nTodas.\n\nVocê me assustou\ntrês vezes hoje.\nEu contei.\n\nSe você parar de\nprocurar, eu começo.', o: '' },
+  { id: 6, d: 1, x: 9.62, y: -1.15, z: 5.25, parede: 1, t: 'Regra 3: quem apaga\na luz é quem manda.\n\nPode acender.\nEu apago de novo.\n\nAntes de subir,\nesquenta a mão.', o: 'Abra a garagem.' },
+  { id: 7, d: 1, x: 19.35, y: 0.95, z: 7.55, capo: 1, t: 'Ia embora de carro?\nSem se despedir?\n\nQue engraçado.\nEu também ia.\n\nA outra chave mora\nna menor casa\nque a gente tem.', o: 'Escute. Tem alguém tocando.' },
+  { id: 8, d: 1, x: 14.75, y: 1.22, z: 6.9, t: 'Toquei de novo hoje.\n\n3   2   1   2\n##3##   ##3##   ##3##\n\nO fim eu risquei.\nVocê nunca ficou\nacordado pra ouvir.', o: 'Abra a biblioteca.' },
+  { id: 9, d: 1, x: -2.0, y: 0.78, z: 5.5, t: 'Eu parei o relógio\nna hora em que gritei\npela primeira vez.\n\nPra você foi só\numa sexta-feira.\n\nPra mim ainda são\nessas horas.', o: 'Saia pela porta da frente.' },
+  { id: 10, d: 0, x: 4.55, y: 6.4, z: 9.72, tremida: 1, cor: 'azul', t: 'Ethan, ela dorme\nquando ri. Sou eu.\n\nO tabuleiro quer três\ncoisas minhas. Não\nposso dizer quais: ela\nlê ##tudo## por cima de\nmim. Se você errar,\neu não volto.', o: '' },
   // desabafos: não pedem nada, só contam o que houve com ela
-  { id: 11, livre: 2, x: 4.22, y: 4.43, z: 6.17, parede: 0, t: 'Segunda.\n\nEle me assustou de novo.\nDiz que é carinho.\n\nEu rio pra ele parar.\n\nNão funciona.' },
-  { id: 12, livre: 2, x: 11.4, y: 4.5, z: 4.86, parede: 2, caneta: 'risco', t: 'Agora eu escovo os dentes\ncom a porta aberta.\n\nPra te ver chegando.\n\nVocê nem notou.' },
-  { id: 13, livre: 2, x: 9.6, y: 4.2, z: 8.05, parede: 1, t: 'Querido diário,\n\nhoje eu descobri que\neu caibo dentro da parede.\n\nA vovó me chamou\na tarde toda.\n\nÉ apertado, mas ninguém\nme acha.' },
-  { id: 14, livre: 4, x: 2.8, y: -2.225, z: 4.28, caneta: 'teste', t: 'Faz três noites que\neu não durmo.\n\nToda porta que range\neu acho que é ele.\n\nOntem era o vento.\nEu ri com o vento.' },
-  { id: 15, livre: 4, x: 14.35, y: 1.45, z: 6.41, parede: 2, t: 'Comprar:\n\npão\nleite\npilha pra lanterna\n~~presente do Ethan~~\ncorrente\ncadeado\n~~faca~~ (já tem)' },
+  { id: 12, livre: 2, x: 11.4, y: 4.5, z: 4.86, parede: 2, caneta: 'risco', cor: 'rosa', t: 'Agora eu escovo os\ndentes com a porta\naberta.\n\nPra te ver chegando.\n\nVocê nem notou.' },
+  { id: 15, livre: 4, x: 14.35, y: 1.45, z: 6.41, parede: 2, cor: 'verde', t: 'Comprar:\n\npão\npilha pra lanterna\n~~presente do Ethan~~\ncorrente e cadeado\n~~faca~~ (já tem)' },
 ];
 
 // Os enigmas: cada um abre algo que a história precisa. A ajuda vem aos poucos, com erros ou com o tempo.
@@ -217,33 +254,31 @@ export const QUADRO = { x: 9.72, y: -1.55, z: 4.6 };
 export const ENIGMAS = {
   bau: {
     tipo: 'rodas', visual: 'latao', rodas: ['ELMAINST', 'ORSATHLU', 'NAHEYOTI'], certo: ['ASH'], x: 11.0, y: 3.31, z: 5.67, usa: 'Ver o cadeado do baú', t: 'O cadeado do baú', q: 'Três letras.', abre: 'gaveta', chave: 'cima',
-    o: 'Abra o baú de Ashley.', dica: 'O cadeado quer um nome de três letras. Leia o bilhete de novo.', ajuda: ['Do que você chama Ashley quando quer fazer as pazes?', 'É como ela assinou o primeiro bilhete.'],
+    o: 'Abra o baú de Ashley.',
   },
   piano: {
     tipo: 'piano', visual: 'madeira', certo: '3212333', x: 14.4, y: 0.76, z: 7.12, usa: 'Tocar o piano', t: 'A música dela', q: 'Toque até o fim.', abre: 'gaveta', chave: 'biblioteca',
-    o: 'Toque a música de Ashley até o fim.', dica: 'O bilhete do piano tem o começo da música. O fim volta para o começo.', ajuda: ['São sete notas. Quatro ela deixou, três ela riscou.', 'Toque 3 2 1 2. Depois bata três vezes na primeira nota: 3 3 3.'],
+    o: 'Toque a música de Ashley até o fim.',
   },
   cofre: {
     tipo: 'rodas', visual: 'aco', rodas: ['0123456789', '0123456789', '0123456789', '0123456789'], certo: ['2340', '1140'], x: -2.72, y: 0.93, z: 5.55, usa: 'Ver o cofre', t: 'O cofre da vovó', q: 'Quatro números.', abre: 'destranca', chave: 'frente',
-    o: 'Abra o cofre da avó dela.', dica: 'O relógio de pé do corredor parou de andar.', ajuda: ['Um relógio parado mostra sempre a mesma hora. Tem um no corredor.', 'O relógio de pé parou em 11:40. São esses os quatro números.'],
+    o: 'Abra o cofre da avó dela.',
   },
 };
 
 // longe: segundos até a seta aparecer. As quatro primeiras são a busca do capítulo 2: cada quarto guarda a chave do próximo
 // em: a gaveta ou o armário em que está guardada (gavetas.js); x, y, z valem com a gaveta aberta
 export const CHAVES = {
-  despensa: { n: 'Chave da despensa', abre: ['despensa'], x: 14.05, y: 1.2155, z: 6.86, longe: 80 },
-  escritorio: { n: 'Chave do escritório', abre: ['escritorio', 'ligacao'], x: 15.1, y: 1.42, z: 3.385, prego: 0, longe: 70 },
-  banheiro: { n: 'Chave do banheiro de baixo', abre: ['banheiro'], x: 0.93, y: 3.536, z: 3.6, em: 'escritorio_escrivaninha_2', longe: 70 },
-  infancia: { n: 'Chave do quarto de infância', abre: ['infancia', 'ligacao2'], x: 14.68, y: 0.024, z: 0.4, em: 'banheiro_pia_1', longe: 60 },
+  escritorio: { n: 'Chave do escritório', abre: ['escritorio', 'ligacao'], x: 12.5, y: 0.805, z: 8.86 },
+  infancia: { n: 'Chave do quarto de criança', abre: ['infancia', 'ligacao2'], x: 0.93, y: 3.536, z: 3.6, em: 'escritorio_escrivaninha_2' },
   cima: { n: 'Chaves do andar de cima', abre: ['varanda', 'hospedes', 'atelie'], x: 11.0, y: 3.115, z: 5.42 },
-  garagem: { n: 'Chave da garagem', abre: ['garagem'], x: 14.8, y: -2.33, z: 2.7, prego: 0, longe: 60 },
-  oficina: { n: 'Chave da oficina', abre: ['oficina'], x: 15.19, y: 3.124, z: 6.3, longe: 80 },
+  garagem: { n: 'Chave da garagem', abre: ['garagem'], x: 14.8, y: -2.33, z: 2.7, prego: 0 },
+  oficina: { n: 'Chave da oficina', abre: ['oficina'], x: 15.19, y: 3.124, z: 6.3 },
   biblioteca: { n: 'Chave da biblioteca', abre: ['biblioteca'], x: 14.9, y: 0.67, z: 7.3 },
   frente: { n: 'Chave da porta da frente', abre: ['frente', 'fundos'], x: -2.74, y: 0.803, z: 5.47 },
   sotao: { n: 'Chave do sótão', abre: ['sotao'], x: 7.72, y: 1.28, z: 12.12, prego: 2 },
 };
-export const ALICATE = { x: 20.35, y: 0.93, z: 0.5 };
+export const ALICATE = { x: 19.92, y: 0.93, z: 0.53 };
 
 // Coisas da casa que Ethan pode carregar, três de cada vez. Três delas, sorteadas, são as do ritual.
 export const OBJETOS = {
@@ -259,13 +294,15 @@ export const LUGARES = {
   escova: [[11.2, 3.022, 4.58, 'banheiro2_pia_1'], [14.24, 0.852, 0.36]], tesoura: [[17.58, 3.79, 6.13, 'hospedes_comoda_gD'], [19.05, 3.831, 0.5]], sapatilha: [[21.9, 3.568, 10.5], [17.0, 3.15, 5.88, 'hospedes_comoda_pE']], lamparina: [[12.2, -2.138, 11.5], [3.6, -2.238, 4.2]], regador: [[18.1, 0.932, -10.55], [20.6, 3.002, 13.1]],
 };
 
-// falas que entram sozinhas, desde que o áudio exista. QUEIXAS: a lanterna piscando, ou apagada. RESMUNGOS: escondido e sozinho, ou logo depois de um susto. NA_PAUSA: dela, as que Ashley sussurra com o jogo parado; enquanto não chegam, antes e cedo (capítulo 2)
-export const QUEIXAS = { pisca: ['la2', 'la3'], apagou: ['la1'] };
+// falas que entram sozinhas, desde que o áudio exista. QUEIXAS: a lanterna piscando, ou apagada. RESMUNGOS: escondido e sozinho, ou logo depois de um susto. NA_PAUSA: as que Ashley sussurra com o jogo parado; tarde, só do capítulo 3 em diante
+export const QUEIXAS = { pisca: ['la2'], apagou: ['la1'] };
 export const RESMUNGOS = { escondido: ['re1'], depois: ['re1'] };
-export const NA_PAUSA = { dela: ['ps1', 'ps2', 'ps3', 'ps4', 'ps5', 'ps6'], antes: ['c2i', 'k4', 'k7', 'k5'], cedo: ['c2i'] };
+// PENSA: o que ele pensa alto. anda: andando com a casa quieta. algo, cima, baixo: depois de um barulho. junto: escondido com ela perto. foi: escondido, quando ela se afasta. fugiu: depois de escapar de uma perseguição
+export const PENSA = { anda: ['so1', 'so2', 'so3', 'so5', 'so7', 'so8'], calma: ['so4', 'so5'], algo: ['ba1', 'ba2'], cima: ['ba3'], baixo: ['ba4'], junto: ['es1', 'es2'], foi: ['es3'], fugiu: ['es4', 'es5'] };
+export const NA_PAUSA = { dela: ['ps1', 'ps2', 'ps3', 'ps4', 'ps5', 'ps6'], tarde: ['k4', 'k7', 'k5'] };
 
 // quartos que a história tranca no capítulo 2, até Ethan achar cada chave
-export const BUSCA = ['despensa', 'escritorio', 'banheiro', 'infancia'];
+export const BUSCA = ['escritorio', 'infancia'];
 
 export const CAPITULOS = [
   { id: 1, n: 'A brincadeira', d: 'Você sempre gostou de assustar Ashley.' },

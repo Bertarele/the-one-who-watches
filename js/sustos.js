@@ -1,11 +1,12 @@
 // Os sustos de cena: os momentos em que Ashley encosta em Ethan ou chega perto demais. Cada função é um método de Historia.
 import * as THREE from 'three';
 import * as H from '../shared/house.js';
-import { BUSCA, CHAVES } from './roteiro.js';
-import { vultoLencol } from './objetos.js';
+import { BUSCA } from './roteiro.js';
+import { vultoLencol, MODELOS } from './objetos.js';
 import { makeCandle, makeFlame } from './world.js';
+import { PEGA } from './characters.js';
 import { caiSentado, CHAO, caiEmpurrado, TOMBO } from './cama.js';
-const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+const PI = Math.PI, R = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 
 const VITORIA = {
   ela: [4.9, 6, 7.86, Math.PI], ele: [5.62, 6, 7.56, Math.PI / 2], olha: { x: 4.95, y: 6.2, z: 7.0 }, ergue: 7.5, titulo: 4.2,
@@ -83,34 +84,41 @@ export const SUSTOS = {
     // ele responde, e ela ainda chama de trás da porta trancada, com o jogo já na mão de quem joga
     (async () => { await disse; await this.fala('c2l', null, 0, 1); await this.w(0.3); await this.fala('c2f', A); A.some(); A.vol = vol0; A.giro = undefined; })().catch(() => {});
   },
-  // o maior susto da casa. O jogador perde o controle: Ethan chega ao guarda-roupa, puxa as portas e não tem nada.
-  // O som morre por um segundo, ele olha para cima, e ela cai em cima dele do alto do armário
+  // o maior susto da casa. Ethan chega ao guarda-roupa, guarda o celular e a lanterna no bolso e puxa as duas portas. Não tem nada, e o jogo volta para a mão do jogador.
+  // No primeiro movimento que ele fizer, seja qual for, os olhos sobem sozinhos, e ela cai em cima dele do alto do armário
   async caiDoGuarda(A, G) {
-    const { me, fx, audio, world, cel } = this, M = world.aberto, S = (k) => k * k * (3 - 2 * k), ate = (seg, f) => { const t0 = this.t; return this.ate(() => { const k = Math.min(1, (this.t - t0) / seg); f(k); return k >= 1; }, seg + 1); }, TOPO = 5.17;
-    me.preso = true; me.crouch = false; this.obj(''); const olha = (this.forca = { x: G.x, y: 4.45, z: 11.3, k: 3 });
-    await this.levaEu(G.x, 10.8, 1.05); audio.loop('peito', 'heart', 0.5, { fade: 1 }); audio.loop('susp', 'tensao', 0.32, { fade: 2.5 }); /* ela desliga, e só então ele guarda o celular para abrir com as duas mãos */ await this.w(0.3); audio.end('linha', 0.1); audio.play('ocupado', { vol: 0.3 }); cel.poe('fim', { nome: 'Ash' }); await this.w(1); cel.mostra(false); await this.w(0.5); this.sfx('knock', G.x, 4.1, 11.5, 0.45, { muf: 1500 }); await this.w(1.9);
+    const { me, fx, audio, world, cel, cam } = this, M = world.aberto, S = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, ate = (seg, f) => { const t0 = this.t; return this.ate(() => { const k = Math.min(1, (this.t - t0) / seg); f(k); return k >= 1; }, seg + 1); }, TOPO = 5.17;
+    me.preso = true; me.crouch = false; this.obj(''); let olha = (this.forca = { x: G.x, y: 4.45, z: 11.3, k: 3 });
+    await this.levaEu(G.x, 10.8, 1.05); audio.loop('peito', 'heart', 0.5, { fade: 1 }); audio.loop('susp', 'tensao', 0.32, { fade: 2.5 }); await this.w(0.3); audio.end('linha', 0.1); audio.play('ocupado', { vol: 0.3 }); cel.poe('fim', { nome: 'Ash' }); await this.w(0.9);
+    // ela desligou. Primeiro o celular vai para o bolso, depois a lanterna: ele precisa das duas mãos
+    const tinhaLuz = me.light; olha.y = 4.2; cel.mostra(false, 1); this.sfx('pano', me.x, 3.9, me.z, 0.5, { delay: 0.3, livre: 1 }); await this.ate(() => cel.k < 0.2, 1.5); if (tinhaLuz) { me.light = false; audio.play('lant_desliga', { vol: 0.9 }); this.sfx('pano', me.x, 3.9, me.z, 0.5, { delay: 0.45, livre: 1 }); await this.w(0.95); } olha.y = 4.45; this.sfx('knock', G.x, 4.1, 11.5, 0.45, { muf: 1500 }); await this.w(1.3);
     // as duas mãos nas duas portas. Primeiro uma fresta
-    const mao = (this.maosEu = { k: 0, p: (q, v) => M.punho(q, v) }); await ate(0.85, (k) => { mao.k = S(k); }); audio.loop('peito', 'heart', 0.95, { fade: 1 }); await this.w(0.45); this.sfx('creak1', G.x, 4.3, 11.3, 1, { rate: 0.8 }); await ate(1.5, (k) => M.abre(0.17 * S(k))); await this.w(1.1);
-    this.sfx('arm_abre', G.x, 4.3, 11.3, 1.3, { rate: 0.8 }); this.sfx('creak3', G.x, 4.3, 11.3, 0.8, { rate: 0.75, delay: 0.9 }); const z0 = me.z; await ate(2.7, (k) => { M.abre(0.17 + 1.75 * S(k)); mao.k = 1 - S(clamp((k - 0.36) / 0.26, 0, 1)); me.z = z0 - 0.38 * S(clamp(k / 0.62, 0, 1)) + 0.08 * S(clamp((k - 0.7) / 0.3, 0, 1)); }); // recua um passo, puxando as duas folhas
-    this.maosEu = null;
-    // vazio. Ele procura de um lado e do outro, com o som da casa e o coração ainda ali
-    await ate(1.9, (k) => { olha.x = G.x + Math.sin(k * PI * 2) * 0.4; olha.y = 4.45 - 0.35 * Math.sin(k * PI); });
+    const mao = (this.maosEu = { k: 0, p: (q, v) => M.punho(q, v) }); await ate(0.85, (k) => { mao.k = S(k); }); audio.loop('peito', 'heart', 0.95, { fade: 1 }); await this.w(0.45); this.sfx('creak1', G.x, 4.3, 11.3, 1, { rate: 0.8 }); await ate(1.3, (k) => M.abre(0.17 * S(k))); await this.w(0.7);
+    this.sfx('arm_abre', G.x, 4.3, 11.3, 1.3, { rate: 0.8 }); this.sfx('creak3', G.x, 4.3, 11.3, 0.8, { rate: 0.75, delay: 0.9 }); const z0 = me.z; await ate(2.4, (k) => { M.abre(0.17 + 1.75 * S(k)); mao.k = 1 - S((k - 0.36) / 0.26); me.z = z0 - 0.38 * S(k / 0.62) + 0.08 * S((k - 0.7) / 0.3); }); // recua um passo, puxando as duas folhas
+    // vazio. O controle é de quem joga, até o primeiro movimento: do mouse ou das teclas
+    this.maosEu = null; this.forca = null; me.preso = false; const t1 = this.t; let p0 = null; await this.ate(() => { const q = [me.yaw, me.pitch, me.x, me.z]; if (this.t - t1 < 0.35) { p0 = q; return false; } return Math.abs(q[0] - p0[0]) + Math.abs(q[1] - p0[1]) > 0.025 || Math.hypot(q[2] - p0[2], q[3] - p0[3]) > 0.03 || me.crouch || this.t - t1 > 9; });
+    me.preso = true; me.crouch = me.run = false; me.light = false; cel.mostra(false); olha = this.forca = { x: G.x, y: 4.45, z: 11.3, k: 9 };
     // ela já está deitada lá no alto, o rosto e os dedos para fora da borda. É a primeira vez que aparece mudada
-    A.oculta = false; A.p.segura(null); A.some(); const C = this.cac, p = C.p, cab = p.j.head, v = this.cam.position.clone(), ei = Math.sin(me.yaw), eo = Math.cos(me.yaw), BORDA = 11.29, d = (p.duto = { borda: 0.46, m: [1, 1], larga: 0, ergue: 1, olha: [0, 0.9], tomba: 0, cai: 0 });
-    const encara = (r) => { cab.getWorldPosition(v); const c = this.cam.position, a = clamp(Math.atan2(v.y + 0.05 - c.y, Math.hypot(c.x - v.x, c.z - v.z)), -0.2, 1.35); d.olha[1] += (a - d.olha[1]) * r; };
+    A.oculta = false; A.p.segura(null); A.some(); const C = this.cac, p = C.p, cab = p.j.head, v = cam.position.clone(), BORDA = 11.29, d = (p.duto = { borda: 0.46, m: [1, 1], larga: 0, ergue: 1, olha: [0, 0.9], tomba: 0, cai: 0 });
+    const encara = (r) => { cab.getWorldPosition(v); const c = cam.position, a = clamp(Math.atan2(v.y + 0.05 - c.y, Math.hypot(c.x - v.x, c.z - v.z)), -0.2, 1.35); d.olha[1] += (a - d.olha[1]) * r; };
     C.modo = 'fora'; C.livre = true; C.vol = 0; C.dy = 0; C.encara = false; C.olho = null; p.segura(null); C.por(G.x, TOPO - 0.01, BORDA + d.borda, PI).faz('duto', 'riso'); p.root.rotation.set(0, PI, 0); C.t = 0;
     const luz = this.lampada(G.x - 0.4, 4.85, 10.7, 2, [0.85, 0.92, 1], 0); luz.box = [G.x - 0.9, 5.05, 10.9, G.x + 0.9, 5.98, 11.98];
-    // um segundo mudo: meio segundo parado, meio segundo erguendo os olhos. Ele a vê e ela já está caindo
-    this.semSom = true; audio.end('peito', 0.06); audio.end('susp', 0.06); audio.dip(0, 0.06); await ate(0.42, () => encara(0.5)); olha.k = 13; await ate(0.56, (k) => { encara(0.5); olha.x = G.x; olha.y = 4.45 + 1.08 * S(k); luz.cur = 0.62 * S(clamp(k / 0.6, 0, 1)); });
-    // mergulha em cima dele, de braços abertos
-    const de = [C.x, C.y, C.z], z1 = me.z, b0 = Math.max(9.2, me.z - 1), alvo = (this.forca = { x: C.x, y: C.y, z: C.z, k: 30 }), garra = (l) => (q) => { const c = this.cam.position, k = chao; q.set(c.x - ei * 0.16 + eo * (0.24 + 0.06 * k) * l, c.y - 0.05, c.z - eo * 0.16 - ei * 0.24 * l); q.y += (3.07 - q.y) * k; return q; }; let chao = 0;
-    const segue = () => { encara(0.6); cab.getWorldPosition(v); alvo.x = v.x; alvo.y = v.y + 0.04; alvo.z = v.z; const c = this.cam.position; luz.x = c.x + 0.3; luz.y = c.y + 0.12; luz.z = c.z + 0.1; };
-    luz.box = [G.x - 1.2, 3.12, 8.4, G.x + 1.2, 5.98, 11.98]; luz.r = 1.7; luz.cur = 0.6; audio.dip(1, 0.01); audio.play('jumpscare', { vol: 1.9 }); audio.play('boo', { vol: 1 }); C.face = 'grito'; C.toque = { L: garra(1), R: garra(-1), k: 0, vai: 6 }; fx.hit(0.9); fx.shake(1.5); this.rosto = 0.1; this.api.fov(60); this.quedaAlvo = 1;
-    await ate(0.3, (k) => { C.x = de[0]; C.y = de[1] + (3.3 - de[1]) * k ** 1.6; C.z = de[2] + (b0 + 1.02 - de[2]) * k; d.tomba = 0.2 * (1 - k); [me.x, me.z] = H.collide(G.x, z1 + (b0 - z1) * S(k), me.y, H.PLAYER_R, world.isOpen); segue(); });
-    audio.play('fall', { vol: 1.3 }); fx.shake(1.8); const zc = C.z; await ate(0.8, (k) => { chao = S(clamp(k / 0.2, 0, 1)); C.y = 3.3 - 0.07 * Math.sin(Math.min(1, k * 3) * PI); C.z = zc - 0.1 * S(k); d.tomba = Math.sin(this.t * 43) * 0.07 * (1 - k); segue(); }); C.face = 'riso'; await ate(0.62, (k) => { d.tomba = 0.36 * S(k * 1.6 > 1 ? 1 : k * 1.6); segue(); });
-    // e sai correndo
-    this.fala('e12', C); p.duto = null; this.forca = { get x() { return C.x; }, get y() { return C.y + 0.9; }, get z() { return C.z; }, k: 7 }; C.toque = null; C.livre = false; C.vol = 1; C.giro = 13; this.rosto = 0; this.api.fov(74); this.fundo((function* (h) { const t = h.t; for (let k = 1; k > 0; ) { k = 1 - (h.t - t) / 0.9; luz.cur = Math.max(0, 0.9 * k); yield null; } h.extras = h.extras.filter((q) => q !== luz); })(this)); this.corre(C, null, { quieta: 1, vel: 4.6, anim: 'quatro' }).then(() => { C.vol = 0.75; }, () => {}); await this.w(0.7); audio.loop('peito', 'heart', 0.9, { fade: 0.2 }); await this.w(0.7); this.forca = null; this.quedaAlvo = 0; audio.play('ofego', { vol: 0.7 }); await this.ate(() => me.queda < 0.05, 3);
-    this.semSom = false; audio.end('peito', 5); C.giro = 9; me.preso = false;
+    // o som morre e a cabeça sobe. Ele a vê e ela já está caindo
+    this.semSom = true; audio.end('peito', 0.06); audio.end('susp', 0.06); audio.dip(0, 0.06); await ate(0.16, () => encara(0.5)); olha.k = 13; await ate(0.52, (k) => { encara(0.5); olha.x = G.x; olha.y = 4.45 + 1.08 * S(k); luz.cur = 0.62 * S(k / 0.6); });
+    // mergulha em cima dele, de braços abertos, e os dois vão para o chão: a mesma queda do empurrão
+    const de = [C.x, C.y, C.z], z1 = me.z, b0 = Math.max(9.35, z1 - 0.95), alvo = { get yaw() { return Math.hypot(v.x - cam.position.x, v.z - cam.position.z) < 0.06 ? PI : Math.atan2(-(v.x - cam.position.x), -(v.z - cam.position.z)); }, get pitch() { return clamp(Math.atan2(v.y + 0.02 - cam.position.y, Math.hypot(v.x - cam.position.x, v.z - cam.position.z)), -0.6, 1.25); }, x: 0, y: 0, z: 0, k: 30 }, giro = me.yaw + PI + Math.atan2(Math.sin(-me.yaw - PI), Math.cos(-me.yaw - PI)), b = (me.cama = { t: 0, k: 0, linhas: caiEmpurrado(me.x, z1, G.x, b0, giro), luz: false }), t0 = this.t; let chao = 0, sai = 0, turvo = 0, foi = 0; cab.getWorldPosition(v); this.forca = alvo;
+    const garra = (l) => (q) => { const c = cam.position; q.set(c.x - (0.24 + 0.06 * chao) * l, c.y - 0.05, c.z + 0.16); q.y += (3.07 - q.y) * chao; return q; };
+    // deitado, ele só se levanta quando ela já foi. A vista turva no tranco, clareia no rosto dela e turva de novo
+    const larga = this.fundo((function* () { for (;;) { const t = this.t - t0; b.k = Math.min(1, t / 0.1); b.t = sai ? Math.min(TOMBO.fim, TOMBO.fica + this.t - sai) : Math.min(foi ? Math.min(TOMBO.fica, 0.95 + this.t - foi) : 0.95, t * (TOMBO.bate / 0.34)); b.tomba = 0.22 * S((t - 0.1) / 0.25) * (1 - S((t - 0.8) / 0.5)) + (sai ? 0.1 * Math.sin((this.t - sai) * 2.1) * (1 - S((this.t - sai) / 2)) : 0); this.olhos = turvo > 0.01 ? { fecha: 0, turva: turvo } : null; yield null; } }).call(this));
+    // o rosto dela fica um palmo acima do dele, onde quer que a cabeça dele pare
+    const segue = (r) => { encara(0.6); cab.getWorldPosition(v); const c = cam.position; C.x += (c.x - v.x) * r; C.y = Math.max(3.23, C.y + (c.y + 0.4 - v.y) * r); C.z += (c.z + 0.2 - v.z) * r; luz.x = c.x + 0.3; luz.y = c.y + 0.12; luz.z = c.z + 0.1; };
+    luz.box = [G.x - 1.2, 3.12, 8.0, G.x + 1.2, 5.98, 11.98]; luz.r = 1.7; luz.cur = 0.6; audio.dip(1, 0.01); audio.play('jumpscare', { vol: 1.9 }); audio.play('boo', { vol: 1 }); audio.assustou = true; C.face = 'grito'; C.toque = { L: garra(1), R: garra(-1), k: 0, vai: 6 }; fx.hit(0.9); fx.shake(1.5); this.rosto = 0.1; this.api.fov(60);
+    await ate(0.3, (k) => { const c = cam.position; C.x = de[0] + (c.x - de[0]) * k; C.y = de[1] + (3.35 - de[1]) * k ** 1.6; C.z = de[2] + (c.z + 1.02 - de[2]) * k; d.tomba = 0.2 * (1 - k); segue(0); });
+    audio.play('fall', { vol: 1.3 }); audio.play('arfada', { vol: 0.9, delay: 0.12 }); fx.shake(1.8); me.arfa = 15; await ate(0.85, (k) => { chao = S(k / 0.2); turvo = 0.6 * (1 - S((k - 0.1) / 0.5)); d.tomba = Math.sin(this.t * 43) * 0.07 * (1 - k); segue(0.25); }); C.face = 'riso'; await ate(0.7, (k) => { d.tomba = 0.36 * S(k * 1.6); segue(0.25); });
+    // e some de quatro, depressa. Ele fica no chão, tonto, com a vista embaçada, até conseguir se levantar
+    p.duto = null; foi = this.t; alvo.k = 9; fx.shake(1.1); this.sfx('pano', me.x, 3.4, me.z, 1); turvo = 0.45; C.toque = null; C.livre = false; C.vol = 1; C.giro = 16; this.rosto = 0; this.api.fov(74); audio.loop('peito', 'heart', 0.9, { fade: 0.2 }); this.fundo((function* (h) { const t = h.t; for (let k = 1; k > 0; ) { k = 1 - (h.t - t) / 0.9; luz.cur = Math.max(0, 0.9 * k); yield null; } h.extras = h.extras.filter((q) => q !== luz); })(this));
+    C.arromba = C.semFreio = true; this.corre(C, null, { quieta: 1, vel: 7.8, anim: 'quatro' }).then(() => { C.vol = 0.75; C.arromba = C.semFreio = false; }, () => {}); const segueEla = () => { cab.getWorldPosition(v); v.y -= 0.1; }; await ate(0.15, (k) => { turvo = 0.45 + 0.2 * S(k); segueEla(); }); await this.ate(() => { segueEla(); return !C.on || !this.aVista(C); }, 1.5); this.forca = { yaw: me.yaw, pitch: 0.1, k: 1.6 }; this.murcha((k) => { turvo = 0.65 * (1 - S(k)); }, 3.6); await this.w(0.5); sai = this.t; this.sfx('pano', me.x, 3.3, me.z, 0.5); await this.w(TOMBO.fim - TOMBO.fica - 0.1); this.forca = null; await this.ate(() => b.t >= TOMBO.fim, 1);
+    larga(); this.murcha((k) => { this.olhos = k < 1 ? { fecha: 0, turva: turvo } : null; }, 1.8); me.eye = H.EYE; b.solta = true; this.semSom = false; audio.end('peito', 7); C.giro = 9; me.preso = false; if (tinhaLuz) { await this.w(0.6); if (!me.light) { me.light = true; audio.play('lant_liga', { vol: 0.9 }); } }
   },
   // o susto da tubulação, com a câmera conduzida desde que Ethan atende. Ele para embaixo da grade e olha para cima: a grade está aberta e não tem ninguém.
   // A ligação cai com ele olhando para o telefone. Quando ergue os olhos, o rosto dela já está lá, e o braço dela puxa a grade e fecha
@@ -144,24 +152,23 @@ export const SUSTOS = {
     };
   },
   // ------------------------------------------------------------ a busca do capítulo 2
-  // quatro portas trancadas, cada quarto com a chave do próximo. Ele acha sozinho; a seta só aparece se demorar
+  // dois cômodos trancados, e cada um conta uma parte: a chave do escritório está no prato dele, a do quarto de criança está na escrivaninha.
+  // Ninguém diz onde procurar. Só se passar muito tempo ela manda uma mensagem, provocando
   async procura() {
-    const { E } = this; for (const c of BUSCA) if (!E.chaves.includes(c)) { const p = this.chave(c); this.alvoBusca(); await p; if (c !== 'infancia') this.salva(); }
+    const { E, cel } = this; /* cansado de procurar, ele ameaça: ainda acha que é brincadeira */ if (!E.f.ameaca) this.fundo((function* (h) { yield 75; yield () => h.me.status === 'alive' && !h.S.reading && !h.toca && !h.cel.aberto && !h.falando && !h.me.preso && !h.exame?.a && !h.revelando; if (h.tem(3) || h.f.ligou) return; E.f.ameaca = 1; h.pensou = h.t + 45; h.fala('la3', null, 1); })(this)); for (const c of BUSCA) if (!E.chaves.includes(c)) { const p = this.chave(c); this.alvoBusca(); const cala = this.fundo((function* (h) { yield 300; yield () => !h.S.reading && !h.toca && !h.cel.aberto && !h.falando; cel.msg(c === 'escritorio' ? 'Sua comida esfriou.' : 'Você ainda anota os sustos no seu caderninho?'); h.api.warn('Mensagem nova. T abre o celular.', 4); })(this)); await p; cala(); this.salva(1); }
     this.alvoBusca();
   },
-  alvoBusca() {
-    const { E } = this; if (this.f.ligou || this.tem(3)) return; const c = BUSCA.find((q) => !E.chaves.includes(q)), k = c && CHAVES[c]; if (k) this.obj(c === BUSCA[0] ? 'O quarto está trancado. Procure chaves pela casa.' : 'Procure as outras chaves. Cada uma abre uma porta.', k, k.longe); else this.obj('Entre no quarto que ainda tem nove anos.', { x: 11.2, y: 4.2, z: 7 }, 50);
-  },
-  // espera a hora de ela ligar: a última chave achada, ou tempo demais procurando, e Ethan no térreo
+  alvoBusca() { const { E } = this; if (this.f.ligou || this.tem(3)) return; this.obj(!E.chaves.includes('escritorio') ? 'Ela trancou os quartos. Ache as chaves.' : !E.chaves.includes('infancia') ? 'Veja o que mudou no seu escritório.' : 'Entre no quarto de criança.'); },
+  // espera a hora de ela ligar: ele já viu o quarto de criança, ou tempo demais procurando, e está no térreo
   async sossego() {
-    const { E, me, S } = this, t0 = this.t; let t1 = null; const calmo = () => me.status === 'alive' && !S.reading && !this.fora && !this.nor.on && me.y > -0.5;
-    await this.ate(() => { const t = this.t - t0; if (E.chaves.includes('infancia')) t1 ??= this.t; return calmo() && ((t > 118 && t1 !== null && this.t - t1 > 3.5) || t > 330); });
+    const { E, me, S } = this, t0 = this.t; let t1 = null; const calmo = () => me.status === 'alive' && !S.reading && !this.fora && !this.nor.on && !this.falando && me.y > -0.5;
+    await this.ate(() => { const t = this.t - t0; if (E.f.h_inf) t1 ??= this.t; return calmo() && ((t > 118 && t1 !== null && this.t - t1 > 6) || t > 420); });
     // está lá em cima: um barulho no térreo o faz descer, e só então o telefone toca
-    if (me.y >= 2.2) { this.sfx('door_close', 5.4, 1, 6.4, 1.1, { rate: 0.85, ref: 6 }); await this.w(1.6); this.sfx('creak1', 4.2, 0.4, 7.4, 0.8, { rate: 0.8, ref: 5 }); this.obj('Tem alguém lá embaixo. Desça e procure.', { x: 4.4, y: 1, z: 7.6 }); await this.ate(() => calmo() && me.y < 0.4, 150); await this.w(2.5); await this.ate(calmo, 30); }
+    if (me.y >= 2.2) { this.sfx('door_close', 5.4, 1, 6.4, 1.1, { rate: 0.85, ref: 6 }); await this.w(1.6); this.sfx('creak1', 4.2, 0.4, 7.4, 0.8, { rate: 0.8, ref: 5 }); this.obj('Tem alguém lá embaixo.'); await this.ate(() => calmo() && me.y < 0.4, 150); await this.w(2.5); await this.ate(calmo, 30); }
   },
   // ------------------------------------------------------------ o ateliê
-  // Um vulto a mais no canto escuro, debaixo de um lençol. Se Ethan chega perto, a lâmpada estoura e o canto está vazio.
-  // Se ele lê o bilhete primeiro, um grave sai das paredes e, quando ele levanta os olhos, ela já não está lá
+  // Um vulto a mais no canto escuro, debaixo de um lençol. Quando Ethan chega perto dele ou do bilhete, preso na máquina de costura,
+  // a lâmpada estoura e o canto está vazio. O som vai embora aos poucos, junto com as faíscas
   async manequins() {
     const { me, audio, fx, world, S } = this, x = 22.32, z = 0.72, L = world.lamps.find((q) => q.id === 'atelie'), v = vultoLencol(), C = this.cac, q = C.p; this.esconde = false; L.antes ??= [L.k, L.forte]; L.k = [0.5, 0, 0.4]; L.forte = 0.5; v.rotation.y = Math.atan2(19.5 - x, 5.3 - z); this.poe('vulto', v, x, 3, z);
     // do corpo dela só aparecem os pés descalços, embaixo da barra do pano
@@ -169,25 +176,53 @@ export const SUSTOS = {
     // respira de leve, e vira o rosto para ele só quando ele não está olhando
     const vive = this.fundo((function* (h) { for (;;) { v.respira(h.t); if (h.sala === 'atelie' && !h.veVoce(x, 4.4, z, 0.95, 12)) C.yaw = v.rotation.y = Math.atan2(me.x - x, me.z - z); yield null; } })(this)), some = () => { vive(); this.tira('vulto'); v.geometry.dispose(); C.some(); q.soPes(false); C.vol = 0.75; };
     // o papel só se lê de perto: de longe não aparece nem o aviso
-    nota.r = 1.5; await this.ate(() => this.sala === 'atelie' || this.tem(4)); const fala = this.fundo((function* (h) { yield 1.6; h.fala('c2k'); })(this)); const perto = () => this.sala === 'atelie' && Math.hypot(me.x - x, me.z - z) < 2.15; await this.ate(() => perto() || this.tem(4));
-    fala(); if (this.tem(4)) { audio.play('grave', { vol: 1.15 }); fx.shake(0.35); some(); this.obj(''); await this.ate(() => !S.reading); audio.dip?.(0.25, 0.3); await this.w(3); audio.dip?.(1, 3); }
+    nota.r = 1.35; await this.ate(() => this.sala === 'atelie' || this.tem(4)); const fala = this.fundo((function* (h) { yield 1.6; h.fala('c2k'); })(this)); const perto = () => this.sala === 'atelie' && (Math.hypot(me.x - x, me.z - z) < 2.15 || Math.hypot(me.x - 19.5, me.z - 0.55) < 1.75); await this.ate(() => perto() || this.tem(4));
+    fala(); if (this.tem(4)) some();
     else {
       nota.label = null; this.obj(''); L.acesa = 3.4; audio.play('estoura', { vol: 1.35 }); audio.play('jumpscare7', { vol: 1.4 }); await this.w(0.13); L.acesa = 0; some(); this.luzes(world.lamps.map((q) => q.id).filter((i) => i !== 'atelie')); fx.hit(0.55); fx.shake(1.2); this.breu = 1; for (let i = 0; i < 46; i++) { const a = Math.random() * 6.28, s = 0.4 + Math.random() * 2.1; this.api.po?.add({ x: L.x, y: L.y, z: L.z, vx: Math.cos(a) * s, vy: Math.random() * 1.6 - 0.4, vz: Math.sin(a) * s, g: 6.5, vida: 0.35 + Math.random() * 0.9, tam: 0.006 + Math.random() * 0.012, cor: [1.6, 0.85, 0.3], quente: 1, a: 0, piso: 3.01 }); }
-      await this.w(0.16); this.breu = 0; audio.play('arfada', { vol: 0.8 }); await this.w(2.6); nota.label = rot; this.obj('Leia o bilhete no chão.', nota, 25);
+      await this.w(0.16); this.breu = 0; audio.play('arfada', { vol: 0.8 }); await this.w(2.2); nota.label = rot; this.obj('Leia o bilhete na máquina de costura.');
     }
     this.esconde = true; await lido; this.obj('');
   },
-  // um tempo depois do bilhete, em qualquer cômodo do andar: a luz cai, alguém respira nas suas costas e, quando você se vira, ela
-  // está cara a cara com você
+  // a tesoura de costura na mão dela: cabos no punho, lâminas para fora
+  daTesoura(p) { if (p.tesoura) return; const g = new THREE.Group(), m = MODELOS.tesoura(0.15); m.rotation.set(0, -PI / 2, 0); m.scale.setScalar(1.45); m.position.set(0.082, 0, 0); m.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.add(m); g.visible = false; g.position.set(...PEGA.tesoura.p); g.quaternion.set(...PEGA.tesoura.q); p.j.haR.add(g); p.tesoura = g; },
+  // NÃO OLHE PARA TRÁS. Ele guarda o papel e a cabeça vira sozinha para a porta. Quando anda até ela, ela bate e não abre mais: só resta se virar.
+  // Ashley está atrás dele com a tesoura. Ela corre para cima dele e não encosta: ele cai sentado, ela passa do lado, arromba a porta e some
   async naoOlhe() {
-    const { me, audio, fx, cac: C } = this, t0 = this.t; this.obj('Não tem ninguém aqui. Continue procurando Ashley.'); await this.ate(() => this.livrePara() && me.y > 2.9 && me.y < 3.1 && this.t - t0 > (this.sala === 'atelie' ? 40 : 17)); this.esconde = false; const g = H.DUTOS.find((q) => q.room === this.sala), ate = this.sala === 'atelie';
-    this.luzes([]); audio.play('click', { vol: 0.7, rate: 0.8 }); this.obj(''); const c = g || { x: me.x + Math.sin(me.yaw) * 2, y: me.y + 2.4, z: me.z + Math.cos(me.yaw) * 2, nx: 0, nz: 0 }; this.sfx('duto2', c.x, c.y, c.z, 1, { livre: 1 }); await this.w(1.5); if (g) { this.world.grade(g.room, true, 1); this.sfx('grade', c.x, c.y, c.z, 0.6); } await this.w(0.6); this.sfx('wood2', c.x + c.nx * 0.5, me.y, c.z + c.nz * 0.5, 1.1); await this.w(1.1); const passos = (n, a0) => this.fundo((function* (h) { for (let i = 0; i < n; i++) { const a = a0 + i * 0.5; h.passo(me.x + Math.sin(a) * 0.95, me.y, me.z + Math.cos(a) * 0.95, 0.5); yield 0.13; } })(this));
-    const y0 = me.yaw, bre = audio.play('breath', { pos: this.nuca(0.5), vol: 1.5, ref: 1, loop: 1, livre: 1, fade: 1.2 }); if (bre) this.vozes.add({ h: bre, boca: () => this.nuca(0.42), ate: Infinity }); this.obj(''); this.fala('c3a', null); let virou = 0, yv = 0;
-    this.fundo((function* (h) { yield 11; if (!virou) h.fala('c3a', null, 1); })(this)); await this.ate(() => { const d = me.yaw - y0; if (!virou) { if (Math.abs(d) > 1.9) { virou = this.t; yv = me.yaw; bre?.stop(0.05); passos(4, y0 + PI); } return false; } if (Math.sign(yv - y0) === Math.sign(me.yaw - yv) && Math.abs(me.yaw - yv) < 1.3) yv = me.yaw; return this.t - virou > 0.35 && (Math.abs(d) < 1 || Math.abs(d) > 5.4 || Math.abs(me.yaw - yv) > 1.6); }, 24); bre?.stop(0.05);
-    if (!virou) { this.breu = 1; passos(6, y0); await this.w(0.9); } audio.some(0.05, 0.25); await this.w(0.22);
-    // ela está na frente, cara a cara, e empurra
-    const p = this.palco(0.8); C.livre = false; C.por(p[0], me.y, p[1], Math.atan2(me.x - p[0], me.z - p[1])).faz('idle', 'riso'); C.encara = true; C.p.segura(null); me.preso = true; this.breu = 0; this.rosto = 0.5; audio.play('jumpscare3', { vol: 1.5 }); fx.hit(0.7); fx.shake(0.9); await this.empurraEu(C, 0.5);
-    /* primeiro um riso contido, de boca fechada; ela toma ar e só então ri dele */ this.rosto = 0.25; await this.w(0.25); C.face = 'sorriso'; this.risada({ x: C.x, y: C.y + 1.5, z: C.z }, 1.1); await this.w(1.16); C.faz('rindo', 'riso'); this.world.setMood(1); await this.w(2); C.encara = false; this.forca = null; C.pressa = true; const foi = this.corre(C, ate ? [19.6, 3, 9.2] : null, { quieta: 1, vel: 4.8 }); foi.catch(() => {}); await this.ate(() => (ate ? C.z > 6.1 : !C.on || C.dist > 6), 4); this.rosto = 0; await this.w(0.25); if (ate) this.fecha('atelie', 'slam'); this.quedaAlvo = 0; this.forca = { yaw: me.yaw, pitch: -0.05, k: 3 }; await this.w(1.4); this.forca = null; await foi; C.some(); C.pressa = false; this.esconde = true; me.preso = false; me.light = true; this.luzes(null); await this.w(0.6);
+    const { me, audio, fx, world, cam, cac: C, cel } = this, D = H.DOOR_BY_ID.atelie, v = cam.position.clone(), cabeca = () => C.p.cara.getWorldPosition(v), dentro = () => this.sala === 'atelie' && me.status === 'alive', daPorta = () => Math.hypot(me.x - D.x, me.z - D.z), travas = this.fechadas;
+    this.esconde = false; this.obj(''); await this.ate(() => dentro() && !this.S.reading && !me.preso && !this.exame?.a && !this.revelando); await this.w(0.3);
+    if (!world.isOpen('atelie')) { world.setDoor('atelie', true, 0.9, { x: D.x, z: D.z - 1 }); this.sfx('creak2', D.x, 4, D.z, 1, { ref: 3 }); } // ele tinha fechado: ela se abre devagar enquanto ele se vira
+    this.forca = { x: D.x, y: 4.35, z: D.z, k: 4.4 }; await this.ate(() => this.veVoce(D.x, 4.35, D.z, 0.14, 12), 1.2); await this.w(0.3); this.forca = null; audio.loop('peito', 'heart', 0.3, { fade: 2 });
+    const t1 = this.t, x0 = me.x, z0 = me.z; await this.ate(() => dentro() && !this.S.reading && ((this.t - t1 > 0.3 && daPorta() < 3.3 && Math.hypot(me.x - x0, me.z - z0) > 0.5) || this.t - t1 > 12));
+    // a porta
+    this.fechadas = new Set([...(travas || []), 'atelie']); this.fecha('atelie', 'slam'); audio.play('impacto', { vol: 0.45 }); audio.play('arfada', { vol: 0.7, delay: 0.1 }); fx.hit(0.35); fx.shake(1); this.luzes([]); world.setMood(1); audio.loop('peito', 'heart', 0.7, { fade: 0.4 });
+    // enquanto ele não olha, ela está sempre atrás dele, e a tesoura abre e fecha
+    this.daTesoura(C.p); C.livre = false; C.vol = 0; C.encara = false; C.olho = null; C.some(); C.p.segura('tesoura'); const aqui = (x, z) => x > 16.4 && x < 22.6 && z > 0.5 && z < 5.1, livre = (x, z, r = 0.27) => { if (!aqui(x, z)) return false; const [i, j] = H.collide(x, z, me.y, r, world.isOpen); return Math.hypot(i - x, j - z) < 0.01; };
+    const lugar = () => { for (const r of [2.9, 2.5, 3.3, 2.1, 1.8]) for (const a of [0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95]) { const x = me.x + Math.sin(me.yaw + a) * r, z = me.z + Math.cos(me.yaw + a) * r; if (livre(x, z) && !this.veVoce(x, 4.3, z, 1.15, 20) && H.los(me, { x, y: me.y, z }, world.isOpen)) return [x, z]; } return null; };
+    const t2 = this.t; let corta = t2 + 1.7, n = 0, fora = 0; await this.ate(() => {
+      if (this.sala !== 'atelie') { if (++fora > 45) return true; } else fora = 0; // ficou do lado de fora: a porta destranca e a cena acaba sem ela
+      if (!C.on || !this.veAtor(C, 1.15, 20)) { const d = Math.hypot(C.x - me.x, C.z - me.z); if (!C.on || d > 3.4 || d < 1.7 || !H.los(me, C, world.isOpen)) { const p = lugar(); if (p) C.por(p[0], 3, p[1]).faz('idle', 'neutro'); } } if (C.on) C.yaw = Math.atan2(me.x - C.x, me.z - C.z);
+      if (this.t > corta && C.on) { n++; this.sfx('tesoura', C.x, 4.2, C.z, 0.8 + n * 0.12, { ref: 2.4, rate: R(0.94, 1.05) }); corta = this.t + Math.max(0.75, 1.9 - n * 0.2); if (n === 3) this.fala('c3a', C).catch(() => {}); }
+      return C.on && dentro() && (this.veAtor(C, 0.6, 20) || this.t - t2 > 15);
+    });
+    if (!dentro() || !C.on) { this.fechadas = travas; C.some(); C.p.segura(null); C.vol = 0.75; this.luzes(null); audio.end('peito', 3); this.esconde = true; return; }
+    // onde ele vai cair (fora do caminho dela) e por onde ela passa até a porta
+    const ux = me.x - C.x, uz = me.z - C.z, L = Math.hypot(ux, uz) || 1, lados = []; for (let x = me.x - 1.2; x <= me.x + 1.21; x += 0.2) for (let z = me.z - 1.2; z <= me.z + 1.21; z += 0.2) { const d = Math.hypot(x - me.x, z - me.z), tras = ((x - me.x) * ux + (z - me.z) * uz) / L; if (d > 1.25 || !livre(x, z, 0.42) || (Math.abs(x - D.x) < 0.95 && z > 3.5)) continue; lados.push([Math.abs(d - 0.45) + (tras < 0 ? -tras * 1.5 : 0) + (z > 4.6 ? 0.5 : 0), x, z]); } lados.sort((a, b) => a[0] - b[0]);
+    const [, fx1, fz1] = lados[0] || [0, me.x, me.z], frente = Math.atan2(C.x - fx1, C.z - fz1), de = [C.x, C.z]; let rota = null; for (const s of [1, -1]) for (const k of [0.78, 0.95, 1.15]) { const q = [fx1 + Math.cos(frente) * k * s + Math.sin(frente) * 0.3, fz1 - Math.sin(frente) * k * s + Math.cos(frente) * 0.3]; if (!livre(...q, 0.2)) continue; let custo = Math.hypot(q[0] - de[0], q[1] - de[1]) + Math.hypot(D.x - q[0], D.z - q[1]); for (let i = 1; i < 8; i++) { const a = i / 8, x = q[0] + (D.x - q[0]) * a, z = q[1] + (4.8 - q[1]) * a; if (Math.hypot(x - fx1, z - fz1) < 0.55) custo += 1; if (!livre(x, z, 0.2) && z < 4.7) custo += 0.6; } if (!rota || custo < rota[0]) rota = [custo, q]; }
+    const lado = rota?.[1] || [(de[0] + D.x) / 2, (de[1] + 4.8) / 2];
+    // os olhos dos dois se encontram, e ela já vem
+    me.preso = true; me.crouch = me.run = false; cel.mostra(false); const olha = (this.forca = { get yaw() { cabeca(); return Math.atan2(-(v.x - cam.position.x), -(v.z - cam.position.z)); }, get pitch() { cabeca(); return clamp(Math.atan2(v.y - 0.1 - cam.position.y, Math.hypot(v.x - cam.position.x, v.z - cam.position.z)), -0.5, 0.95); }, x: 0, y: 0, z: 0, k: 15 }), luz = this.lampada(me.x, 4.9, me.z, 3.2, [0.86, 0.92, 1], 0.5); this.ilumina(C, me.light ? 0.3 : 0.6);
+    C.face = 'riso'; C.encara = true; await this.ate(() => this.veAtor(C, 0.3, 20), 0.35); await this.w(0.16); audio.play('jumpscare3', { vol: 1.5 }); audio.play('scream', { vol: 1 }); audio.assustou = true; fx.hit(0.7); fx.shake(1.3); this.api.fov(64); C.face = 'grito'; C.vol = 1.2; C.pressa = true;
+    C.curva([[...lado, 5.2], [D.x, 4.75, 4.6], [D.x, 6.0, 5.6], [D.x, 7.3, 5.8]], { vel: 3.6, anim: 'correFaca' }).catch(() => {}); await this.ate(() => C.dist < 2.3, 0.3);
+    const t0 = this.t, giro = me.yaw + PI + Math.atan2(Math.sin(frente - me.yaw - PI), Math.cos(frente - me.yaw - PI)), b = (me.cama = { t: 0, k: 0, linhas: caiSentado(me.x, me.z, fx1, fz1, me.yaw + PI, giro), luz: me.light }); let vai = 0; audio.play('arfada', { vol: 1.1 }); this.sfx('pano', me.x, 3.8, me.z, 0.7);
+    const larga = this.fundo((function* () { for (;;) { const t = this.t - t0; b.k = Math.min(1, t / 0.14); b.t = vai ? Math.min(CHAO.fim, CHAO.fica + this.t - vai) : Math.min(CHAO.fica, t); b.tomba = 0.16 * S((t - 0.2) / 0.3) * (1 - S((t - 0.9) / 0.9)); this.olhos = t > CHAO.bate && t < CHAO.bate + 2.8 ? { fecha: 0, turva: 0.55 * (1 - S((t - CHAO.bate) / 2.8)) } : null; yield null; } }).call(this));
+    // a porta se escancara quando ela chega nela
+    this.fundo((function* (h) { yield () => C.z > D.z - 1.05 || C.chegou; h.fechadas = travas; world.setDoor('atelie', true, 'burst', { x: D.x, z: D.z - 1 }); h.sfx('door_burst', D.x, 4, D.z, 0.8); fx.shake(0.8); })(this));
+    await this.w(CHAO.bate); audio.play('fall', { vol: 1.5 }); fx.shake(1.7); this.api.fov(74); this.sfx('tesoura', C.x, 4.3, C.z, 1.5, { ref: 3, rate: 0.85 }); await this.ate(() => Math.hypot(C.x - lado[0], C.z - lado[1]) < 0.4 || C.z > lado[1] || C.chegou, 1); C.face = 'riso'; olha.k = 8; await this.w(0.3); C.encara = false; me.arfa = 15;
+    await this.ate(() => C.chegou || C.z > 6.6, 2.5); this.sfx('gargalhada', C.x, 4.5, C.z, 0.9, { ref: 3.2 }); this.corre(C, null, { vel: 5.4, anim: 'correFaca', quieta: 1 }).then(() => { C.p.segura(null); C.pressa = false; C.vol = 0.75; }, () => {}); this.murcha((k) => { luz.cur = 0.5 * (1 - k); }, 1.6);
+    // sozinho no chão. Ele ainda olha a porta balançando, e se levanta
+    this.forca = { x: D.x, y: 4.2, z: D.z, k: 3.4 }; await this.w(0.9); this.ilumina(); vai = this.t; this.sfx('pano', me.x, 3.4, me.z, 0.5, { delay: 0.4 }); await this.w(0.5); this.forca = { yaw: me.yaw, pitch: -0.12, k: 2 }; await this.w(CHAO.fim - CHAO.fica - 0.5); larga(); this.olhos = null; this.forca = null; me.eye = H.EYE; b.solta = true; me.preso = false; this.extras = this.extras.filter((q) => q !== luz);
+    this.fundo((function* (h) { yield () => h.contando || h.sala !== 'atelie'; h.luzes(null); })(this)); this.fundo((function* () { yield 5; audio.end('peito', 3); })()); await this.ate(() => !C.on, 6); this.esconde = true; await this.w(2.5);
   },
   // ------------------------------------------------------------ ela venceu
   // Uma imagem parada no tempo: o sótão cheio de velas, a lua na janela, e Ashley de joelhos com a cabeça de Ethan no colo,

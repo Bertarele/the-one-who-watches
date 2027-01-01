@@ -1,10 +1,11 @@
 // Móveis baixados (Poly Haven, CC0). Um arquivo só com as formas, texturas à parte. Feitos por tools/modelos.mjs e tools/modelos.py.
+// A comida e a porcelana da mesa de jantar vêm em louca.bin, do mesmo jeito.
 // Roupas da lavanderia: formas do modelo "Laundry Clothesline" (CC BY 4.0), tecidos pintados por tools/roupas.py.
 import * as THREE from 'three';
 import { lit } from './materials.js';
 
 const M = {}, mats = {}, pend = [];
-const carga = Promise.all(['moveis', 'roupas'].map((f) => Promise.all([fetch(`modelos/${f}.json`).then((r) => r.json()), fetch(`modelos/${f}.bin`).then((r) => r.arrayBuffer())]).then(([J, bin]) => {
+const carga = Promise.all(['moveis', 'louca', 'roupas'].map((f) => Promise.all([fetch(`modelos/${f}.json`).then((r) => r.json()), fetch(`modelos/${f}.bin`).then((r) => r.arrayBuffer())]).then(([J, bin]) => {
   for (const [nome, m] of Object.entries(J)) {
     const tam = m.max.map((v, i) => v - m.min[i]);
     const A = m.partes.map((q) => {

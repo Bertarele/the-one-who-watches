@@ -21,7 +21,7 @@ const CHEGA = { cima: [[-0.12, -0.5, 0.86], [-0.15, -0.9, -0.5]], lado: [[-0.22,
 // sim: o eixo em que o objeto é igual dos dois lados; a mão esquerda pega o espelho da direita
 const de = (o) => ({ r: 0.02, eixo: [0, 1, 0], palma: [1, 0, 0], f: 0.5, mao: 'aperto', vem: 'lado', longe: 0.4, baixo: 0.15, lado: 0.03, olha: 0.34, ...o }), cabo = (o) => de({ eixo: [0, 0, -1], r: 0.01, f: 0.82, vem: 'cima', ...o });
 export const COISAS = {
-  chave: de({ g: [0, 0.004, -0.004], r: 0, eixo: [1, 0, 0], palma: [0, 1, 0], mao: 'pinca', pinca: 1, vem: 'cima', longe: 0.33, baixo: 0.11, som: 'chaves' }),
+  chave: de({ g: [0, 0.004, -0.004], r: 0, eixo: [1, 0, 0], palma: [0, 1, 0], mao: 'pinca', pinca: 1, vem: 'cima', longe: 0.33, baixo: 0.11, som: 'chaves', olha: 0.04 }),
   nota: de({ g: [0.075, -0.05, 0], r: 0.004, mao: 'aperto', f: 0.6, vem: 'cima', longe: 0.34, baixo: 0.05, lado: 0.06, olha: 0.06, som: 'paper', fim: 'usa' }),
   lanterna: cabo({ g: [0, 0.0245, 0.02], r: 0.0145, mao: 'frente', longe: 0.42, baixo: 0.24, lado: 0.13, olha: 0.3, fim: 'fica' }),
   alicate: cabo({ g: [0, 0.016, 0.1], r: 0.032, f: 0.46, longe: 0.46, baixo: 0.24, lado: 0.05, olha: 0.45 }),
@@ -38,12 +38,12 @@ const MOSTRA = { ...COISAS.espelho, palma: [-1, 0, 0], mao: 'mostra', longe: 0.4
 const _a = new V3(), _b = new V3(), _c = new V3(), _x = new V3(), _y = new V3(), _z = new V3(), _m = new THREE.Matrix4(), q0 = new Q(), q1 = new Q(), q2 = new Q(), q3 = new Q(), _W = new V3(), _P = new V3(), _C = new V3();
 const pw = (o, q) => o.getWorldQuaternion(q);
 // giro da mão no mundo para uma pose acima. d, c, f: direita, cima e frente de quem vê; s: +1 mão direita, -1 esquerda
-function giroMao(pose, d, c, f, s, out) {
+export function giroMao(pose, d, c, f, s, out) {
   const v = (a, t) => t.set(0, 0, 0).addScaledVector(d, a[0] * s).addScaledVector(c, a[1]).addScaledVector(f, a[2]); v(pose[0], _y).normalize().negate(); v(pose[1], _x).multiplyScalar(s); _x.addScaledVector(_y, -_x.dot(_y)).normalize(); _z.crossVectors(_x, _y); return out.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
 }
 // giro do objeto dentro da mão
 const espelho = (a) => { const [x, y, z] = a; return new THREE.Matrix4().set(1 - 2 * x * x, -2 * x * y, -2 * x * z, 0, -2 * x * y, 1 - 2 * y * y, -2 * y * z, 0, -2 * x * z, -2 * y * z, 1 - 2 * z * z, 0, 0, 0, 0, 1); };
-function naMao(c, n, out) { const Z = new V3(...c.eixo), X = new V3(...c.palma).negate(), Y = new V3().crossVectors(Z, X), R = new THREE.Matrix4().makeBasis(X, Y, Z).transpose(); if (n === 'L') R.premultiply(espelho([1, 0, 0])).multiply(espelho(c.sim || c.palma)); return out.setFromRotationMatrix(R); }
+export function naMao(c, n, out) { const Z = new V3(...c.eixo), X = new V3(...c.palma).negate(), Y = new V3().crossVectors(Z, X), R = new THREE.Matrix4().makeBasis(X, Y, Z).transpose(); if (n === 'L') R.premultiply(espelho([1, 0, 0])).multiply(espelho(c.sim || c.palma)); return out.setFromRotationMatrix(R); }
 
 // leva a palma até o ponto alvo com a mão virada para q. C: onde o objeto fica, no espaço da mão. k: quanto (0 a 1)
 export function braco(p, n, alvo, giro, C, k) {
@@ -59,7 +59,7 @@ export function braco(p, n, alvo, giro, C, k) {
 }
 // fecha os dedos: k de 0 (aberta, pronta para pegar) a 1 (segurando)
 const JUNTAS = ['da', 'db', 'dc'], dedosDe = (J, n) => [...JUNTAS.flatMap((a) => [0, 1, 2, 3].map((i) => J[a + n + i])), J['po' + n], J['pp' + n], J['pq' + n]];
-function dedos(p, n, c, k) {
+export function dedos(p, n, c, k) {
   const J = p.j, D = dedosDe(J, n), s = n === 'L' ? -1 : 1; p.mao(c.pinca ? 0.3 : Math.min(0.16, c.f * 0.5), n); const a = D.map((o) => [o.rotation.x, o.rotation.y, o.rotation.z]);
   if (c.pinca) { const { d, po } = PEGA.chave; for (let i = 0; i < 4; i++) { J['da' + n + i].rotation.set(d[i * 4 + 3], 0, s * d[i * 4]); J['db' + n + i].rotation.set(0, 0, s * d[i * 4 + 1]); J['dc' + n + i].rotation.set(0, 0, s * d[i * 4 + 2]); } J['po' + n].rotation.set(po[0], s * po[1], s * po[2]); J['pp' + n].rotation.set(0, 0, s * po[3]); J['pq' + n].rotation.set(0, 0, s * po[4]); } else p.mao(c.f, n);
   D.forEach((o, i) => o.rotation.set(...['x', 'y', 'z'].map((q, j) => a[i][j] + (o.rotation[q] - a[i][j]) * k)));
@@ -86,6 +86,8 @@ export class Pegada {
   // a mão sobe do bolso com o objeto e fica com ele na frente até baixa(). fim(): quando a mão já desceu
   exibe(m, me, n, fim) { this.larga(); const e = MOSTRA; this.q = { exibe: 1, c: { m }, m, e, n, G: new V3(...e.g), alvo: new V3(me.x, me.y + 1.1, me.z), T: 0.01, pega: 0.02, sobe: 0.03, alto: 0.04, fim: 0.05, guarda: 1.05, livre: -1, u: 1.05, vai: -1 / 0.3, pegou: true, b: 0, a: [me.x, me.z], de: [me.x, me.z], dir: new V3(-Math.sin(me.yaw), 0, -Math.cos(me.yaw)), rel: naMao(e, n, new Q()), w0: new Q(), falta: new V3(), brilho: [], acaba: fim }; }
   baixa() { if (this.q?.exibe) this.q.vai = 1 / 0.45; }
+  // o que ele exibia escapa da mão, no lugar em que está
+  escapa() { const q = this.q; if (!q?.exibe) return null; this.q = null; return q.m; }
   // interrompido: se já estava na mão, fica com ele
   larga(usa) { const q = this.q; if (!q) return; if (q.olhando) this.exame.corta(); this.q = null; if (q.exibe) { q.acaba(); return; } if (q.baixou && !q.ergueu && q.meu) { q.meu.crouch = q.era; q.meu.abaixa = 0; } if (q.volta) { if (!q.foi) q.sai?.(); return; } if (usa && q.pegou && !q.foi && !q.so) { q.foi = 1; q.use(); return; } if (!q.foi) { q.m.position.copy(q.p0); q.m.quaternion.copy(q.q0); this.reluz(q, 1); } }
   reluz(q, on) { for (const s of q.brilho) s.visible = !!on; if (q.luzinha) q.luzinha.value = on ? q.luz0 : 0; }

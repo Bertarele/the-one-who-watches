@@ -14,10 +14,10 @@ export const MENINA = {
   // espera o momento certo: ele de pé no corredor de cima, perto da porta, sem ninguém atrás dele
   async menina() {
     const { me, E, audio, cac: C, cel } = this, pode = () => E.cap === 5 && !E.f.menina && !E.f.saiu && !this.naPorta && !this.palmando && !cel.aberto && !this.falando && !C.on && (C.modo === 'fora' || (C.modo === 'dutos' && !C.rasto)) && this.sala === 'corredor2' && Math.hypot(me.x - D.x, me.z - D.z) < 3.6 && this.livrePara() && this.calmo(60);
-    await this.pequena(); await this.ate(pode); E.f.menina = 1; const antes = { t: this.objTxt, g: this.gu }, bar = this.barulho, tinha = C.modo === 'dutos', luz = me.light; C.desliga(); this.barulho = false; this.esconde = false;
+    await this.pequena(); await this.ate(pode); E.f.menina = 1; const antes = { t: this.objTxt }, bar = this.barulho, tinha = C.modo === 'dutos', luz = me.light; C.desliga(); this.barulho = false; this.esconde = false;
     await this.portaDaMenina({ antes: 1 });
     // a luz volta, e no quarto não tem ninguém. A caixinha de música ainda toca, cada vez mais devagar
-    await this.w(1.5); this.fx.fade(0); this.fx.fadeV = 0.6; if (luz) { me.light = true; audio.play('click', { vol: 0.5 }); } const ar = audio.play('ofego', { vol: 0.9 }); this.caixa?.rate(0.45); this.caixa?.stop(4); this.forca = { x: D.x + 2.5, y: me.y + 1.35, z: D.z, k: 3 }; await this.w(1); ar?.stop(0.12); /* ele prende a respiração para falar */ await this.w(0.2); this.fala('me3'); audio.play('ofego', { vol: 0.6, delay: 1.25 }); await this.w(1.2); this.forca = null; me.preso = false; this.esconde = true; this.api.fov(74); this.obj(antes.t || '', antes.g?.alvo || null, antes.g?.depois); this.salva();
+    await this.w(1.5); this.fx.fade(0); this.fx.fadeV = 0.6; if (luz) { me.light = true; audio.play('lant_liga', { vol: 0.8 }); } const ar = audio.play('ofego', { vol: 0.9 }); this.caixa?.rate(0.45); this.caixa?.stop(4); this.forca = { x: D.x + 2.5, y: me.y + 1.35, z: D.z, k: 3 }; await this.w(1); ar?.stop(0.12); /* ele prende a respiração para falar */ await this.w(0.2); this.fala('me3'); audio.play('ofego', { vol: 0.6, delay: 1.25 }); await this.w(1.2); this.forca = null; me.preso = false; this.esconde = true; this.api.fov(74); this.obj(antes.t || ''); this.salva();
     await this.w(9); this.barulho = bar; if (tinha && C.modo === 'fora') C.comeca(20);
   },
   // a parte encenada. Termina no escuro. A porta abre para o corredor: a folha fica à direita de quem olha de fora

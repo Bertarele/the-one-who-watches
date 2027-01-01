@@ -139,11 +139,11 @@ export const PARANOIA = {
     await this.fala('pm4'); await this.w(0.45); if (!saiu()) this.usar('unhide'); this.extras = this.extras.filter((q) => q !== L); await this.ate(() => !me.entra || me.entra.livre, 1); me.preso = false;
   },
   async naPortaDaFrente() {
-    const { me, audio, fx, world, cac: C } = this, OBJ = 'Veja quem está batendo na porta da frente.', antes = { t: this.objTxt, g: this.gu }, bar = this.barulho, tinha = C.modo === 'dutos', dyn = this.dyn; C.desliga(); this.naPorta = true; this.barulho = false; this.feito.olho = false;
+    const { me, audio, fx, world, cac: C } = this, OBJ = 'Veja quem está batendo na porta da frente.', antes = { t: this.objTxt }, bar = this.barulho, tinha = C.modo === 'dutos', dyn = this.dyn; C.desliga(); this.naPorta = true; this.barulho = false; this.feito.olho = false;
     const boca = { x: PORTA.x, y: 1.55, z: 12.05 }, bate = (f) => { const longe = me.y > 2 || Math.hypot(me.x - 8, me.z - 12) > 9; this.sfx(f ? 'batida2' : 'batida1', 8, 1.3, 11.95, f ? 1.7 : 1.4, { ref: 6, livre: 1, muf: f ? 9000 : longe ? 1100 : 4200 }); this.fundo((function* () { for (let i = 0; i < 3; i++) { world.doors.frente.treme = f ? 0.5 : 0.25; yield f ? 0.34 : 0.44; } })()); }, perto = () => me.y < 1 && Math.hypot(me.x - 8, me.z - 12) < 2.6;
-    const fim = (ok) => { this.dyn = dyn || null; this.naPorta = false; this.barulho = bar; if (this.objTxt === OBJ) this.obj(antes.t || '', antes.g?.alvo || null, antes.g?.depois); if (tinha && C.modo === 'fora') C.comeca(R(14, 24)); return ok; };
+    const fim = (ok) => { this.dyn = dyn || null; this.naPorta = false; this.barulho = bar; if (this.objTxt === OBJ) this.obj(antes.t || ''); if (tinha && C.modo === 'fora') C.comeca(R(14, 24)); return ok; };
     try {
-      bate(); await this.w(2.2); await this.fala('pm1', boca); await this.w(0.5); this.obj(OBJ, PORTA);
+      bate(); await this.w(2.2); await this.fala('pm1', boca); await this.w(0.5); this.obj(OBJ);
       this.dyn = () => (this.livrePara() ? [{ id: 'olho', label: 'Olhar pelo olho mágico', x: 8, y: 1.5, z: 11.84, r: 1.7, bias: -0.25 }] : []); let desceu = false, prox = this.t + 14, fora = 0;
       for (const f = this.t + 95; this.t < f && !this.feito.olho; ) { await this.ate(() => this.feito.olho || (!desceu && me.y < 2.3) || this.t > prox, 5); if (this.feito.olho) break; if (!desceu && me.y < 2.3) { desceu = true; this.fala('pm1', boca); prox = this.t + 13; } else if (this.t > prox) { prox = this.t + 15; bate(); if (++fora % 2) this.fundo((function* (h) { yield 2; if (!h.feito.olho) h.fala('pm1', boca, 1); })(this)); } }
       if (!this.feito.olho) { this.cel.msg('Nem foi abrir a porta. Que feio, Ethan.'); return fim(false); }

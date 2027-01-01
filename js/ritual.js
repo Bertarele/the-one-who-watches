@@ -51,7 +51,7 @@ export const RITUAL = {
   // procurar, colocar, fazer o ritual. Devolve se as três são as certas
   async ritual() {
     const { me, E, cac: C, audio, world } = this, M = this.mesa, pronto = () => M.every((q) => q), L = world.board.planchette, casa = L.position.clone(), giro0 = L.rotation.z; let era; this.ritK = 0;
-    this.fundo((function* (h) { for (;;) { const p = pronto(); if (p !== era) { era = p; if (p) h.obj('Faça o ritual no tabuleiro.', H.BOARD, 0.1); else h.obj('Ache três coisas de Ashley e coloque em volta do tabuleiro.', () => (E.itens.length + M.filter((q) => q).length >= 3 ? H.BOARD : null)); } yield 0.2; } })(this));
+    this.fundo((function* (h) { for (;;) { const p = pronto(); if (p !== era) { era = p; if (p) h.obj('Faça o ritual no tabuleiro.'); else h.obj('Ache três coisas de Ashley e coloque em volta do tabuleiro.'); } yield 0.2; } })(this));
     const em = (l) => [BOARD_LETTERS[l][0] * 0.55, BOARD_LETTERS[l][1] * 0.372], alvo = (p) => { const u = p * PASSOS.length, i = Math.min(PASSOS.length - 1, Math.floor(u)), a = i ? em(PASSOS[i - 1]) : [0, 0], b = em(PASSOS[i]), k = S((u - i) / 0.62); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, i, k]; }, v = new THREE.Vector3();
     const curva = { b: 0, x: 0, z: 1 }, mao = { k: 0, p: (q, o) => { L.getWorldPosition(v); const s = q === 'D' ? -1 : 1; return o.set(v.x + s * 0.045, v.y + 0.018, v.z - 0.05); } }; let olha = null, k = 0, letra = -1, x0 = null, t = this.t, coracao = 0;
     this.fundo((function* (h) {

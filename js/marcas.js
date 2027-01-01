@@ -1,5 +1,5 @@
 // O que está escrito atrás ou embaixo das coisas: só se lê pegando e virando com o mouse (examinar.js).
-// Nas três que são de Ashley nesta partida, a marca é dela; nas outras, de quem usou. Atrás dos quadros há recados, e alguns ajudam.
+// São poucas: quatro objetos e dois quadros. Se o objeto é um dos três de Ashley nesta partida, a marca é dela; se não, de quem usou.
 import * as THREE from 'three';
 import { plane } from './world.js';
 import { lit, canvasTex, grime, noise } from './materials.js';
@@ -9,30 +9,13 @@ const PI = Math.PI, ATRAS = [0, PI, 0], BAIXO = [PI / 2, 0, 0];
 // dela: a frase quando o objeto é um dos três de Ashley; outra: nos demais. p: lugar; r: giro; w, h: tamanho; e: estilo; curva: [raio de baixo, raio de cima, abertura] para o que é redondo
 export const MARCAS = {
   urso: { dela: 'Da Ash.\nNão empresto.', outra: 'Do primo Léo.\nLavar à mão.', p: [0, 0.092, -0.0695], r: ATRAS, w: 0.078, h: 0.05, e: 'pano' },
-  boneca: { dela: 'Ash costurou.\nNove anos.', outra: 'Bazar da igreja.\nMesa 3.', p: [0, 0.052, -0.063], r: [0.36, PI, 0], w: 0.062, h: 0.042, e: 'pano' },
-  piao: { dela: 'ASH', outra: 'LÉO', giro: [0, 0, 1.06, 0.02, 0.031, 0], p: [0, -0.0222, 0], h: 0.0215, curva: [0.0207, 0.0343, 1.9], e: 'raspado' },
-  bola: { dela: 'ASH\ncamisa 9', outra: 'Time da rua', p: [0, 0.11, 0], bolha: [0.1112, 0.92, 0.5], e: 'papel' },
   musica: { dela: 'Para a Ash dormir.', outra: 'Lembrança do casamento.\n1961', p: [0, 0.034, -0.0562], r: ATRAS, w: 0.13, h: 0.048, e: 'papel' },
-  perfume: { dela: 'A Ash passou\nescondido.', outra: 'Da vovó.\nSó aos domingos.', p: [0, 0.031, -0.0212], r: ATRAS, w: 0.046, h: 0.036, e: 'papel' },
-  retrato: { dela: 'Foto da Ash com ele.\nEla beija antes\nde dormir.', outra: 'Revelar duas cópias.', giro: [-0.16, 0, 0, 0, 0, 0], p: [0, 0.155, -0.0088], r: ATRAS, w: 0.112, h: 0.05, e: 'papel' },
   relogio: { dela: 'Para a Ash.\nDo vovô.', outra: 'Quarenta anos\nde ferrovia.', p: [0, 0.0012, 0], r: BAIXO, w: 0.056, h: 0.038, e: 'gravado' },
-  lupa: { dela: 'Detetive Ash', outra: 'Para ler a bula', p: [0, -0.0004, 0.088], r: [PI / 2, 0, PI / 2], w: 0.082, h: 0.024, e: 'papel' },
   xicara: { dela: 'Xícara da Ash', outra: 'Jogo de seis.\nFaltam cinco.', p: [0, 0.0034, 0], r: BAIXO, w: 0.08, h: 0.046, e: 'tinta' },
-  sino: { dela: 'A Ash toca,\na vovó vem.', outra: 'Capela de\nSanto Antônio', p: [0, 0.035, 0], h: 0.03, curva: [0.0418, 0.0336, 1.7], e: 'gravado' },
-  geleia: { dela: 'Amora.\nÉ da Ash, não abrir.', outra: 'Figo.\nMarço.', p: [0, 0.037, 0], h: 0.036, curva: [0.0364, 0.0364, 1.6], e: 'papel' },
-  ferro: { dela: 'A Ash se queimou\naqui. Seis anos.', outra: 'Não encostar.', p: [0, 0.0001, 0.02], r: BAIXO, w: 0.078, h: 0.05, e: 'gravado' },
-  pregadores: { dela: 'A Ash conta até cem\ncom eles.', outra: 'São vinte e quatro.\nDevolver todos.', p: [0, 0.0034, 0], r: BAIXO, w: 0.092, h: 0.05, e: 'papel' },
-  escova: { dela: 'Ash.\nCem\nescovadas.', outra: 'Mamãe', p: [0, -0.0003, -0.055], r: BAIXO, w: 0.05, h: 0.036, e: 'raspado' },
-  tesoura: { dela: 'A Ash cortou a\nfranja com esta.', outra: 'Só para tecido!', p: [0, 0.0006, 0.05], r: BAIXO, w: 0.064, h: 0.034, e: 'papel' },
-  sapatilha: { dela: 'Ash,\nprimeira aula', outra: 'Número 36.\nTrocar.', p: [-0.035, -0.0012, 0.0], r: [PI / 2, 0, PI / 2 + 0.05], w: 0.11, h: 0.04, e: 'tinta' },
-  lamparina: { dela: 'A Ash não tem medo\ndo escuro.', outra: 'Querosene novo.', p: [0, -0.0006, 0], r: BAIXO, w: 0.084, h: 0.044, e: 'papel' },
-  regador: { dela: 'As flores\nsão da Ash.', outra: 'É do jardim.\nNão levar.', p: [0, 0.0022, 0], r: BAIXO, w: 0.12, h: 0.06, e: 'papel' },
 };
-// atrás dos quadros, pelo número da arte na planta
+// atrás dos quadros, pelo número da arte na planta. Quase todos não têm nada
 export const VERSOS = {
-  1: 'Primeira noite na casa.\n\nEle pulou de trás\nda porta.\nEu ri.\n\nEu ri?', 2: 'A vovó só dormia\ncom a música.\n\nEla termina como começa:\na mesma nota,\ntrês vezes.', 3: 'A hora que parou\nabre o que\na vovó fechou.', 4: 'Presente do Ryan,\no irmão do Ethan.\n\nA moldura vale mais\nque a pintura.',
-  5: 'A vovó dizia:\n\nesconderijo bom\né o que você\nsó usa uma vez.', 6: 'Ele prometeu\nque ia parar.\n\nMarço.', 7: 'O nome inteiro\né para quando eu apronto.\n\nO curto é para quem\neu perdoo.', 8: 'A casinha tem gaveta.\n\nA vovó nunca soube.',
-  9: 'Três sustos.\nTrês risadas.\n\nFaz a conta direito.', 10: 'A chave do sótão\nnunca dorme\ndentro de casa.', 11: 'Encosta o ouvido\nna parede.\n\nÀs vezes\nela anda.',
+  1: 'Primeira noite na casa.\n\nEle pulou de trás\nda porta.\nEu ri.\n\nEu ri?', 11: 'Encosta o ouvido\nna parede.\n\nÀs vezes\nela anda.',
 };
 
 const COR = { pano: '#2a2018', papel: '#2b2119', tinta: '#15121a', gravado: '#1c130a', raspado: '#e2cfa6', costas: '#170f09' };

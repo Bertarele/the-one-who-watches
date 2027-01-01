@@ -59,7 +59,7 @@ Object.assign(PROPS, {
   },
   mesaJantar(k, o) {
     k.peca('mesaJantar', [o.w, 0.845, o.d + 0.06]); const y = o.h + 0.022;
-    for (const [x, z] of [[-0.7, 0.3], [0.7, 0.3], [-0.7, -0.3], [0.7, -0.3]]) { k.cyl('liso', 0.13, 0.08, 0.015, x, y, z, '#b9b09a'); k.cyl('liso', 0.03, 0.025, 0.12, x + 0.2, y + 0.05, z * 0.7, '#7a8580'); } k.lathe('metal', [[0, 0], [0.07, 0], [0.02, 0.03], [0.015, 0.22], [0.03, 0.25]], 0, y - 0.008, 0, '#8a7440');
+    /* dois lugares postos, e a louça do chá no meio */ for (const [x, z, g] of [[0.7, -0.3, 0.4], [0.62, 0.3, 2.6], [-0.7, 0.3, 1.2]]) { k.peca('prato', [0.25, 0.022, 0.25], x, y - 0.006, z, g); if (x < 0) continue; k.peca('pires', [0.15, 0.016, 0.15], x - 0.25, y - 0.006, z * 0.8, g); k.peca('xicara', [0.106, 0.068, 0.133], x - 0.25, y + 0.001, z * 0.8, g + 0.8); } k.peca('bule', [0.164, 0.163, 0.268], -0.28, y - 0.006, 0.12, 0.9); k.peca('acucareiro', [0.102, 0.1, 0.142], -0.3, y - 0.006, -0.2, 2.1); k.lathe('metal', [[0, 0], [0.07, 0], [0.02, 0.03], [0.015, 0.22], [0.03, 0.25]], 0, y - 0.008, 0, '#8a7440');
   },
   cadeira(k, o) { if (o.pintada) k.peca('cadeiraPintada', [0.48, 0.96, 0.5]); else k.peca('cadeira', [0.45, 0.97, 0.52]); },
   bancada(k, o) { cod.bancada(k, o); },
