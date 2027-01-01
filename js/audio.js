@@ -64,11 +64,17 @@ export class Sound {
   }
   // muda o eco quando se entra em outro tipo de cômodo
   lugar(k) { if (!this.ctx || k === this.eco) return; this.eco = k; const t = this.ctx.currentTime, a = this.salas[this.vez], b = this.salas[(this.vez ^= 1)]; b.v.buffer = this.impulso(k); a.g.gain.setTargetAtTime(0, t, 0.12); b.g.gain.setTargetAtTime(ECOS[k][2] * 3, t, 0.12); }
+  // o aparelho colado na orelha: só o meio da voz, um pouco rachada no alto-falante pequeno, e de um lado só da cabeça
+  fone(out) {
+    const x = this.ctx; this.racha ||= Float32Array.from({ length: 1025 }, (_, i) => Math.tanh(2.6 * (i / 512 - 1)) / Math.tanh(2.6)); for (const [t, hz, Q, k] of [['highpass', 430, 0.8], ['highpass', 430, 0.7], ['peaking', 1900, 0.9, 6], ['lowpass', 2900, 0.9], ['lowpass', 3300, 0.7]]) { const q = x.createBiquadFilter(); q.type = t; q.frequency.value = hz; q.Q.value = Q; if (k) q.gain.value = k; out.connect(q); out = q; }
+    const s = x.createWaveShaper(), g = x.createGain(), p = x.createStereoPanner?.(); s.curve = this.racha; g.gain.value = 0.62; out.connect(s).connect(g); if (!p) return g; p.pan.value = 0.62; return g.connect(p);
+  }
   play(n, o = {}) {
     if (!this.ctx) return null;
     if (!this.buf[n]) { if (o.loop && this.ready) { const h = { dead: false, stop() { h.dead = true; h.r?.stop(...arguments); }, move() {}, vol(v, t) { o.vol = v; h.r?.vol(v, t); } }; Promise.all([this.ready, this.rh]).then(() => { if (!h.dead && this.buf[n]) h.r = this.play(n, o); }); return h; } return null; }
     const x = this.ctx, G = this.gr[grupoDe(n)], t = x.currentTime + (o.delay || 0), s = x.createBufferSource(), g = x.createGain(), F = FORTE[n]; if (F) { if ((o.vol ?? 1) > 0.45 && /^(jumpscare|boo|scream|sting|tr_grito)/.test(n)) this.assustou = true; /* historia.js conta o tempo de respirar a partir daqui */ o = { ...o, vol: (o.vol ?? 1) * F }; if (!o.fade && o.vol / F > 0.45) this.pancada(t, this.buf[n].duration, o.vol / F); if (n.startsWith('jumpscare')) this.play('impacto', { vol: 0.75 * (o.vol / F), delay: o.delay }); } /* a batida grave por baixo do grito */ s.buffer = this.buf[n]; s.loop = !!o.loop; s.playbackRate.value = o.rate || 1; g.gain.value = o.fade ? 0 : o.vol ?? 1; if (o.fade) g.gain.linearRampToValueAtTime(o.vol ?? 1, t + o.fade); s.connect(g); let out = g, p, f, voz;
     if (o.tel) for (const [t, hz] of [['highpass', 320], ['lowpass', 3300]]) { const q = x.createBiquadFilter(); q.type = t; q.frequency.value = hz; out.connect(q); out = q; } // voz de telefone
+    if (o.orelha) out = this.fone(out);
     if (o.pos || o.muf) { f = x.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 0.3; f.frequency.value = o.muf || 20000; out.connect(f); out = f; }
     if (o.pos) {
       p = x.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = o.ref || 1.6; p.rolloffFactor = o.roll || 1.3; const og = x.createGain(), w = x.createGain(); out.connect(og); og.connect(p); og.connect(w); w.connect(G.eco); out = p;

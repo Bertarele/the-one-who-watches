@@ -4,7 +4,10 @@ import { Builder } from './builder.js';
 import { maoParada } from './characters.js';
 import { tr } from './i18n.js';
 
+const ELA = 'Ash', PARENTE = { Ryan: 'Irmão' }; // o que está anotado no contato
+const ORELHA = [0.3, -1.8, -0.3, 0.99, -0.03, -0.155]; // o aparelho na orelha: giros, quanto da meia largura da tela ele fica para o lado, altura e distância
 const W = 360, A = 720, NIT = 2; // NIT: nitidez da tela
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const EM = 0.0168, PXE = 88, LARG = 0.19, luzB = new THREE.Vector3(-0.45, 0.75, 0.5).normalize(); // balões: tamanho da letra em metros, pontos por letra, largura do texto
 
 // a mão direita de Ethan em volta do aparelho: palma por trás, dedos numa borda, polegar na outra (toque: polegar no botão)
@@ -19,7 +22,7 @@ function balao(m, quebra) {
   s.moveTo(x0 + r, y0); s.lineTo(x1 - r, y0); s.quadraticCurveTo(x1, y0, x1, y0 + r); s.lineTo(x1, -0.007); s.quadraticCurveTo(x1 + 0.009, -0.006, 0, 0); s.quadraticCurveTo(x1 + 0.008, 0.004, x1, 0.0065); s.lineTo(x1, y1 - r); s.quadraticCurveTo(x1, y1, x1 - r, y1); s.lineTo(x0 + r, y1); s.quadraticCurveTo(x0, y1, x0, y1 - r); s.lineTo(x0, y0 + r); s.quadraticCurveTo(x0, y0, x0 + r, y0);
   const geo = new THREE.ExtrudeGeometry(s, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.0022, bevelSize: 0.0022, bevelSegments: 4, curveSegments: 10 }), n = geo.attributes.normal, p = geo.attributes.position, cor = new Float32Array(n.count * 3), base = new THREE.Color(m.meu ? '#2c6b57' : '#34506b'), v = new THREE.Vector3();
   for (let i = 0; i < n.count; i++) { v.fromBufferAttribute(n, i); const frente = v.z > 0.95, k = frente ? 0.5 + 0.14 * (p.getY(i) - y0) / h : 0.3 + 1.5 * Math.max(0, v.dot(luzB)) ** 1.5; cor.set([base.r * k, base.g * k, base.b * k], i * 3); } geo.setAttribute('color', new THREE.BufferAttribute(cor, 3));
-  const corpo = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true })); c.width = Math.ceil(w * K); c.height = Math.ceil(h * K); g.textBaseline = 'alphabetic'; F(PXE * 0.6, 600); g.fillStyle = '#8fb6d6'; g.fillText('Ash', px * K, PXE * 0.98); const wa = g.measureText('Ash').width; F(PXE * 0.56, 400); g.fillStyle = '#9fb0bf'; g.fillText(m.h || '', px * K + wa + PXE * 0.35, PXE * 0.98); F(PXE, 600); g.fillStyle = '#f2f5f7'; ls.forEach((l, i) => g.fillText(l, px * K, PXE * (2.12 + i * 1.2)));
+  const corpo = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true })); c.width = Math.ceil(w * K); c.height = Math.ceil(h * K); g.textBaseline = 'alphabetic'; F(PXE * 0.6, 600); g.fillStyle = '#8fb6d6'; g.fillText(m.de || ELA, px * K, PXE * 0.98); const wa = g.measureText(m.de || ELA).width; F(PXE * 0.56, 400); g.fillStyle = '#9fb0bf'; g.fillText(m.h || '', px * K + wa + PXE * 0.35, PXE * 0.98); F(PXE, 600); g.fillStyle = '#f2f5f7'; ls.forEach((l, i) => g.fillText(l, px * K, PXE * (2.12 + i * 1.2)));
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const txt = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })); txt.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0.0106); txt.renderOrder = 9;
   const o = new THREE.Group(); o.add(corpo, txt); return { o, m, w, h, y0, k: 0, y: 0, s: 1, fim() { o.removeFromParent(); geo.dispose(); corpo.material.dispose(); txt.geometry.dispose(); txt.material.dispose(); tex.dispose(); } };
 }
@@ -36,17 +39,24 @@ export class Celular {
     this.lamp = { x: 0, y: 0, z: 0, r: 2.4, c: [0.5, 0.68, 1], cur: 0, box: [-99, -99, -99, 99, 99, 99], ops: [] }; this.pinta();
   }
   veste(r) { const i = r === 'pijama' ? 1 : 0; this.maos.forEach((m, k) => { m.visible = k === i; }); this.mao = this.maos[i]; }
-  mostra(on) { this.alvo = on ? 1 : 0; if (!on) this.viva = 0; if (on) { if (!this.vendo) this.solta(); this.novas = 0; this.pinta(); this.enche(); } }
+  mostra(on) { this.alvo = on ? 1 : 0; if (!on) this.viva = this.ouve = 0; if (on) { if (!this.vendo) this.solta(); this.novas = 0; this.pinta(); this.enche(); } }
   // viva-voz: o aparelho continua na mão, mais baixo e de lado, para ele andar e ver o caminho. Sobe um pouco quando ela fala
   vivaVoz(on) { this.viva = on ? 1 : 0; if (on) this.mostra(true); }
+  // na orelha direita: ele leva o aparelho até o lado do rosto. Sobram na beirada da vista a mão, as costas do aparelho e um resto da luz da tela
+  orelha(on) { this.ouve = on ? 1 : 0; }
+  get naOrelha() { return !!this.ouve; }
   get aberto() { return this.alvo > 0; }
-  msg(t, meu = 0) { this.msgs.push({ t, meu, h: this.hora }); if (this.msgs.length > 24) this.msgs.shift(); if (!meu) { if (!this.aberto) this.novas++; this.audio.play('mensagem', { vol: 0.6 }); this.audio.play('vibra', { vol: 0.35 }); } this.pinta(); if (this.aberto) this.enche(); }
+  // de: quem mandou, quando não foi ela
+  msg(t, meu = 0, de = ELA) { this.msgs.push({ t, meu, h: this.hora, de }); if (this.msgs.length > 24) this.msgs.shift(); if (!meu) { if (!this.aberto) this.novas++; this.audio.play('mensagem', { vol: 0.6 }); this.audio.play('vibra', { vol: 0.35 }); } this.pinta(); if (this.aberto) this.enche(); }
   poe(estado, d = {}) { if (estado === 'discando' || (estado === 'ligacao' && this.estado === 'recebendo')) this.toca = 0.3; this.estado = estado; this.d = d; this.dur = 0; this.pinta(); this.enche(); }
+  // as mensagens de quem escreveu por último
+  get de() { return this.msgs.at(-1)?.de || ELA; }
+  get conversa() { const q = this.de; return this.msgs.filter((m) => (m.de || ELA) === q); }
   // os balões que saem do aparelho: a última mensagem e a anterior a ela
   solta() { for (const b of this.baloes) b.fim(); this.baloes = []; }
   get vendo() { return this.baloes.length > 0 && this.k > 0.02; }
   enche() {
-    const l = this.aberto && this.estado === 'inicio' && !this.d?.emerg ? this.msgs.slice(-2) : []; for (const b of this.baloes) b.sai = !l.includes(b.m);
+    const l = this.aberto && this.estado === 'inicio' && !this.d?.emerg ? this.conversa.slice(-2) : []; for (const b of this.baloes) b.sai = !l.includes(b.m);
     l.forEach((m, i) => { if (this.baloes.some((b) => b.m === m && !b.sai)) return; const b = balao(m, (g, t, w) => this.quebra(t, w, g)); b.k = -(0.25 + i * 0.22); b.o.scale.setScalar(0.001); this.g.add(b.o); this.baloes.push(b); });
   }
   traduz() { this.pinta(); this.solta(); this.enche(); }
@@ -61,22 +71,29 @@ export class Celular {
   // ------------------------------------------------------------ tela
   // a foto dela, redonda
   retrato(g, x, y, r) { g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#3a4650'; g.fill(); g.clip(); if (this.foto.naturalWidth) g.drawImage(this.foto, x - r, y - r, r * 2, r * 2); g.restore(); }
+  // contato sem foto: a inicial
+  inicial(g, n, x, y, r) { g.save(); g.fillStyle = '#4a6a5a'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#e6efe9'; g.textAlign = 'center'; g.font = `600 ${r * 1.04}px Barlow, sans-serif`; g.fillText(n[0], x, y + r * 0.37); g.restore(); }
   quebra(t, w, g = this.x) { const o = []; for (const l of t.split('\n')) { let a = ''; for (const p of l.split(' ')) { const b = a ? a + ' ' + p : p; if (g.measureText(b).width > w && a) { o.push(a); a = p; } else a = b; } o.push(a); } return o; }
   pinta() {
     const g = this.x, F = (px, p = 400) => { g.font = `${p} ${px}px Barlow, sans-serif`; }, d = this.d || {}; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     const fundo = g.createLinearGradient(0, 0, 0, A); if (['inicio', 'discando'].includes(this.estado)) { fundo.addColorStop(0, '#0d1218'); fundo.addColorStop(1, '#141c24'); } else { fundo.addColorStop(0, d.mal ? '#3a0f0d' : '#1b2a38'); fundo.addColorStop(1, '#0a0e13'); } g.fillStyle = fundo; g.fillRect(0, 0, W, A);
     g.fillStyle = '#dfe6ec'; F(19, 600); g.fillText(this.hora, 20, 32); for (let i = 0; i < 4; i++) { g.globalAlpha = i < (d.sinal ?? 2) ? 1 : 0.25; g.fillRect(W - 92 + i * 7, 32 - 5 - i * 4, 5, 5 + i * 4); } g.globalAlpha = 1; g.strokeStyle = '#dfe6ec'; g.lineWidth = 2; g.strokeRect(W - 52, 17, 28, 14); g.fillRect(W - 49, 20, 9, 8);
     if (this.estado === 'inicio') {
-      F(26, 600); g.fillText('Ash', 76, 84); F(15); g.fillStyle = '#8b98a5'; g.fillText(tr(d.status || 'online'), 76, 104); this.retrato(g, 44, 88, 23);
-      let y = A - 118; F(26); for (const m of [...this.msgs].reverse()) { const ls = this.quebra(tr(m.t), 250), h = ls.length * 32 + 22; y -= h + 9; if (y < 124) break; const w = Math.max(...ls.map((l) => g.measureText(l).width)) + 28, x = m.meu ? W - 16 - w : 16; g.fillStyle = m.meu ? '#255a4a' : '#26313c'; g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill(); g.fillStyle = '#e8edf1'; ls.forEach((l, i) => g.fillText(l, x + 14, y + 35 + i * 32)); }
+      F(26, 600); g.fillText(this.de, 76, 84); F(15); g.fillStyle = '#8b98a5'; g.fillText(this.de === ELA ? tr(d.status || 'online') : tr(PARENTE[this.de] || ''), 76, 104); if (this.de === ELA) this.retrato(g, 44, 88, 23); else this.inicial(g, this.de, 44, 88, 23);
+      let y = A - 118; F(26); for (const m of [...this.conversa].reverse()) { const ls = this.quebra(tr(m.t), 250), h = ls.length * 32 + 22; y -= h + 9; if (y < 124) break; const w = Math.max(...ls.map((l) => g.measureText(l).width)) + 28, x = m.meu ? W - 16 - w : 16; g.fillStyle = m.meu ? '#255a4a' : '#26313c'; g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill(); g.fillStyle = '#e8edf1'; ls.forEach((l, i) => g.fillText(l, x + 14, y + 35 + i * 32)); }
       g.fillStyle = d.emerg ? '#a8392c' : '#26313c'; g.beginPath(); g.roundRect(16, A - 96, W - 32, 64, 14); g.fill(); g.fillStyle = d.emerg ? '#fff' : '#8b98a5'; g.textAlign = 'center'; F(23, 600); g.fillText(tr(d.emerg ? 'Ligar para 190' : 'Mensagens'), W / 2, A - 56);
     } else {
       g.textAlign = 'center'; const nome = d.nome || 'Ash', pol = nome === '190'; g.fillStyle = '#fff'; F(46, 600); g.fillText(tr(nome), W / 2, 168); F(20); g.fillStyle = '#a9b6c2'; const s = Math.floor(this.dur || 0); g.fillText({ recebendo: tr('chamada recebida'), discando: tr('chamando'), ligacao: `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`, fim: tr('chamada encerrada') }[this.estado], W / 2, 202);
-      if (pol) { g.fillStyle = '#2a3a4a'; g.beginPath(); g.arc(W / 2, 330, 78, 0, 7); g.fill();  const X = W / 2, e = (k) => { g.beginPath(); g.moveTo(X, 330 - 50 * k); g.quadraticCurveTo(X + 22 * k, 330 - 36 * k, X + 40 * k, 330 - 37 * k); g.quadraticCurveTo(X + 44 * k, 330 + 26 * k, X, 330 + 52 * k); g.quadraticCurveTo(X - 44 * k, 330 + 26 * k, X - 40 * k, 330 - 37 * k); g.quadraticCurveTo(X - 22 * k, 330 - 36 * k, X, 330 - 50 * k); g.fill(); }; g.fillStyle = '#d9e2ea'; e(1); g.fillStyle = '#2f5a86'; e(0.84); g.fillStyle = '#e9d9a0'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 9.5 : 24, q = i * Math.PI / 5; g.lineTo(X + Math.sin(q) * r, 328 - Math.cos(q) * r); } g.closePath(); g.fill(); } else if (nome === 'Ash') this.retrato(g, W / 2, 336, 92); else { /* contato sem foto: a inicial */ g.fillStyle = '#4a6a5a'; g.beginPath(); g.arc(W / 2, 336, 92, 0, 7); g.fill(); g.fillStyle = '#e6efe9'; F(96, 600); g.fillText(nome[0], W / 2, 370); }
+      if (pol) { g.fillStyle = '#2a3a4a'; g.beginPath(); g.arc(W / 2, 330, 78, 0, 7); g.fill();  const X = W / 2, e = (k) => { g.beginPath(); g.moveTo(X, 330 - 50 * k); g.quadraticCurveTo(X + 22 * k, 330 - 36 * k, X + 40 * k, 330 - 37 * k); g.quadraticCurveTo(X + 44 * k, 330 + 26 * k, X, 330 + 52 * k); g.quadraticCurveTo(X - 44 * k, 330 + 26 * k, X - 40 * k, 330 - 37 * k); g.quadraticCurveTo(X - 22 * k, 330 - 36 * k, X, 330 - 50 * k); g.fill(); }; g.fillStyle = '#d9e2ea'; e(1); g.fillStyle = '#2f5a86'; e(0.84); g.fillStyle = '#e9d9a0'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 9.5 : 24, q = i * Math.PI / 5; g.lineTo(X + Math.sin(q) * r, 328 - Math.cos(q) * r); } g.closePath(); g.fill(); } else if (nome === 'Ash') this.retrato(g, W / 2, 336, 92); else { this.inicial(g, nome, W / 2, 350, 92); if (PARENTE[nome]) { F(22); g.fillStyle = '#a9b6c2'; g.fillText(tr(PARENTE[nome]), W / 2, 234); } }
       if (this.estado === 'recebendo') { for (const [x, c, t] of [[W * 0.28, '#a8392c', ''], [W * 0.72, '#2f8f57', 'E']]) { g.fillStyle = c; g.beginPath(); g.arc(x, A - 140, 42, 0, 7); g.fill(); g.fillStyle = '#fff'; F(34, 600); g.fillText(t || '×', x, A - 128); } F(18); g.fillStyle = '#a9b6c2'; g.fillText(tr('Atender'), W * 0.72, A - 76); }
       else { g.fillStyle = this.estado === 'fim' ? '#3a2826' : '#a8392c'; g.beginPath(); g.arc(W / 2, A - 130, 42, 0, 7); g.fill(); g.fillStyle = '#fff'; F(40, 600); g.fillText('×', W / 2, A - 117); }
     }
     this.tex.needsUpdate = true;
+  }
+  // da frente dos olhos até a orelha, num arco: o aparelho gira, a tela vira para o rosto e a parte de baixo aponta para a boca
+  noRosto(cam) {
+    const k = this.ok * this.ok * (3 - 2 * this.ok), e = this.perto ? 0.4 : 1, g = this.g, [rx, ry, rz, lado, alto, z] = ORELHA, x = Math.min(0.26, -z * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect * lado), u = this.vida, q = (this._q ||= new THREE.Quaternion()), p = (this._pe ||= new THREE.Vector3());
+    q.setFromEuler((this._e ||= new THREE.Euler()).set(rx + (u?.rx || 0) * 0.5, ry + (u?.ry || 0) * 0.5, rz + (u?.rz || 0) * 0.5)); p.set(x + (u?.x || 0) * 0.4, alto + (u?.y || 0) * 0.4, z).multiplyScalar(e); g.position.lerp(p, k); g.position.z -= Math.sin(k * Math.PI) * 0.05 * e; g.position.x += Math.sin(k * Math.PI) * 0.03 * e; g.quaternion.slerp(q, k);
   }
   update(dt, cam, lanterna) {
     if (this.lan !== !!lanterna) { this.lan = !!lanterna; for (const [q, c] of this.claros) q.color.copy(c).multiplyScalar(lanterna ? 0.05 : 1); } // a lanterna está colada na mão: sem isto ela estoura
@@ -84,6 +101,7 @@ export class Celular {
     this.toca = Math.max(0, this.toca - dt); { const a = this.toca > 0 ? 1 : this.estado === 'recebendo' ? 0.45 : 0; this.dedo += (a - this.dedo) * Math.min(1, dt * (a > this.dedo ? 14 : 7)); this.mao.morphTargetInfluences[0] = this.dedo; const u = this.vida; if (u) { this.mao.morphTargetInfluences[1] = u.a; this.mao.morphTargetInfluences[2] = u.b * (1 - this.dedo); } }
     this.t += dt; this.k += (this.alvo - this.k) * Math.min(1, dt * 7); this.vk = (this.vk || 0) + ((this.viva || 0) - (this.vk || 0)) * Math.min(1, dt * 4.5); this.fk = (this.fk || 0) + ((this.fala ? 1 : 0) - (this.fk || 0)) * Math.min(1, dt * 3); const on = this.k > 0.02; this.g.visible = on; this.lamp.cur = 0; if (this.estado === 'ligacao') { const s = Math.floor(this.dur); this.dur += dt; if (Math.floor(this.dur) !== s) this.pinta(); } if (!on) return;
     const q = this.k * this.k * (3 - 2 * this.k), v = this.estado === 'recebendo' ? Math.sin(this.t * 95) * 0.0012 * (this.t % 1.5 < 0.9 ? 1 : 0) : 0, a = cam.aspect < 1.2 ? 0.7 : 1; const w = this.vk, f = this.fk; this.g.position.set((0.07 + w * (0.088 - f * 0.012)) * a + v, -0.4 + q * 0.29 - w * (0.093 - f * 0.028), -0.355 - w * 0.03); { const e = this.perto ? 0.4 : 1; this.g.position.multiplyScalar(e); this.g.scale.setScalar(e); } this.g.rotation.set(-0.36 - (1 - q) * 0.7 - w * 0.2, -0.1 - w * 0.26, -0.06 + v * 4 - w * 0.1); { const u = this.vida, e = this.perto ? 0.4 : 1; if (u) { this.g.position.x += u.x * e; this.g.position.y += u.y * e; this.g.position.z += u.z * e; this.g.rotation.x += u.rx; this.g.rotation.y += u.ry; this.g.rotation.z += u.rz; } } /* vida.js */
-    const p = this.g.getWorldPosition(this._p ||= new THREE.Vector3()); this.lamp.x = p.x; this.lamp.y = p.y + 0.05; this.lamp.z = p.z; this.lamp.r = this.forte ? 5 : 2.4; this.lamp.cur = (this.forte ? 0.5 : 0.1 + 0.14 * this.vk) * q; this.move(dt, cam);
+    this.ok = (this.ok || 0) + clamp((this.ouve || 0) - (this.ok || 0), -dt / 0.5, dt / 0.62); if (this.ok > 0.001) this.noRosto(cam); this.tela.material.color.setScalar(1 - 0.975 * clamp(((this.ok || 0) - 0.6) / 0.3, 0, 1)); /* encostada no rosto, a tela se apaga, como num celular de verdade */
+    const p = this.g.getWorldPosition(this._p ||= new THREE.Vector3()); this.lamp.x = p.x; this.lamp.y = p.y + 0.05; this.lamp.z = p.z; this.lamp.r = this.forte ? 5 : 2.4; this.lamp.cur = (this.forte ? 0.5 : 0.1 + 0.14 * this.vk) * q * (1 - 0.8 * (this.ok || 0)); this.move(dt, cam);
   }
 }

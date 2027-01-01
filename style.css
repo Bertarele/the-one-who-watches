@@ -53,6 +53,7 @@ dt{font-weight:600}dd{color:var(--fraco)}
 #acao2{top:calc(56% + 34px)}
 #acao.rato kbd{position:relative;width:19px;height:28px;padding:0;border-radius:10px;font-size:0;vertical-align:middle;margin-right:6px;overflow:hidden;box-sizing:border-box}
 #acao.rato kbd::before{content:'';position:absolute;left:0;top:0;width:50%;height:46%;background:var(--osso);border-right:1px solid var(--osso)}
+#acao.puxa kbd{animation:puxa 1.5s ease-in-out infinite}@keyframes puxa{0%,18%{transform:none}55%,70%{transform:translate(0,7px)}100%{transform:none}}
 #acao.susto{top:60%;font:400 34px/1.1 Fell,Georgia,serif;color:#fff;animation:pulsa .62s ease-in-out infinite alternate}
 #acao.prazo{display:flex;flex-direction:column;align-items:center;gap:16px;animation:none;--q:var(--osso)}#acao.acaba{--q:#c8402e}
 #acao.prazo kbd{position:relative;width:72px;height:72px;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;font:400 34px/1 Fell,Georgia,serif;color:#fff;background:rgba(8,6,6,.62);box-shadow:0 0 26px rgba(0,0,0,.7)}

@@ -26,7 +26,7 @@ export class Gavetas {
   }
   poe(p, k) { p.k = k; if (k > 0.001) this.enche(p); if (p.gav) p.piv.position.z = p.sai * k; else p.piv.rotation.y = -p.lado * ANG * k; p.root.updateMatrixWorld(true); this.mostra(p); }
   enche(p) { if (p.dentro) return; const b = new Builder(), L = GUARDA.filter((g) => g[3] === p.id).map(([x, y, z]) => { const v = new V3(x, y, z).applyMatrix4(p.W1); return [v.x, v.z - (p.gav ? p.sai : 0)]; }); recheio(b, p, L); p.dentro = b.build(); for (const q of p.dentro.children) q.castShadow = false; (p.gav ? p.piv : p.root).add(p.dentro); }
-  aberta(id) { const p = this.p[id]; return !p || p.k > 0.5; }
+  aberta(id) { const p = this.p[id]; return !p || p.k > 0.4; }
   // um dedo aberta: alguém mexeu ali
   entreabre(id) { const p = this.p[id]; if (!p || p.k > 0.1) return; p.repouso = p.alvo = 0.14; this.poe(p, 0.14); }
   zera() { for (const p of Object.values(this.p)) { p.alvo = p.repouso = 0; if (p.k) this.poe(p, 0); } }
@@ -50,7 +50,7 @@ export class Gavetas {
   }
 
   // ------------------------------------------------------------ o gesto
-  // um clique abre ou fecha de uma vez; arrastando, arrasta.js mexe direto na peça
+  // abre ou fecha de uma vez, sem a mão: só as cenas usam. No jogo, arrasta.js mexe direto na peça
   clica(id, h) {
     const p = this.p[id]; if (!p) return; const abre = p.alvo < 0.5, { x, y, z } = p.w0, o = { ref: 2, livre: 1, rate: 0.95 + Math.random() * 0.1 }; p.vel = h.emCaca || h.me.run ? 4.2 : 2.6; p.alvo = abre ? 1 : 0;
     if (p.gav) this.corre(p, h); else h.sfx(abre ? 'arm_abre' : 'arm_fecha', x, y, z, 0.8, { ...o, delay: abre ? 0 : Math.max(0, 0.9 * p.k / p.vel - 0.05) }); h.ouviu(x, y, z, 2.5);

@@ -30,7 +30,7 @@ export const MARCAS = {
 };
 // atrás dos quadros, pelo número da arte na planta
 export const VERSOS = {
-  1: 'Primeira noite na casa.\n\nEle pulou de trás\nda porta.\nEu ri.\n\nEu ri?', 2: 'A vovó só dormia\ncom a música.\n\nEla termina como começa:\na mesma nota,\ntrês vezes.', 3: 'A hora que parou\nabre o que\na vovó fechou.', 4: 'Comprado na feira.\n\nA moldura vale mais\nque a pintura.',
+  1: 'Primeira noite na casa.\n\nEle pulou de trás\nda porta.\nEu ri.\n\nEu ri?', 2: 'A vovó só dormia\ncom a música.\n\nEla termina como começa:\na mesma nota,\ntrês vezes.', 3: 'A hora que parou\nabre o que\na vovó fechou.', 4: 'Presente do Ryan,\no irmão do Ethan.\n\nA moldura vale mais\nque a pintura.',
   5: 'A vovó dizia:\n\nesconderijo bom\né o que você\nsó usa uma vez.', 6: 'Ele prometeu\nque ia parar.\n\nMarço.', 7: 'O nome inteiro\né para quando eu apronto.\n\nO curto é para quem\neu perdoo.', 8: 'A casinha tem gaveta.\n\nA vovó nunca soube.',
   9: 'Três sustos.\nTrês risadas.\n\nFaz a conta direito.', 10: 'A chave do sótão\nnunca dorme\ndentro de casa.', 11: 'Encosta o ouvido\nna parede.\n\nÀs vezes\nela anda.',
 };

@@ -125,7 +125,7 @@ export const CENAS = {
     }
     if (!this.tem(3)) {
       // depois que ela foge, uns dois minutos sem nada: só a casa, as portas trancadas e as chaves. Ela só liga quando ele está no térreo, procurando
-      this.esconde = true; const busca = this.procura(); busca.catch(() => {}); if (!E.f.eco) { await this.sossego(); this.f.ligou = 1; this.obj(''); this.esconde = false; await this.eco(); this.esconde = true; E.f.eco = 1; this.f.ligou = 0; this.salva(); this.alvoBusca(); }
+      this.esconde = true; const busca = this.procura(); busca.catch(() => {}); if (!E.f.mano) this.fundo((function* (h) { /* o irmão dele, na festa para onde os dois iam: é ele quem liga no último capítulo */ for (const m of ['Mano, cadê você e a Ash? A festa já começou!', 'A mãe mandou um beijo pra vocês dois. Mais tarde eu te ligo.']) { yield m[1] === 'a' ? 30 : 16; yield () => !h.S.reading && !h.emCaca && !h.toca && !h.falando && !h.exame?.a && h.cel.estado === 'inicio'; if (h.f.ligou || h.tem(3)) return; h.cel.msg(m, 0, 'Ryan'); if (m[1] === 'a') h.api.warn('Mensagem nova. T abre o celular.', 4); E.f.mano = 1; } })(this)); if (!E.f.eco) { await this.sossego(); this.f.ligou = 1; this.obj(''); this.esconde = false; await this.eco(); this.esconde = true; E.f.eco = 1; this.f.ligou = 0; this.salva(); this.alvoBusca(); }
       await busca; this.fundo((function* (h) { yield () => h.sala === 'corredor2'; yield 0.8; h.sfx('kid_steps', 12.4, 3.2, 8.5, 0.9); })(this)); this.obj('Entre no quarto que ainda tem nove anos.', B[3], 50); await this.bilhete(3);
     }
     if (!E.chaves.includes('cima')) { await this.enigma('bau'); this.obj('Pegue as chaves no baú.'); await this.chave('cima', 1); this.salva(); }
