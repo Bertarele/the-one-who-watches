@@ -19,6 +19,7 @@ const CREDITOS = () => [
   [tr('Vozes'), [['ElevenLabs', 'Ashley, Ethan']]],
   [tr('Personagens e movimentos'), [['Microsoft Rocketbox', tr('Licença MIT, © 2020 Microsoft')]]],
   [tr('Móveis'), [['Kirill Sannikov'], ['Fran Calvente'], ['Serhii Khromov'], ['Luca B'], ['Aron Łyczek'], ['James Ray Cock'], ['Rico Cilliers'], ['Ulan Cabanilla'], ['Kuutti Siitonen'], ['Gabriel Radić'], ['Yann Kervran'], ['Jorge Camacho'], ['Poly Haven', tr('Licença CC0')]]],
+  [tr('Carro da garagem'), [['Daniel Zhabotinsky', tr('“Fairheaven LT \'80”, Sketchfab, CC BY 4.0. Cor, interior e emblemas modificados')]]],
   [tr('Roupas do varal'), [['Khoa Nguyen (ngdkh)', tr('“Laundry Clothesline”, Sketchfab, CC BY 4.0. Forma adaptada e tecidos refeitos')]]],
   ...(SONS.length ? [[tr('Efeitos sonoros'), SONS.map(([o, q, l]) => [q, [tr(o), l].filter(Boolean).join(', ')])]] : []),
   [tr('Tecnologia'), [['three.js', tr('Licença MIT')]]],

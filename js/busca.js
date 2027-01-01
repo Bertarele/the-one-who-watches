@@ -78,7 +78,7 @@ export const PROCURA = {
     }
     if (!SEM_PORTA.has(e.n)) {
       // a mão vai à porta, e a folha range alguns dedos. Dali, ele já vê a cara dela
-      const lado = e.n === 'carro' ? -1 : (e.cx !== undefined ? ((cx - e.x) * Math.cos(e.yaw) - (cz - e.z) * Math.sin(e.yaw) < 0 ? -1 : 1) : 1), A = (this.armarioAberto = { id: e.id, lado, a: 0, dentro: true }), v = this.cam.position.clone(); await ate(sai, 0.05); const pega = (q) => { const a = world.alca; if (!a) return q.set(cx, y + 1.1, cz); a.g.updateWorldMatrix(true, false); return q.copy(a.g.localToWorld(v.set(a.p[0], a.p[1], 0.05))); }; C.toque = { [lado > 0 ? 'L' : 'R']: pega, k: 0, vai: 2.2 }; if (await ate(sai, 0.6)) return fim('saiu');
+      const lado = e.n === 'carro' ? -1 : (e.cx !== undefined ? ((cx - e.x) * Math.cos(e.yaw) - (cz - e.z) * Math.sin(e.yaw) < 0 ? -1 : 1) : 1), A = (this.armarioAberto = { id: e.id, lado, a: 0, dentro: true }), v = this.cam.position.clone(); await ate(sai, 0.05); const pega = (q) => { const a = world.alca; if (!a) return q.set(cx, y + 1.1, cz); a.g.updateWorldMatrix(true, false); return q.copy(a.g.localToWorld(v.set(a.p[0], a.p[1], a.p[2] < -0.5 ? a.p[2] : 0.05))); }; C.toque = { [lado > 0 ? 'L' : 'R']: pega, k: 0, vai: 2.2 }; if (await ate(sai, 0.6)) return fim('saiu');
       if (!o.rapido) sussurra('k7'); this.sfx('creak1', cx, y + 1.3, cz, 1, { rate: 0.75, ref: 3 }); await passa(o.rapido ? 0.55 : 1.35, (k) => { A.a = (e.n === 'carro' ? 0.25 : 0.3) * S(k); }); if (sai()) return fim('saiu'); C.face = 'riso'; await ate(sai, o.rapido ? 0.12 : 0.5); if (sai()) return fim('saiu');
     } else { sussurra('k1'); C.face = 'riso'; if (await ate(sai, 0.9)) return fim('saiu'); }
     fx.hit(0.2); return fim('pego');

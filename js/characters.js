@@ -481,12 +481,12 @@ export class Person {
       const q0 = this.om[n], [ay, az] = gira(q0.y, q0.z, T), [aa, bb, fl] = ik(m[1] - sz - az, d.q + sy + ay - m[0], -J['el' + n].position.y, -J['ha' + n].position.y), up = bb - aa, F = up - fl; o['sh' + n] = [up - T, 0, k * m[2]]; o['el' + n] = [-fl, k * -1.2, 0]; o['ha' + n] = [0, 0, k * Math.max(-0.5, Math.min(1.1, F + PI / 2)) * Math.max(0, Math.min(1, (0.72 - m[0]) / 0.06))];
     }
   }
-  // sentada de verdade: `assento` é a altura de onde se senta. O quadril apoia ali, os pés alcançam o chão e as mãos descansam nas coxas
+  // sentada de verdade: `assento` é a altura de onde se senta, `pe` o quanto os pés vão à frente. O quadril apoia ali, os pés alcançam o chão e as mãos descansam nas coxas
   sentada(o, r) {
     const J = this.j, s = Math.sin, c = Math.cos, PI = Math.PI, lim = (v) => Math.max(-1, Math.min(1, v)), gira = (yy, z, a) => [yy * c(a) - z * s(a), yy * s(a) + z * c(a)], ik = (z, dy, L1, L2) => { const D = Math.min((L1 + L2) * 0.998, Math.max(0.09, Math.hypot(z, dy))); return [Math.atan2(z, dy), Math.acos(lim((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D))), PI - Math.acos(lim((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2)))]; };
     const y = (this.assento ?? 0.45) + 0.09, incl = this.curva ?? -0.06, H = incl, S = 0.03 + incl * 0.5 + r * 0.006, C = 0.06 + r * 0.01, T = H + S + C, abre = this.o.fem ? 0.02 : 0.15; o.y = y / this.hq; o.hips = [H, 0, 0]; o.spine = [S, 0, 0]; o.chest = [C, 0, 0]; o.neck[0] = 0.02 - T * 0.5; o.head[0] -= T * 0.5; let [sy, sz] = gira(J.spine.position.y, J.spine.position.z, H); { const [a, b] = gira(J.chest.position.y, J.chest.position.z, H + S); sy += a; sz += b; }
     for (const [n, k, i] of [['L', 1, 0], ['R', -1, 1]]) {
-      const [ty, tz] = gira(J['th' + n].position.y, J['th' + n].position.z, H), L1 = -J['kn' + n].position.y, L2 = -J['ft' + n].position.y, [al, be, kn] = ik(0.39 + (i ? 0.05 : -0.02) - tz, y + ty - this.sola, L1, L2), th = -(al + be); o['th' + n] = [th - H, 0, k * abre]; o['kn' + n] = [kn, 0, 0]; o['ft' + n] = [Math.max(-0.75, Math.min(0.6, -th - kn)), 0, 0];
+      const [ty, tz] = gira(J['th' + n].position.y, J['th' + n].position.z, H), L1 = -J['kn' + n].position.y, L2 = -J['ft' + n].position.y, [al, be, kn] = ik((this.pe ?? 0.39) + (i ? 0.05 : -0.02) - tz, y + ty - this.sola, L1, L2), th = -(al + be); o['th' + n] = [th - H, 0, k * abre]; o['kn' + n] = [kn, 0, 0]; o['ft' + n] = [Math.max(-0.75, Math.min(0.6, -th - kn)), 0, 0];
       const q = 0.27 + i * 0.03, py = ty + q * -c(th) + 0.085 + (this.o.fem ? 0 : 0.012), pz = tz + q * -s(th), q0 = this.om[n], [ay, az] = gira(q0.y, q0.z, T), [aa, bb, fl] = ik(pz - sz - az, sy + ay - py, -J['el' + n].position.y, -J['ha' + n].position.y), up = bb - aa, F = up - fl; o['sh' + n] = [up - T, 0, k * (this.o.fem ? -0.1 : 0.02)]; o['el' + n] = [-fl, k * -1.3, 0]; o['ha' + n] = [0, 0, k * Math.max(-0.5, Math.min(1.1, F - th))];
     }
   }

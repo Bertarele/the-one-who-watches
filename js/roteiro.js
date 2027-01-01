@@ -238,7 +238,7 @@ export const BILHETES = [
   { id: 4, d: 0, x: 19.4, y: 3.848, z: 0.615, virado: 1, grande: 1, lado: 0.2, t: 'NÃO OLHE\nPARA TRÁS', o: '' },
   { id: 5, d: 1, x: 7.62, y: 1.5, z: 11.86, parede: 2, t: 'Escondi as chaves.\nTodas.\n\nVocê me assustou\ntrês vezes hoje.\nEu contei.\n\nSe você parar de\nprocurar, eu começo.', o: '' },
   { id: 6, d: 1, x: 9.62, y: -1.15, z: 5.25, parede: 1, t: 'Regra 3: quem apaga\na luz é quem manda.\n\nPode acender.\nEu apago de novo.\n\nAntes de subir,\nesquenta a mão.', o: 'Abra a garagem.' },
-  { id: 7, d: 1, x: 19.35, y: 0.95, z: 7.55, capo: 1, t: 'Ia embora de carro?\nSem se despedir?\n\nQue engraçado.\nEu também ia.\n\nA outra chave mora\nna menor casa\nque a gente tem.', o: 'Escute. Tem alguém tocando.' },
+  { id: 7, d: 1, x: 19.82, y: 0.916, z: 10.05, capo: 1, t: 'Ia embora de carro?\nSem se despedir?\n\nQue engraçado.\nEu também ia.\n\nA outra chave mora\nna menor casa\nque a gente tem.', o: 'Escute. Tem alguém tocando.' },
   { id: 8, d: 1, x: 14.75, y: 1.22, z: 6.9, t: 'Toquei de novo hoje.\n\n3   2   1   2\n##3##   ##3##   ##3##\n\nO fim eu risquei.\nVocê nunca ficou\nacordado pra ouvir.', o: 'Abra a biblioteca.' },
   { id: 9, d: 1, x: -2.0, y: 0.78, z: 5.5, t: 'Eu parei o relógio\nna hora em que gritei\npela primeira vez.\n\nPra você foi só\numa sexta-feira.\n\nPra mim ainda são\nessas horas.', o: 'Saia pela porta da frente.' },
   { id: 10, d: 0, x: 4.55, y: 6.4, z: 9.72, tremida: 1, cor: 'azul', t: 'Ethan, ela dorme\nquando ri. Sou eu.\n\nO tabuleiro quer três\ncoisas minhas. Não\nposso dizer quais: ela\nlê ##tudo## por cima de\nmim. Se você errar,\neu não volto.', o: '' },

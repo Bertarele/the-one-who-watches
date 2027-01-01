@@ -281,7 +281,7 @@ export class World {
   movel(id) {
     if (id in this.frestas) return this.frestas[id]; const it = H.FURNITURE.find((q) => q.hide === id); if (!it || !(it.t.startsWith('armario') || it.t === 'carro')) return (this.frestas[id] = null);
     const poe = (g) => { g.position.set(it.x, it.l * 3, it.z); g.rotation.y = (it.r * Math.PI) / 2; g.visible = false; this.g.add(g); return g; }, faz = (g, f, x = 0, z = 0) => { const k = new Builder(); k.base = new THREE.Matrix4().makeTranslation(-x, 0, -z); f(k); const o = k.build(); o.position.set(x, 0, z); g.add(o); return o; }, dentro = new THREE.Group();
-    if (it.t === 'carro') { dentro.E = new THREE.Group(); dentro.D = faz(dentro, (k) => PROPS.portaCarro(k, 1), -0.88, 0.78); faz(dentro, (k) => PROPS.portaCarro(k, 0)); return (this.frestas[id] = { dentro: poe(dentro), pega: [-0.05, 0.78, -0.8] }); }
+    if (it.t === 'carro') { dentro.E = new THREE.Group(); dentro.D = faz(dentro, (k) => k.peca('carroPorta'), -0.79, 0.87); return (this.frestas[id] = { dentro: poe(dentro), pega: [-0.09, 0.76, -0.9] }); }
     faz(dentro, (k) => frestas(k, it, 'c')); for (const [n, s] of [['E', -1], ['D', 1]]) { dentro[n] = faz(dentro, (k) => frestas(k, it, s), s * (it.w / 2 - 0.01), it.d / 2); dentro[n].lado = -s; } poe(dentro); let fora = null;
     if (it.t === 'armario' && modelo('armarioCorpo')) { const a = this.portasDe(it); fora = poe(a.g); fora.L = a.L - ALCA.dx; fora.E = a.E; fora.D = a.D; a.E.lado = 1; a.D.lado = -1; } return (this.frestas[id] = { dentro, fora: fora || null, w: it.w / 2 - 0.06, L: fora?.L ?? it.w / 2 - 0.06 });
   }

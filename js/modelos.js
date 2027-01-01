@@ -1,11 +1,12 @@
 // Móveis baixados (Poly Haven, CC0). Um arquivo só com as formas, texturas à parte. Feitos por tools/modelos.mjs e tools/modelos.py.
 // A comida e a porcelana da mesa de jantar vêm em louca.bin, do mesmo jeito.
+// O carro da garagem é o "Fairheaven LT '80" (CC BY 4.0), convertido por tools/carro.py.
 // Roupas da lavanderia: formas do modelo "Laundry Clothesline" (CC BY 4.0), tecidos pintados por tools/roupas.py.
 import * as THREE from 'three';
 import { lit } from './materials.js';
 
 const M = {}, mats = {}, pend = [];
-const carga = Promise.all(['moveis', 'louca', 'roupas'].map((f) => Promise.all([fetch(`modelos/${f}.json`).then((r) => r.json()), fetch(`modelos/${f}.bin`).then((r) => r.arrayBuffer())]).then(([J, bin]) => {
+const carga = Promise.all(['moveis', 'louca', 'roupas', 'carro'].map((f) => Promise.all([fetch(`modelos/${f}.json`).then((r) => r.json()), fetch(`modelos/${f}.bin`).then((r) => r.arrayBuffer())]).then(([J, bin]) => {
   for (const [nome, m] of Object.entries(J)) {
     const tam = m.max.map((v, i) => v - m.min[i]);
     const A = m.partes.map((q) => {
@@ -27,15 +28,17 @@ function tex(n, uv, cor) {
   const t = new THREE.Texture(); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.offset.set(uv[0], uv[1]); t.repeat.set(uv[2], uv[3]); t.anisotropy = 4; if (cor) t.colorSpace = THREE.SRGBColorSpace;
   pend.push(fetch(`modelos/${n}.webp`).then((r) => r.blob()).then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })).then((q) => { t.image = q; t.needsUpdate = true; }, (e) => console.error('textura', n, e))); return t;
 }
+// o que no carro não é só textura: a pintura gasta, os vidros, os faróis e a placa
+const CARRO = { carro_pintura: { color: '#4b1719', roughness: 0.42, metalness: 0.1 }, carro_vidro: { color: '#0b100f', roughness: 0.09, metalness: 0, transparent: true, opacity: 0.2, depthWrite: false }, carro_luzes: { c: 1, roughness: 0.16, metalness: 0 }, carro_placa: { c: 1, roughness: 0.55, metalness: 0 } };
 // cor: multiplica a textura, para escurecer ou envelhecer a mesma peça
 function material(p, cor) {
-  const k = p.mat + (cor || ''); if (mats[k]) return mats[k]; const base = cor ? material(p) : null, franja = /fringe/.test(p.mat), pano = p.mat === 'roupas';
-  const m = lit(new THREE.MeshStandardMaterial({ map: base?.map || tex(p.mat + '_c', p.uv, 1), normalMap: base?.normalMap || tex(p.mat + '_n', p.uv), roughnessMap: base?.roughnessMap || tex(p.mat + '_o', p.uv), roughness: 1, metalness: 1, color: cor || '#ffffff' })); m.metalnessMap = m.aoMap = m.roughnessMap; if (franja) { m.alphaTest = 0.4; } if (franja || pano) m.side = THREE.DoubleSide;
+  const k = p.mat + (cor || ''); if (mats[k]) return mats[k]; if (CARRO[p.mat]) { const { c, ...o } = CARRO[p.mat], m = lit(new THREE.MeshStandardMaterial({ ...o, side: THREE.DoubleSide, map: c ? tex(p.mat + '_c', p.uv, 1) : null })); m.name = p.mat; return (mats[k] = m); } const base = cor ? material(p) : null, franja = /fringe/.test(p.mat), pano = p.mat === 'roupas';
+  const m = lit(new THREE.MeshStandardMaterial({ map: base?.map || tex(p.mat + '_c', p.uv, 1), normalMap: base?.normalMap || tex(p.mat + '_n', p.uv), roughnessMap: base?.roughnessMap || tex(p.mat + '_o', p.uv), roughness: 1, metalness: 1, color: cor || '#ffffff' })); m.metalnessMap = m.aoMap = m.roughnessMap; if (franja) { m.alphaTest = 0.4; } if (franja || pano || p.mat.startsWith('carro')) m.side = THREE.DoubleSide;
   m.name = p.mat; return (mats[k] = m);
 }
 // malhas do móvel `n` com o canto de baixo no chão: [lx, ly, lz] é o tamanho final, null mantém a proporção de ly
 export function peca(n, tam, base, cor) {
   const m = M[n]; if (!tam) { base = base.clone().multiply(new THREE.Matrix4().makeTranslation((m.min[0] + m.max[0]) / 2, m.min[1], (m.min[2] + m.max[2]) / 2)); tam = m.tam; } // sem tamanho: o do próprio modelo, com a origem dele
   const [lx, ly, lz] = tam, e = ly / m.tam[1], L = [lx ?? m.tam[0] * e, ly, lz ?? m.tam[2] * e], W = base.clone().multiply(new THREE.Matrix4().makeTranslation(-L[0] / 2, 0, -L[2] / 2)).multiply(new THREE.Matrix4().makeScale(...L));
-  return m.partes.map((p) => { const o = new THREE.Mesh(p.g, material(p, cor)); o.matrixAutoUpdate = false; o.matrix.copy(W); o.castShadow = o.receiveShadow = true; o.name = p.mat; return o; });
+  return m.partes.map((p) => { const o = new THREE.Mesh(p.g, material(p, cor)); o.matrixAutoUpdate = false; o.matrix.copy(W); o.castShadow = o.receiveShadow = p.mat !== 'carro_vidro'; /* a luz atravessa o vidro */ o.name = p.mat; return o; });
 }

@@ -21,6 +21,10 @@ Modelos de [Poly Haven](https://polyhaven.com), licença [CC0](https://polyhaven
 | Dario Barresi e Greg Zaal | croissant |
 | James Ray Cock, Rico Cilliers e Jurita Burger | tea_set_01 (pratos, xícaras, pires, bule e açucareiro da mesa de jantar) |
 
+## Carro da garagem
+
+Modelo [Fairheaven LT '80](https://sketchfab.com/3d-models/80s-generic-midsize-sedan-low-poly-model-e2678da920cc4be68dbc193727919ffb), de [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): uso comercial liberado, com crédito ao autor (está nos créditos do jogo). Na página, ele também autoriza usar o modelo dentro de um produto digital. É um carro de marca inventada. Baixado do acervo público [Objaverse](https://huggingface.co/datasets/allenai/objaverse). Alterações: pintura em bordô, interior clareado para marrom, emblemas retirados, peças juntadas por material, texturas reduzidas. Convertido por `tools/carro.py`.
+
 ## Roupas do varal
 
 Modelo [Laundry Clothesline](https://sketchfab.com/3d-models/laundry-clothesline-6f13cc3c463f43888fb5db634cc603aa), de Khoa Nguyen (ngdkh), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): uso comercial liberado, com crédito ao autor (está nos créditos do jogo). Alterações: só algumas peças foram aproveitadas, convertidas por `tools/roupas.mjs`. As imagens que vinham no arquivo não são usadas, porque eram amostras de bancos de imagens pagos e uma estampa de marca. Os tecidos do jogo são pintados do zero por `tools/roupas.py`.
