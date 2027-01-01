@@ -1,0 +1,156 @@
+// O que Ashley apronta entre uma missão e outra: o esconde-esconde, as aparições e a batida na porta.
+import * as H from '../shared/house.js';
+import { legendaDe } from './i18n.js';
+
+const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), R = (a, b) => a + Math.random() * (b - a);
+const baralha = (l) => l.map((q) => [q, Math.random()]).sort((a, b) => a[1] - b[1]).map((q) => q[0]);
+class Fim extends Error {} // a cena foi interrompida pela história
+export { CHANCE } from './busca.js';
+const PRIMEIRAS = ['cruza', 'empurra', 'jogo', 'espia', 'ronda'], VISITAS = { 5: ['jogo', 'cruza', 'empurra', 'espia', 'ronda', 'cruza'], 6: ['jogo', 'ronda', 'cruza', 'empurra', 'ronda', 'espia', 'jogo'] };
+const PORTA = { x: 8, y: 1.3, z: 12 }, QUARTOS = new Set(['infancia', 'quarto', 'escritorio', 'banheiro2', 'hospedes', 'atelie']);
+const comprimento = (r) => { let s = 0; for (let i = 1; i < r.length; i++) s += Math.hypot(r[i].x - r[i - 1].x, r[i].z - r[i - 1].z) + Math.abs(r[i].y - r[i - 1].y); return s; };
+
+export const PARANOIA = {
+  // ela saiu de um duto perto de você: ronda com a faca ou inventa alguma coisa
+  chegou(C) {
+    const l = VISITAS[this.E.cap]; if (!l) return;
+    if (!this.saco?.length) { this.saco = this.E.f.visitas ? baralha(l) : [...PRIMEIRAS]; this.E.f.visitas = 1; if (this.saco[0] === this.ultimaV) this.saco.push(this.saco.shift()); }
+    this.visita(this.saco.shift(), C);
+  },
+  visita(v, C = this.cac, o) {
+    this.ultimaV = v; if (v === 'ronda') return; C.modo = 'cena'; C.tm = this.t - 2; C.para(); const vez = (C.vez = (C.vez || 0) + 1);
+    this['v_' + v](C, o).catch((e) => { if (e instanceof Fim) return; if (e.constructor.name !== 'Parou') console.error(e); if (C.vez === vez && C.modo === 'cena' && this.on) this.fimVisita(C); });
+  },
+  // espera que só vale enquanto a cena é dela; se a história assumir, a cena acaba ali
+  turno(C) { const vez = C.vez, vivo = () => C.vez === vez && C.modo === 'cena'; return async (cond, lim) => { const r = await this.ate(() => !vivo() || (typeof cond === 'function' && cond()), typeof cond === 'number' ? cond : lim); if (!vivo()) throw new Fim(); return r; }; },
+  fimVisita(C) { C.some(); C.encara = C.pressa = false; C.vol = 0.75; C.giro = 9; C.p.segura(null); const d = H.DUTOS.map((q) => [Math.hypot(q.x - C.x, (q.y - 2.4 - C.y) * 2, q.z - C.z), q.room]).sort((a, b) => a[0] - b[0])[0]; C.sala = d[1]; C.comeca(this.sagaz ? R(28, 46) : R(40, 65)); if (this.pendente) this.salva(); },
+  // dá para mexer com você agora: nada aberto na tela, de pé e fora da escada
+  livrePara() { const { me } = this; return !this.S.reading && !this.quebra.aberto && !me.preso && !this.toca && me.status === 'alive' && !this.fora && !H.roomAt(me.x, me.z, me.y)?.id?.startsWith('escada') && Math.abs(me.y - H.levelOf(me.y) * 3) < 0.05; },
+  // o esconde-esconde está valendo
+  jogando() { return this.cac.modo === 'cena' && this.valendo === this.cac.vez; },
+  // a voz dela chega até você mesmo de outro cômodo
+  vozDe(C) { const { me } = this, k = () => Math.min(1, 5 / Math.max(0.1, Math.hypot(me.x - C.x, me.z - C.z) + Math.abs(me.y - C.y))); return { get x() { return me.x + (C.x - me.x) * k(); }, get y() { return me.y + 1.5 + (C.y - me.y) * k(); }, get z() { return me.z + (C.z - me.z) * k(); } }; },
+
+  // ------------------------------------------------------------ esconde-esconde
+  // ela ri, tampa os olhos e conta até dez, um número a cada meio segundo. Depois abre dois esconderijos.
+  // Quem repete o mesmo lugar é achado com muito mais frequência.
+  async v_jogo(C, o = {}) {
+    const { me, audio, fx } = this, ate = this.turno(C), dentro = () => this.escondido, voz = this.vozDe(C), diz = (t) => (o.aqui ? this.obj(t) : this.api.warn(t, 4)), perto = () => Math.abs(C.y - me.y) < 1 && Math.hypot(C.x - me.x, C.z - me.z) < 6.5 && H.los(me, C, this.world.isOpen);
+    if (!o.aqui) {
+      if (dentro()) { C.modo = 'ronda'; C.t = R(20, 30); return; }
+      await ate(() => this.livrePara(), 45); C.p.segura('faca'); C.face = 'sorriso'; const q0 = C.dist > 9 && this.pontos(4, 8, 0)[0]; if (q0) this.desliza(C, q0); for (const f = this.t + 22; this.t < f && !(perto() && this.livrePara()); ) { C.ir(me.x, me.y, me.z, { vel: 2.1, anim: 'andaFaca', fim: 'andaFaca' }).catch(() => {}); await ate(() => perto() && this.livrePara(), 0.5); } if (dentro()) { C.modo = 'ronda'; C.t = R(20, 30); return; }
+    }
+    this.valendo = C.vez; C.encara = true; this.sfx('gargalhada', voz.x, voz.y, voz.z, 1, { ref: 3 }); audio.play('sting2', { vol: 0.6 }); fx.hit(0.2); if (perto()) this.ilumina(C, 0.2); if (o.vem) { C.face = 'riso'; C.ir(...o.vem, { vel: 2.5, anim: 'andaFaca' }).catch(() => {}); await ate(() => C.chegou, 3); } C.para(); C.virar(me.x, me.z); C.faz('rindo', 'riso'); await ate(o.vem ? 0.5 : 1.0); C.faz('idle', 'riso'); await Promise.race([this.fala('k11', voz), ate(4)]); await ate(0.15);
+    C.encara = false; C.p.segura(null); C.faz('conta', 'riso'); diz('Esconda-se antes que ela termine de contar.');
+    const h = audio.play('f_k13', { pos: { x: voz.x, y: voz.y, z: voz.z }, vol: 1.6, ref: 2.6, livre: 1 }), passo = audio.buf.f_k13 ? clamp((audio.fim('f_k13') - 0.85) / 9, 0.35, 1) : 0.5; if (h) this.vozes.add({ h, boca: () => ({ x: voz.x, y: voz.y, z: voz.z }), ate: this.t + 8 });
+    for (let i = 1; i <= 10; i++) { this.legenda('O', legendaDe('ct' + i), passo + (i === 10 ? 0.8 : 0.1)); await ate(passo); }
+    // dez
+    this.ilumina();
+    C.faz('idle', 'riso'); C.p.segura('faca'); this.sfx('puxafaca', C.x, C.y + 1.2, C.z, 1); fx.shake(0.3); const q = dentro() ? me.hide : null, achar = this.vaiAchar(q, 1, o.chance);
+    const { viu, larga, mudou } = this.sentidos(C, diz);
+    this.ruido = 0; if (await ate(viu, 0.5)) { mudou(); return; } diz('Não saia até ela ir embora.');
+    const bloq = (id) => this.trancas.has(id), lista = baralha(H.HIDES.filter((e) => e !== q && !this.salaFechada(H.roomAt(e.ex, e.ez, e.l * 3)?.id)).map((e) => { const r = H.findPath({ x: C.x, y: C.y, z: C.z }, { x: e.ex, y: e.l * 3, z: e.ez }, bloq); return r && [comprimento(r), e]; }).filter((e) => e && e[0] < 34).sort((a, b) => a[0] - b[0]).slice(0, 6).map((e) => e[1])).slice(0, achar ? 1 : 2); if (achar) lista.splice(Math.random() < 0.5 ? 0 : 1, 0, q); this.busca = lista.map((e) => e.id);
+    this.fala('k4', voz, 1); let n = 0;
+    for (const e of lista) {
+      const d = () => Math.hypot(C.x - e.ex, C.z - e.ez) + Math.abs(C.y - e.l * 3), meu = () => dentro() && me.hide === e, vai = (vel, anim) => { C.ir(e.ex, e.l * 3, e.ez, { vel, anim, fim: 'andaFaca' }).catch(() => {}); }; C.face = 'sorriso';
+      if (d() > 6) { vai(3.3, 'correFaca'); if (await ate(() => d() < 4.5 || C.chegou || larga(), 22) && mudou()) return; }
+      if (meu()) { // passa reto, para, volta. Ainda dá tempo de sair correndo
+        const r = await this.revista(C, e, { ate, larga, achar: true }); if (r === 'pego') { this.achada = (this.achada || 0) + 1; this.morre(C, 'escondido'); return; } if (await ate(larga, 0.5)) { mudou(); return; } if (C.dist < 4.5) { this.fala('k1', C, 1); C.cacar(undefined, 0.9); diz('Corra. Ela só desiste se perder você de vista.'); return; } continue;
+      }
+      vai(1.5, 'andaFaca'); if (Math.random() < 0.6) this.sfx('riscafaca', C.x, C.y + 1.1, C.z, 0.7); if (await ate(() => C.chegou || larga(), 14) && mudou()) return; C.giro = 5; C.virar(e.cx ?? e.x, e.cz ?? e.z); if (await ate(larga, 0.6) && mudou()) return;
+      const baixo = ['mesa', 'cama', 'banheira', 'carro'].includes(e.n), folha = !['mesa', 'cama', 'banheira'].includes(e.n); C.faz(baixo ? 'crouch' : 'empurra', 'sorriso'); this.sfx(!folha ? 'creak2' : e.n === 'carro' ? 'door_open' : 'arm_abre', e.x, e.l * 3 + 1, e.z, 1, { rate: 0.85 }); if (await ate(larga, baixo ? 1.1 : 0.55) && mudou()) return; C.faz('idle', 'neutro'); if (await ate(larga, 0.7) && mudou()) return; this.sfx(!folha ? 'wood5' : e.n === 'carro' ? 'door_slam' : 'arm_fecha', e.x, e.l * 3 + (folha ? 1 : 0.2), e.z, 0.8, { rate: 1.2 }); if (!n++) this.fala('k12', voz, 1); if (await ate(larga, 1.1) && mudou()) return; C.giro = 9;
+    }
+    this.fala('k10', voz, 1); C.face = 'sorriso'; if (await ate(larga, 1.4) && mudou()) return; C.foge(1);
+  },
+
+  // a porta se abre, ela te agarra, te joga no chão e termina o que começou
+  arranca(M, a, dt) {
+    const { me, fx } = this, e = M.puxa, t = M.t, L = Math.hypot(e.ex - e.x, e.ez - e.z) || 1, ox = (e.ex - e.x) / L, oz = (e.ez - e.z) / L, y = e.l * 3, lim = (v) => clamp(v, 0, 1), s = (v) => v * v * (3 - 2 * v);
+    if (!M.ini) { M.ini = 1; if (Math.hypot(a.x - e.ex, a.z - e.ez) < 1.7 && Math.abs(a.y - y) < 1) M.de = [a.x, a.z, a.yaw]; M.rente = M.de && a.anim === 'rasteja'; M.dy = a.dy || 0; const vai = (d) => { for (; d > 0.05; d -= 0.1) if (H.isFree(e.ex + ox * d, e.ez + oz * d, y) && H.los({ x: e.ex, y, z: e.ez }, { x: e.ex + ox * d, y, z: e.ez + oz * d }, this.world.isOpen)) return d; return 0.05; }; M.d1 = vai(0.85); M.d0 = Math.min(0.1, M.d1); M.luz = this.lampada(e.ex + oz * 0.5, y + 1.9, e.ez - ox * 0.5, 3, [0.86, 0.9, 1], 0.9); a.livre = true; }
+    const k = s(lim((t - 0.42) / 0.6)), d = M.d0 + (M.d1 - M.d0) * k; if (t < 2.45) {
+      me.x = e.ex; me.z = e.ez; const p = a.p; const ck = M.rente && t < 0.46, g = M.de ? s(lim(M.rente ? (t - 0.4) / 0.5 : t / 0.34)) : 1, yw = Math.atan2(-ox, -oz), dy = M.de ? Math.atan2(Math.sin(yw - M.de[2]), Math.cos(yw - M.de[2])) : 0; a.x = e.ex + ox * d; a.y = y; a.z = e.ez + oz * d; if (M.de) { a.x = M.de[0] + (a.x - M.de[0]) * g; a.z = M.de[1] + (a.z - M.de[1]) * g; } p.root.visible = true; p.root.position.set(a.x, y + (M.rente ? M.dy * (1 - s(lim((t - 0.4) / 0.3))) : 0), a.z); p.root.rotation.set(0, M.de ? M.de[2] + dy * g : yw, 0); p.setFace(t < 1.1 ? 'grito' : 'riso'); p.segura(t > 1.15 ? 'faca' : null); p.speed = 0; p.pose(ck ? 'rasteja' : t < 1.1 ? 'empurra' : 'golpe', dt, t < 0.05 && !M.de); if (t > 1.1) { const g = Math.abs(Math.sin((t - 1.15) * 3.9)); p.j.shR.rotation.x = -2.7 + g * g * 1.7; p.j.spine.rotation.x = 0.25 + g * 0.35; } p.root.updateMatrixWorld(true); p.look(this.cam.position); this.rosto = 0.4; M.luz.x = a.x + oz * 0.7 - ox * 0.4; M.luz.z = a.z - ox * 0.7 - oz * 0.4;
+      if (t > 1.8 && !M.g1) { M.g1 = 1; fx.hit(0.7); fx.shake(1); } if (t > 2.2 && !M.g2) { M.g2 = 1; fx.hit(0.8); fx.shake(1); } return; }
+    M.puxa = null; M.t = 1.25; this.extras = this.extras.filter((q) => q !== M.luz); me.hide = null;
+  },
+  camMorte(cam) {
+    const M = this.morte, e = M.puxa, a = this.cac, t = M.t, L = Math.hypot(e.ex - e.x, e.ez - e.z) || 1, ox = (e.ex - e.x) / L, oz = (e.ez - e.z) / L, y = e.l * 3, s = (v) => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, k = s((t - 0.42) / 0.6), q = s((t - 0.1) / 0.25), hx = e.cx ?? e.x, hz = e.cz ?? e.z, tr = (i) => Math.sin(t * (41 + i * 7) + i) * 0.012 * (1.2 - k);
+    cam.position.set(hx + (e.ex - ox * 0.12 - hx) * k + tr(1), y + e.y + (0.36 - e.y) * k + Math.sin(k * PI) * 0.12 + tr(2), hz + (e.ez - oz * 0.12 - hz) * k + tr(3)); const h = a.p.cara.getWorldPosition((this._mh ||= cam.position.clone())); cam.lookAt(h.x, h.y - 0.02 - 0.25 * (1 - q), h.z); cam.rotateZ(k * 0.32);
+  },
+
+  // ------------------------------------------------------------ aparições
+  // Ela anda pela casa sem você ver. Só troca de lugar fora da sua vista, e só até onde daria tempo de ter andado.
+  desliza(C, p) {
+    if (C.on && this.aVista(C)) return false; const L = Math.hypot(p[0] - C.x, (p[1] - C.y) * 2.5, p[2] - C.z); if (L > 4 + 4.2 * (this.t - (C.tm ?? -99)) || this.veVoce(p[0], p[1] + 1.3, p[2], 1.12, 40)) return false; C.tm = this.t; C.por(...p, Math.atan2(this.me.x - p[0], this.me.z - p[2])); return true;
+  },
+  // pontos perto de você, no mesmo andar. visao: 1 = de lá ela te enxerga, 0 = há parede no meio
+  pontos(dmin, dmax, visao) { const { me, world } = this; return baralha([...H.WANDER, ...H.WANDER2].filter(([x, y, z]) => { const d = Math.hypot(x - me.x, z - me.z); return Math.abs(y - me.y) < 1 && d > dmin && d < dmax && !this.salaFechada(H.roomAt(x, z, y)?.id) && H.los(me, { x, y, z }, world.isOpen) === !!visao && !this.veVoce(x, y + 1.3, z, 1.12, 40); })); },
+  // chega por trás sem fazer barulho e empurra. Se você se vira antes, ela ri e foge
+  async v_empurra(C) {
+    const { me, audio, fx } = this, ate = this.turno(C); C.p.segura(null); C.vol = 0.03; C.face = 'sorriso'; let pegou = false, viu = false, t0 = null; const visto = () => { if (this.veAtor(C, 0.7, 14) && C.dist > 1.5) { t0 ??= this.t; return this.t - t0 > 0.3; } t0 = null; return false; };
+    for (const f = this.t + 60; this.t < f && !pegou && !viu; ) {
+      if (this.escondido && C.dist < 7 && Math.abs(C.y - me.y) < 1) { C.vol = 0.9; await this.v_confere(C, { achar: false }); return; } if (!this.livrePara()) { if (C.dist < 9 && C.on) { await ate(() => this.livrePara() || this.escondido || visto(), 3); if (!this.livrePara() && !this.escondido) { viu = visto(); if (!viu) { await this.corre(C, null, { vel: 1.7, anim: 'walk', quieta: 1 }); await ate(0); this.fimVisita(C); return; } } } else await ate(0.5); continue; } if (C.dist > 7 || Math.abs(C.y - me.y) > 1) { const p = [...this.pontos(2.5, 6.5, 0), ...this.pontos(3, 7, 1)][0]; if (!p || !this.desliza(C, p)) { viu = !!(await ate(visto, 0.5)); continue; } }
+      const p = this.atras(0.9) || [me.x, me.z]; C.ir(p[0], me.y, p[1], { vel: C.dist > 3 ? 3.7 : 3.1, anim: 'walk' }).catch(() => {}); const ok = await ate(() => visto() || (C.dist < 1.25 && this.livrePara()), 0.3); if (ok) { pegou = C.dist < 1.35; viu = !pegou; }
+    }
+    if (!pegou) { C.para(); if (this.aVista(C)) { C.virar(me.x, me.z); C.encara = true; C.faz('idle', 'riso'); audio.play('sting1', { vol: 0.6 }); await ate(0.45); C.encara = false; } C.vol = 0.8; C.pressa = true; await this.corre(C, null, { vel: 4.8, quieta: !viu }); await ate(0); this.fimVisita(C); return; }
+    // ele se vira num susto e ela já está de frente, colada nele
+    C.para(); C.virar(me.x, me.z); audio.some(0.06, 0.18); await ate(0.18); me.preso = true; C.faz('idle', 'riso'); audio.play('jumpscare3', { vol: 1.3 }); fx.hit(0.5); fx.shake(0.7); await this.empurraEu(C, 0.36); await ate(0.25); this.forca.k = 6; this.sfx('gargalhada', C.x, C.y + 1.5, C.z, 1.1, { ref: 3 }); C.faz('rindo', 'riso'); await ate(0.9); C.vol = 0.9; C.encara = false; this.forca = null; C.pressa = true; const canto = this.refugio(C), bicho = this.E.cap > 2 && canto && Math.abs(canto[1] - C.y) < 1 && Math.random() < 0.5, foi = this.corre(C, bicho ? canto : null, { vel: 4.8, quieta: 1, ...(bicho && { anim: 'quatro' }) }); await ate(0.5); this.quedaAlvo = 0; me.preso = false; await foi; await ate(0); this.fimVisita(C);
+  },
+  // passa correndo na sua frente, de um cômodo para outro
+  async v_cruza(C) {
+    const { fx, audio } = this, ate = this.turno(C); C.vol = 0.04; C.face = 'riso'; C.some();
+    for (const f = this.t + 60; this.t < f; ) {
+      await ate(0.2); const r = this.livrePara() && this.travessia(); if (!r || !this.desliza(C, r[0])) continue; // às vezes ela passa de quatro, feito bicho. A primeira travessia da segunda metade é sempre assim, e só quando ela passa perto
+      const E = this.E, bicho = E.cap > 2 && r[2] < 5 && (!E.f.bicho || Math.random() < 0.35), faca = !bicho && Math.random() < 0.6; if (bicho) E.f.bicho = 1; C.p.segura(faca ? 'faca' : null);
+      C.vol = 1; C.pressa = true; if (bicho) { C.encara = true; C.face = 'grito'; this.ilumina(C, 0.42, [0.62, 0.76, 1]); } C.ir(...r[1], { vel: bicho ? 4.9 : 5.2, anim: bicho ? 'quatro' : faca ? 'correFaca' : 'run' }).catch(() => {}); if (await ate(() => this.veAtor(C, 0.85, 14) || C.chegou, 5) && !C.chegou) { if (bicho) { audio.play('jumpscare5', { vol: 1.35 }); fx.hit(0.35); fx.shake(0.6); } else { audio.play('jumpscare6', { vol: 0.8 }); fx.hit(0.15); } this.ri(C, 1); } await ate(() => { if (C.dist < 0.75 && C.vol) { C.vol = 0; audio.play('impacto', { vol: 1 }); fx.shake(0.9); } return C.chegou && !this.aVista(C); }, 5); C.vol = 0.8; if (this.aVista(C)) await this.corre(C, null, { quieta: 1, vel: 5 }); await ate(0); C.encara = false; this.ilumina(); this.fimVisita(C); return;
+    }
+    this.fimVisita(C);
+  },
+  // um trajeto curto, escondido nas duas pontas e à vista no meio. Os trajetos ficam guardados: são sempre os mesmos
+  travessia() {
+    const { me, world } = this, nivel = H.levelOf(me.y); this.trajetos ||= {}; const T = (this.trajetos[nivel] ||= { l: [], fila: null }); T.fila ||= (() => { const P = [...H.WANDER, ...H.WANDER2].filter(([, y]) => H.levelOf(y) === nivel), o = []; for (const a of P) for (const b of P) { const d = Math.hypot(a[0] - b[0], a[2] - b[2]); if (a !== b && d > 2.2 && d < 8) o.push([a, b]); } return baralha(o); })();
+    for (let n = 0; n < 8 && T.fila.length; n++) { const [a, b] = T.fila.pop(), r = H.findPath({ x: a[0], y: a[1], z: a[2] }, { x: b[0], y: b[1], z: b[2] }); if (!r || comprimento(r) > 10) continue; const s = []; for (let i = 1; i < r.length; i++) { const p = r[i - 1], q = r[i], k = Math.max(1, Math.round(Math.hypot(q.x - p.x, q.z - p.z) / 0.4)); for (let j = 1; j <= k; j++) s.push({ x: p.x + ((q.x - p.x) * j) / k, y: a[1], z: p.z + ((q.z - p.z) * j) / k }); } T.l.push([a, b, s, H.DOORS.filter((d) => Math.abs(d.y - a[1]) < 1 && s.some((q) => Math.hypot(q.x - d.x, q.z - d.z) < 0.45)).map((d) => d.id)]); }
+    const f = this.frente(), fl = Math.hypot(f.x, f.z) || 1, cone = (p) => { const dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz); return d > 1.4 && d < 9.5 && (dx * f.x + dz * f.z) / (d * fl) > 0.8; }, livre = (p) => H.los(me, p, world.isOpen); let melhor = null, nota = 0;
+    for (const [a, b, s, portas] of T.l) { let n = 0; for (const p of s) if (cone(p)) n++; if (n < 3 || portas.some((d) => this.trancas.has(d))) continue; const A = { x: a[0], y: a[1], z: a[2] }, B = { x: b[0], y: b[1], z: b[2] }; if (livre(A) || livre(B)) continue; let v = 0, perto = 99, antes = 0; for (const p of s) { const d = Math.hypot(p.x - me.x, p.z - me.z); perto = Math.min(perto, d); if (cone(p) && livre(p)) v++; else if (!v) antes++; } if (v < 3 || perto < 1.3 || antes > 9) continue; const q = Math.min(v, 9) - Math.abs(perto - 3.2) * 0.7 - antes * 0.25; if (!melhor || q > nota) { melhor = [a, b, perto]; nota = q; } } return melhor;
+  },
+  // fica parada te olhando, onde você não esperava ninguém, até você perceber
+  async v_espia(C) {
+    const { me, world, audio, fx } = this, ate = this.turno(C); C.p.segura(null); C.vol = 0.04; let visto = false, soma = 0; const nota = () => { if (this.veAtor(C, 0.7, 14)) soma += 1 / 60; return soma > 0.55 || (C.dist < 2.2 && this.aVista(C)); };
+    for (const f = this.t + 70; this.t < f && !visto; ) {
+      await ate(0.25); if (!this.livrePara()) continue; const p = [...this.pontos(3, 8, 1), ...this.pontos(2.5, 6, 0)].find((q) => this.desliza(C, q)); if (!p) continue; C.encara = true; C.faz('idle', 'sorriso'); let longe = 0, tv = this.t, ti = 0, sons = 0, entrou = false; const ini = this.t;
+      visto = !!(await ate(() => { if (this.escondido && !me.entra) { entrou = true; return true; } if (nota()) return true; if (this.t > ti) { ti = this.t + 0.5; C.virar(me.x, me.z); } if (H.los(me, C, world.isOpen) && Math.abs(C.y - me.y) < 1) tv = this.t; longe = this.t - tv; const e = this.t - ini; if (!longe && e > [2.6, 7.5, 12][sons]) { sons++; C.chama = this.t; if (sons === 2) this.sfx('risobaixo', C.x, C.y + 1.5, C.z, 1, { ref: 2.6 }); else this.sfx(sons > 2 ? 'treme' : 'creak2', C.x, C.y + 0.4, C.z, 1, { ref: 2.6 }); } return longe > 5; }, 12)) && soma > 0.5; if (entrou && C.dist < 8 && Math.abs(C.y - me.y) < 1) { C.encara = false; C.vol = 0.9; await this.v_confere(C, { achar: false }); return; } if (!visto && this.t - ini > 11) break;
+    }
+    if (visto) { C.para(); C.face = 'riso'; audio.play('sting2', { vol: 0.55 }); fx.hit(0.2); await ate(0.4); } C.encara = false; C.vol = 0.8; C.pressa = true; if (C.on) await this.corre(C, null, { vel: 4.8, quieta: !visto }); await ate(0); this.fimVisita(C);
+  },
+
+  // ------------------------------------------------------------ "Polícia, alguém em casa?"
+  // espera você estar num quarto de cima, sem ninguém por perto
+  async batida() {
+    const { me, E, cac: C } = this; const pode = () => E.cap === 5 && !E.f.saiu && !this.naPorta && !this.palmando && !C.on && (C.modo === 'fora' || (C.modo === 'dutos' && !C.rasto)) && H.levelOf(me.y) === 1 && QUARTOS.has(this.sala) && this.livrePara() && this.calmo(60);
+    for (let n = 0; n < 2 && !E.f.policia; n++) { do { await this.ate(pode); await this.w(1.4); } while (!pode()); if (await this.naPortaDaFrente()) { E.f.policia = 1; this.salva(); await this.w(5); this.cel.msg('Eu tirei a voz dele de um vídeo. Você acreditou de novo.'); this.api.warn('Mensagem nova. T abre o celular.', 4); } else await this.w(40); }
+  },
+  // o olho mágico é um esconderijo de mentira: a câmera vai para o lado de fora da porta. Não esconde ninguém
+  noOlho(ez = 11.35) { const { me } = this, h = { id: 'olho', olho: 1, n: 'olho', x: 8, y: 1.52, z: 12.07, yaw: PI, giro: 0.045, ex: 8, ez, l: 0 }; this.api.esconde(h, 0); Object.assign(me, { status: 'hidden', hide: h, yaw: PI, pitch: 0, crouch: false }); this.audio.play('click', { vol: 0.3, rate: 0.6 }); return () => me.status === 'alive'; },
+  // fora da cena da batida: dá para olhar a qualquer hora, desde o começo
+  podeOlhar() { const { me } = this; return !this.naPorta && !this.emCaca && !this.jogando() && !this.plan && !this.forca && me.y < 0.5 && me.z < 12 && !this.world.isOpen('frente'); },
+  async espiaFora() { const saiu = this.noOlho(), L = this.lampada(8.5, 2.2, 13.2, 3, [0.8, 0.88, 1], 0.5); while (!saiu()) { if (await this.ate(saiu, 0.1)) break; if (!this.podeOlhar() || this.me.preso) this.usar('unhide'); } this.extras = this.extras.filter((q) => q !== L); },
+  // ninguém na varanda. Ele estranha, sem fôlego e com medo, e se afasta da porta
+  async varandaVazia() {
+    const { me, audio } = this, saiu = this.noOlho(11.1), L = this.lampada(8.5, 2.2, 13.2, 3, [0.8, 0.88, 1], 0.5); me.preso = true; audio.loop('peito', 'heart', 0.55, { fade: 1.5 }); const ar = audio.play('ofego', { vol: 0.6 }); await this.w(1.5); ar?.stop(0.12); await this.w(0.4);
+    await this.fala('pm4'); await this.w(0.45); if (!saiu()) this.usar('unhide'); this.extras = this.extras.filter((q) => q !== L); await this.ate(() => !me.entra || me.entra.livre, 1); me.preso = false;
+  },
+  async naPortaDaFrente() {
+    const { me, audio, fx, world, cac: C } = this, OBJ = 'Veja quem está batendo na porta da frente.', antes = { t: this.objTxt, g: this.gu }, bar = this.barulho, tinha = C.modo === 'dutos', dyn = this.dyn; C.desliga(); this.naPorta = true; this.barulho = false; this.feito.olho = false;
+    const boca = { x: PORTA.x, y: 1.55, z: 12.05 }, bate = (f) => { const longe = me.y > 2 || Math.hypot(me.x - 8, me.z - 12) > 9; this.sfx(f ? 'batida2' : 'batida1', 8, 1.3, 11.95, f ? 1.7 : 1.4, { ref: 6, livre: 1, muf: f ? 9000 : longe ? 1100 : 4200 }); this.fundo((function* () { for (let i = 0; i < 3; i++) { world.doors.frente.treme = f ? 0.5 : 0.25; yield f ? 0.34 : 0.44; } })()); }, perto = () => me.y < 1 && Math.hypot(me.x - 8, me.z - 12) < 2.6;
+    const fim = (ok) => { this.dyn = dyn || null; this.naPorta = false; this.barulho = bar; if (this.objTxt === OBJ) this.obj(antes.t || '', antes.g?.alvo || null, antes.g?.depois); if (tinha && C.modo === 'fora') C.comeca(R(14, 24)); return ok; };
+    try {
+      bate(); await this.w(2.2); await this.fala('pm1', boca); await this.w(0.5); this.obj(OBJ, PORTA);
+      this.dyn = () => (this.livrePara() ? [{ id: 'olho', label: 'Olhar pelo olho mágico', x: 8, y: 1.5, z: 11.84, r: 1.7, bias: -0.25 }] : []); let desceu = false, prox = this.t + 14, fora = 0;
+      for (const f = this.t + 95; this.t < f && !this.feito.olho; ) { await this.ate(() => this.feito.olho || (!desceu && me.y < 2.3) || this.t > prox, 5); if (this.feito.olho) break; if (!desceu && me.y < 2.3) { desceu = true; this.fala('pm1', boca); prox = this.t + 13; } else if (this.t > prox) { prox = this.t + 15; bate(); if (++fora % 2) this.fundo((function* (h) { yield 2; if (!h.feito.olho) h.fala('pm1', boca, 1); })(this)); } }
+      if (!this.feito.olho) { this.cel.msg('Nem foi abrir a porta. Que feio, Ethan.'); return fim(false); }
+      for (const v of this.vozes) v.h?.stop(0.08); this.vozes.clear(); this.falando = 0; this.legenda(); await this.varandaVazia(); this.dyn = dyn || null;
+      // ele se vira (ou anda, ou ouve a madeira estalar atrás dele) e ela já vem
+      const virou = () => Math.cos(me.yaw - PI) < 0.42 || Math.hypot(me.x - 8, me.z - 11.1) > 0.7; if (!(await this.ate(virou, 4.5))) { this.sfx('creak1', 7.4, 0.1, 6.5, 1.2, { ref: 4 }); await this.ate(virou, 0.9); }
+      await this.vemEDesvia(C); return fim(true);
+    } catch (e) { this.naPorta = false; throw e; }
+  },
+};
