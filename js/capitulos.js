@@ -130,9 +130,9 @@ export const CENAS = {
     if (!E.f.quintal) { await this.ate(() => H.roomAt(me.x, me.z, me.y)?.id === 'varanda' && me.x > 9.2); C.por(10.6, 0, 18.4, PI).faz('acena', 'sorriso'); C.encara = true; this.extras = []; const l = this.lampada(10.9, 2.5, 17.3, 4.2, [1, 0.8, 0.54], 4.5); let v = 0; await this.ate(() => { if (this.veAtor(C, 0.5, 30)) v += 1 / 60; return v > 0.5; }, 14); if (v > 0.5) { await this.fala('c2j'); await this.w(0.6); } await this.corre(C, [24.3, 0, 8]); l.cur = 0; this.extras = []; E.f.quintal = 1; }
     E.cap = 3; this.salva(1);
   },
-  // a mesma fala, duas vezes: da boca dela, onde quer que esteja escondida, e um instante depois no aparelho
+  // a mesma fala, duas vezes: da boca dela e um instante depois no aparelho. Fora do quarto em que ela está só se ouve o aparelho. Se ele entra no meio da frase, a voz de verdade aparece
   dupla(id, perto) {
-    const a = this.nor, P = { x: a.x, y: a.y + 1.45, z: a.z }, h = this.audio.play('f_' + id, { pos: P, vol: 2.1, ref: 2.4, muf: perto ? 0 : 1500 }); if (h) this.vozes.add({ h, boca: () => P, ate: this.t + (this.audio.buf['f_' + id]?.duration || 4) }); return this.fala(id, null, 0, perto ? 0.8 : 1, 0.11);
+    const a = this.nor, aqui = H.roomAt(a.x, a.z, a.y)?.id, junto = () => this.sala === aqui, P = { x: a.x, y: a.y + 1.45, z: a.z }, h = this.audio.play('f_' + id, { pos: P, vol: junto() ? 2.1 : 0.0001, ref: 2.4, muf: perto ? 0 : 1500 }); if (h) this.vozes.add({ h, boca: () => P, so: () => (junto() ? 2.1 : 0.0001), ate: this.t + (this.audio.buf['f_' + id]?.duration || 4) }); return this.fala(id, null, 0, perto ? 0.8 : 1, 0.11);
   },
   // Ela liga e manda você procurar. Está dentro do guarda-roupa de vocês dois, com o telefone na orelha.
   async eco() {
@@ -149,7 +149,7 @@ export const CENAS = {
       if (!desiste) {
         await this.w(0.4); await this.dupla('e8'); cel.vivaVoz(false); await this.w(0.6); await this.fala('e9'); await this.w(0.4); await this.dupla('e10'); cel.vivaVoz(true);
         this.poe('guarda', null, G.x, 4.1, 11.3, 'Abrir o guarda-roupa', () => { abriu = true; }); this.obj('Siga a voz da Ashley.'); const t1 = this.t; let r = t1 + 5, chama = false;
-        await this.ate(() => { if (this.t > r) { r = this.t + 7; if ((chama = !chama)) this.dupla('e11').catch(() => {}); else this.sfx('knock', G.x, 4.3, 11.6, 0.8, { muf: 1800 }); } return abriu || (this.t - t1 > 30 && this.sala === 'quarto') || this.t - t1 > 90; }); this.tira('guarda'); desiste = !abriu && this.sala !== 'quarto';
+        await this.ate(() => { if (this.t > r) { r = this.t + 7; if ((chama = !chama)) this.dupla('e11').catch(() => {}); else if (this.sala === 'quarto') this.sfx('knock', G.x, 4.3, 11.6, 0.8, { muf: 1800 }); } return abriu || (this.t - t1 > 30 && this.sala === 'quarto') || this.t - t1 > 90; }); this.tira('guarda'); desiste = !abriu && this.sala !== 'quarto';
       }
       this.obj(''); if (desiste) { await this.dupla('e13'); A.oculta = false; A.p.segura(null); A.some(); return; } await this.caiDoGuarda(A, G);
     }] }); this.fundo((function* (h) { yield () => h.sala !== 'quarto' && !h.veVoce(G.x, 4.3, 11.3, 1.3, 30); h.world.guarda(null); h.extras = h.extras.filter((q) => q.box !== casal); })(this));
