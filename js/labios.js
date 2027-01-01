@@ -32,11 +32,13 @@ function encaixa(txt, b) {
   }
   let t = N; const o = []; for (let i = L.length - 1; i >= 0; i--) { const d = de[i][t]; if (L[i][0] !== '_' && d) o.unshift({ s: L[i][0], a: (t - d) / 100, b: t / 100 }); t -= d; } return { segs: o, e, N };
 }
+// os gritos dos sustos não têm legenda, mas a boca também acompanha o que ela grita
+const GRITOS = { susto1: 'Ah!', susto2: 'Ah!', susto3: 'Ah!', susto4: 'Ethan!', susto5: 'Ah!' };
 const faixas = new Map();
-export function faixa(id, buf) { let f = faixas.get(id); if (!f || f.buf !== buf) { f = FALAS[id] && buf ? { buf, ...encaixa(FALAS[id][1], buf) } : null; faixas.set(id, f); } return f; }
+export function faixa(id, buf) { let f = faixas.get(id); if (!f || f.buf !== buf) { const txt = GRITOS[id] || FALAS[id]?.[1]; f = txt && buf ? { buf, grito: id in GRITOS, ...encaixa(txt, buf) } : null; faixas.set(id, f); } return f; }
 // a boca num instante: quanto de cada forma. Uma boca começa a se formar um pouco antes do som, e uma emenda na outra
 export function boca(f, t, o = {}) {
   for (const k in o) o[k] = 0; let P = 0, soma = 0; const i = clamp(Math.round(t * 100), 0, f.N - 1), j = Math.min(f.N - 1, i + 4); let en = 0; for (let k = Math.max(0, i - 5); k <= j; k++) en = Math.max(en, f.e[k]); o.forca = en;
   for (const s of f.segs) { if (s.b < t - 0.12 || s.a > t + 0.12) continue; const [k, , b] = SONS[s.s], w = ss(s.a - 0.055, s.a + 0.018, t) * (1 - ss(s.b - 0.022, s.b + 0.055, t)); if (!w) continue; if (s.s === 'P') { P = Math.max(P, w); continue; } const g = w * (k === 'v' ? 0.5 + 0.62 * en : 1); soma += w; for (const n in b) o[n] = (o[n] || 0) + b[n] * g; }
-  const q = (soma > 1 ? 1 / soma : 1) * (1 - P); for (const n in o) if (n[0] === 'v') o[n] *= q; o.vP = P; o.tem = Math.min(1, soma + P); return o;
+  const q = (soma > 1 ? 1 / soma : 1) * (1 - P); for (const n in o) if (n[0] === 'v') o[n] *= q; if (f.grito) { let a = 0; for (const s of f.segs) if (SONS[s.s][0] === 'v') a = Math.max(a, ss(s.a - 0.05, s.a + 0.03, t) * (1 - ss(s.b - 0.03, s.b + 0.09, t))); o.vA = Math.max(o.vA || 0, a * en * 0.5); } /* gritando, a vogal abre mais a boca */ o.vP = P; o.tem = Math.min(1, soma + P); return o;
 }

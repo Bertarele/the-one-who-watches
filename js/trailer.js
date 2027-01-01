@@ -65,7 +65,7 @@ export const TRAILER = {
   // "Ela gritava."
   async t_grita() {
     const { nor: A, hom: E, audio } = this; this.filme(); this.tCorredor(); this.lampada(8.25, 4.6, 10.1, 2.0, [0.86, 0.86, 1], 0.6); A.p.segura('copo'); A.por(7.42, 3, 9.2, 0).faz('levacopo', 'neutro'); E.por(7.12, 3, 8.72, 0.2).faz('idle', 'grito'); this.plano([7.62, 4.5, 10.4], [7.38, 4.46, 9.2], [7.55, 4.5, 10.15], [7.38, 4.46, 9.2], 0.9, 32); const ombro = (n) => (v) => { A.p.j['sh' + n].getWorldPosition(v); v.y += 0.03; v.z -= 0.03; return v; }; E.toque = { L: ombro('L'), R: ombro('R'), k: 0, vai: 9 };
-    await this.w(0.14); E.p.falando = 0.4; audio.play('impacto', { vol: 0.5 }); this.fx.shake(0.6); await this.w(0.06); A.p.segura(null); this.pula3(A); this.sfx('susto3', A.x, A.y + 1.5, A.z, 0.75, { ref: 3 }); await this.w(0.42); E.face = 'riso'; await this.w(0.58);
+    await this.w(0.14); E.p.falando = 0.4; audio.play('impacto', { vol: 0.5 }); this.fx.shake(0.6); await this.w(0.06); A.p.segura(null); this.pula3(A); this.sfx('susto3', A.x, A.y + 1.5, A.z, 0.75, { ref: 3 }); this.grita(A, 'susto3'); await this.w(0.42); E.face = 'riso'; await this.w(0.58);
   },
   // "E a gente ria." Só ele ri
   async t_ri() {
