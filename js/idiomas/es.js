@@ -448,7 +448,7 @@ export default {
   'Olhar as fotos': 'Mirar las fotos',
   'Pegar a foto': 'Coger la foto',
   'Bater de volta': 'Devolver los golpes',
-  'Porta da frente': 'Puerta principal',
+  'Porta da frente': 'Puerta principal', 'Porta dos fundos': 'Puerta trasera',
   'Quarto de criança': 'Cuarto infantil',
   'Trancada': 'Cerrada con llave',
   'Caderno de sustos': 'Cuaderno de sustos',

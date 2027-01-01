@@ -222,7 +222,8 @@ export class Historia {
   get debaixo() { const { E } = this; return !!(E.f.conta || E.f.v3 || E.cap > 3); }
   // não cede: trancada, ou a porta da frente depois que ele saiu
   presa(id) { return this.trancada(id) || !!(this.E.cap === 5 && this.E.f.saiu && (id === 'frente' || id === 'fundos')); }
-  trancada(id) { return this.trancas.has(id) || !!this.fechadas?.has(id); }
+  // trancada só vale para porta fechada: a que alguém deixou aberta ainda se empurra, e aí sim o trinco prende
+  trancada(id) { return (this.trancas.has(id) || !!this.fechadas?.has(id)) && !this.world.isOpen(id) && !this.entreaberta(id); }
   // a chave do bolso que serve nesta porta trancada
   chaveDe(id) { return this.trancas.has(id) && !(this.E.cap === 5 && this.E.f.saiu && (id === 'frente' || id === 'fundos')) ? Object.keys(CHAVES).find((c) => CHAVES[c].abre.includes(id) && this.E.chaves.includes(c)) : null; }
   gira(id, k) { this.destranca(id); this.api.warn(tr('Você usou: {o}.', { o: tr(CHAVES[k].n).toLowerCase() }), 2.6); }
@@ -235,7 +236,7 @@ export class Historia {
     const li = this.me.pressa ? 'ligeira' : null; if (w.isOpen(id)) this.fecha(id, li); else this.abre(id, li, this.me, 0.8); this.ouviu(d.x, d.y, d.z, 3.5);
   }
   // o nome do cômodo que fica do outro lado da porta
-  nomeDaPorta(d) { const X = d.axis === 'x', s = (k) => H.roomAt(d.x + (X ? 0 : k), d.z + (X ? k : 0), d.y), l = [s(0.6), s(-0.6)], q = l.find((r) => r && r.id !== this.sala && !/^corredor|^tunel/.test(r.id)) || l.find((r) => r && r.id !== this.sala); if (['frente', 'fundos'].includes(d.id)) return 'Porta da frente'; return !q ? 'Porta' : q.id === 'infancia' ? 'Quarto de criança' : q.id.startsWith('escada') && d.id === 'sotao' ? 'Sótão' : q.n; }
+  nomeDaPorta(d) { const X = d.axis === 'x', s = (k) => H.roomAt(d.x + (X ? 0 : k), d.z + (X ? k : 0), d.y), l = [s(0.6), s(-0.6)], q = l.find((r) => r && r.id !== this.sala && !/^corredor|^tunel/.test(r.id)) || l.find((r) => r && r.id !== this.sala); if (d.id === 'frente') return 'Porta da frente'; if (d.id === 'fundos') return 'Porta dos fundos'; return !q ? 'Porta' : q.id === 'infancia' ? 'Quarto de criança' : q.id.startsWith('escada') && d.id === 'sotao' ? 'Sótão' : q.n; }
   // porta que não abre: andando ele testa a maçaneta com calma; correndo, sacode com força. A mão e a folha seguem as batidas do som (macaneta.js)
   forca_(d) { if (Math.abs(this.t - (this.tf ?? -9)) < 0.5) return; this.tf = this.t; const jeito = this.me.pressa ? 'pressa' : 'calma', [som, bate, dura] = um(TRANCADA[jeito]); const { me, world } = this, X = d.axis === 'x', s = Math.sign(X ? me.z - d.z : me.x - d.x) || 1, x = d.x + (X ? d.hinge * -0.35 : s * 0.12), z = d.z + (X ? s * 0.12 : d.hinge * -0.35); if (d.id === 'portao') this.sfx('corrente', x, d.y + 1, z, 0.9, { ref: 3, livre: 1 }); this.sfx(som, x, d.y + 1, z, jeito === 'calma' ? 1.25 : 1.5, { ref: 3, livre: 1 }); world.doors[d.id].tranco = { t: 0, b: bate, dura, f: jeito === 'calma' ? 0.006 : 0.017 }; if (jeito === 'pressa') this.ouviu(d.x, d.y, d.z, 7); }
   interruptor(i) {

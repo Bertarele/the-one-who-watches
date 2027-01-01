@@ -285,7 +285,7 @@ export default {
   'Olhar as fotos': 'Look at the photos',
   'Pegar a foto': 'Pick up the photo',
   'Bater de volta': 'Knock back',
-  'Porta da frente': 'Front door',
+  'Porta da frente': 'Front door', 'Porta dos fundos': 'Back door',
   'Quarto de criança': 'Child\'s room',
   'Trancada': 'Locked',
   'Caderno de sustos': 'Scare notebook',
