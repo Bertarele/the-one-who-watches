@@ -22,7 +22,7 @@ export const CACADAS = {
   async cacadas() {
     if (this.cacando) return; this.cacando = true; const { E, cac: C, cel } = this;
     for (;;) {
-      let n = this.certos, falta = R(...(E.cap < 6 ? ANTES : ESPERA[n])), u = this.t; const pode = () => this.barulho && !E.f.saiu === (E.cap < 6) && this.livrePara() && !this.falando && !cel.aberto && !this.naLinha && !this.naPorta && !this.palmando && !this.exame?.a && !this.cata?.q && !this.emCaca && !this.jogando();
+      let n = this.certos, falta = R(...(E.cap < 6 ? ANTES : ESPERA[n])), u = this.t; const pode = () => this.barulho && !E.f.saiu === (E.cap < 6) && this.livrePara() && !this.falando && !cel.aberto && !this.naLinha && !this.naPorta && !this.palmando && !this.exame?.a && !this.cata?.q && !this.emCaca && !this.jogando() && !this.querMenina();
       await this.ate(() => { const dt = this.t - u; u = this.t; if (this.certos > n) { n = this.certos; falta = Math.min(falta, R(...LOGO[n])); } n = this.certos; if (pode() || this.escondido) falta -= dt; return falta <= 0 && pode() && this.calmo(n > 1 ? 20 : 32) && !this.empurrando && (C.modo === 'dutos' || (C.modo === 'ronda' && C.dist > 7 && !this.aVista(C))); });
       this.visita('cacada', C, { n }); await this.ate(() => C.modo !== 'cena' && C.modo !== 'vasculha' && C.modo !== 'caca' && C.modo !== 'procura', 150);
     }

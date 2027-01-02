@@ -341,9 +341,9 @@ export const CENAS = {
   // ============================================================ 6. o tabuleiro
   async cap6() {
     const { me, E, cel, fx, cac: C } = this; this.world.setMood(2); this.esconde = true; this.destranca(...H.DOORS.map((d) => d.id)); if (!E.f.c6) E.casa = false; this.luzes(null); this.sagaz = true; this.aqui(8, 0, 13.6, 0); fx.unfade(1.6);
-    if (!E.f.c6) { E.f.c6 = 1; this.fundo((function* (h) { yield 3; cel.msg('Destranquei tudo. Agora é justo.'); })(this)); }
+    if (!E.f.c6) { E.f.c6 = 1; this.fundo((function* (h) { yield 3; cel.msg('Destranquei tudo. Agora é justo.'); })(this)); } if (!E.f.menina) this.menina().catch(() => {}); /* quem escapou dela no capítulo 5 ainda a encontra, mesmo antes de subir ao sótão */
     if (!this.tem(10)) { this.obj('Suba até o sótão.'); this.barulho = true; this.prox = 14; const p = this.bilhete(10); await this.ate(() => this.tem(10) || (H.levelOf(me.y) === 2 && this.veVoce(5, 6.5, 10, 0.6, 9))); if (!this.tem(10)) await this.fala('t1'); await p; await this.w(0.4); this.salva(); }
-    for (const o of Object.keys(OBJETOS)) if (!E.itens.includes(o)) this.poeObjeto(o); this.barulho = true; C.comeca(E.f.r6 ? 34 : 45); E.f.r6 = 1; this.cacadas().catch(() => {}); this.vigiaQuintal().catch(() => {}); this.empurroes().catch(() => {}); if (!E.f.ryan) this.ryan().catch(() => {}); if (!E.f.menina) this.menina().catch(() => {}); /* quem escapou dela no capítulo 5 ainda a encontra */
+    for (const o of Object.keys(OBJETOS)) if (!E.itens.includes(o)) this.poeObjeto(o); this.barulho = true; if (!C.on || C.modo === 'fora') C.comeca(E.f.r6 ? 34 : 45); E.f.r6 = 1; this.cacadas().catch(() => {}); this.vigiaQuintal().catch(() => {}); this.empurroes().catch(() => {}); if (!E.f.ryan) this.ryan().catch(() => {});
     this.dyn = () => this.alvosRitual(); if (await this.ritual()) await this.fimVolta(); else await this.fimVence();
   },
   poeObjeto(o, ja) {

@@ -20,7 +20,7 @@ export const PARANOIA = {
     this.visita(this.saco.shift(), C);
   },
   visita(v, C = this.cac, o) {
-    this.ultimaV = v; if (v === 'ronda') return; C.modo = 'cena'; C.tm = this.t - 2; C.para(); const vez = (C.vez = (C.vez || 0) + 1);
+    this.ultimaV = v; if (v === 'ronda') return; C.modo = 'cena'; C.tm = this.t - 2; C.para(); const vez = (this.vezV = C.vez = (C.vez || 0) + 1);
     this['v_' + v](C, o).catch((e) => { if (e instanceof Fim) return; if (e.constructor.name !== 'Parou') console.error(e); if (C.vez === vez && C.modo === 'cena' && this.on) this.fimVisita(C); });
   },
   // espera que só vale enquanto a cena é dela; se a história assumir, a cena acaba ali
@@ -103,7 +103,7 @@ export const PARANOIA = {
   // vêm quando ninguém espera, quase sempre quando ele está há tempo demais sem avançar. Depois de um, o próximo demora
   async empurroes() {
     if (this.vigiaEmps) return; this.vigiaEmps = true; const { E, me, cel } = this; let u = this.t, falta = E.f.emps ? R(190, 300) : R(100, 160);
-    const quem = () => (E.cap < 3 ? this.nor : this.cac), pode = () => { const C = quem(); return this.livrePara() && !this.naPorta && !this.palmando && !this.naLinha && !this.falando && !cel.aberto && !this.exame?.a && !this.cata?.q && !this.forca && !this.plan && !this.emCaca && !this.jogando() && !this.noConto && !this.limite && !this.nor.on && this.calmo(40) && (E.cap < 3 ? !!E.f.lav && this.tem(2) && !this.f.ligou && !this.cac.on : (E.cap > 3 || !!E.f.conta) && (C.modo === 'fora' ? !C.on : C.modo === 'dutos' && !C.rasto)); };
+    const quem = () => (E.cap < 3 ? this.nor : this.cac), pode = () => { const C = quem(); return this.livrePara() && !this.naPorta && !this.palmando && !this.naLinha && !this.falando && !cel.aberto && !this.exame?.a && !this.cata?.q && !this.forca && !this.plan && !this.emCaca && !this.jogando() && !this.noConto && !this.querMenina() && !this.limite && !this.nor.on && this.calmo(40) && (E.cap < 3 ? !!E.f.lav && this.tem(2) && !this.f.ligou && !this.cac.on : (E.cap > 3 || !!E.f.conta) && (C.modo === 'fora' ? !C.on : C.modo === 'dutos' && !C.rasto)); };
     for (;;) {
       await this.ate(() => { const dt = this.t - u; u = this.t; if (!me.preso && !this.emCaca && !this.S.reading) falta -= dt * (this.t - (this.avanco || 0) > 75 ? 2.4 : 1); return falta <= 0 && pode(); });
       const C = quem(); E.f.emps = (E.f.emps || 0) + 1; C.avulso = C.modo !== 'dutos'; this.empurrando = true; try { this.visita('empurra', C); await this.ate(() => C.modo !== 'cena', 90); } finally { this.empurrando = false; } falta = R(320, 480);
@@ -172,7 +172,7 @@ export const PARANOIA = {
   // ------------------------------------------------------------ "Polícia, alguém em casa?"
   // espera você estar num quarto de cima, sem ninguém por perto
   async batida() {
-    const { me, E, cac: C } = this; const pode = () => E.cap === 5 && !E.f.saiu && !this.world.isOpen('frente') && !this.naPorta && !this.palmando && !C.on && (C.modo === 'fora' || (C.modo === 'dutos' && !C.rasto)) && H.levelOf(me.y) === 1 && QUARTOS.has(this.sala) && this.livrePara() && this.calmo(60);
+    const { me, E, cac: C } = this; const pode = () => E.cap === 5 && !E.f.saiu && !this.temMenina() && !this.world.isOpen('frente') && !this.naPorta && !this.palmando && !C.on && (C.modo === 'fora' || (C.modo === 'dutos' && !C.rasto)) && H.levelOf(me.y) === 1 && QUARTOS.has(this.sala) && this.livrePara() && this.calmo(60);
     for (let n = 0; n < 2 && !E.f.policia; n++) { do { await this.ate(pode); await this.w(1.4); } while (!pode()); if (await this.naPortaDaFrente()) { E.f.policia = 1; this.salva(); await this.w(5); this.cel.msg('Eu tirei a voz dele de um vídeo. Você acreditou de novo.'); this.api.warn('Mensagem nova. T abre o celular.', 4); } else await this.w(40); }
   },
   // o olho mágico é um esconderijo de mentira: a câmera vai para o lado de fora da porta. Não esconde ninguém
@@ -192,7 +192,7 @@ export const PARANOIA = {
     try {
       bate(); await this.w(2.2); await this.fala('pm1', boca); await this.w(0.5); this.obj(OBJ);
       this.dyn = () => (this.livrePara() ? [{ id: 'olho', label: 'Olhar pelo olho mágico', x: 8, y: 1.5, z: 11.84, r: 1.7, bias: -0.25 }] : []); let desceu = false, prox = this.t + 14, fora = 0;
-      for (const f = this.t + 95; this.t < f && !this.feito.olho; ) { await this.ate(() => this.feito.olho || (!desceu && me.y < 2.3) || this.t > prox, 5); if (this.feito.olho) break; if (!desceu && me.y < 2.3) { desceu = true; this.fala('pm1', boca); prox = this.t + 13; } else if (this.t > prox) { prox = this.t + 15; bate(); if (++fora % 2) this.fundo((function* (h) { yield 2; if (!h.feito.olho) h.fala('pm1', boca, 1); })(this)); } }
+      for (const f = this.t + 95; this.t < f && !this.feito.olho && !this.querMenina(); ) { await this.ate(() => this.feito.olho || (!desceu && me.y < 2.3) || this.t > prox, 5); if (this.feito.olho) break; if (!desceu && me.y < 2.3) { desceu = true; this.fala('pm1', boca); prox = this.t + 13; } else if (this.t > prox) { prox = this.t + 15; bate(); if (++fora % 2) this.fundo((function* (h) { yield 2; if (!h.feito.olho) h.fala('pm1', boca, 1); })(this)); } }
       if (!this.feito.olho) { this.cel.msg('Nem foi abrir a porta. Que feio, Ethan.'); return fim(false); }
       for (const v of this.vozes) v.h?.stop(0.08); this.vozes.clear(); this.falando = 0; this.legenda(); await this.varandaVazia(); this.dyn = dyn || null;
       // ele se vira (ou anda, ou ouve a madeira estalar atrás dele) e ela já vem
