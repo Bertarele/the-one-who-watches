@@ -62,6 +62,7 @@ export function meiaVolta(x, z, de, para, hq, { segura = 0, fone = 0, alto, pes 
     const pe = (n, X, Z, q, y, lado) => { const p = d['p' + n], a = 0.03; p[0] = X; p[1] = 0.097 * (hq / 0.9) + y; p[2] = Z; F(d['t' + n], q + (n === 'L' ? 0.14 : -0.14), y ? -0.25 * (y / 0.035) : 0); F(d['j' + n], (q + qd) / 2 + (n === 'L' ? 0.06 : -0.06), 0); void a; void lado; };
     pe(E, px + dE[0], pz + dE[1], qe, 0); pe(O, px + rx(-s * 0.2, 0, qo) + dO[0] * (1 - kv), pz + rz(-s * 0.2, 0, qo) + dO[1] * (1 - kv), qo, 0.035 * passo); d['k' + O][0] = 1; d['k' + E][0] = 1;
     for (const [n, l] of [['L', 1], ['R', -1]]) { const o = d['m' + n], e = d['e' + n], q = qp - s * 0.1 * peso, up = fone && n === 'R'; const L = up ? -0.17 : l * 0.245, f = up ? 0.25 : -0.02 + 0.03 * peso, y = up ? d.P[1] + 0.13 : d.P[1] - 0.055; o[0] = d.P[0] + rx(L, f, q); o[1] = y; o[2] = d.P[2] + rz(L, f, q); e[0] = rx(l * (up ? 0.6 : 0.35), -1, q); e[1] = up ? -0.7 : 0; e[2] = rz(l * (up ? 0.6 : 0.35), -1, q); }
+    if (fone) d.ergue = segura ? S(t2 - 0.15, t2 + dur * 0.95, t) : S(0.05, 0.95, t);
     return d;
   };
   T.fim = fim; return T;

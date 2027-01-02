@@ -15,7 +15,7 @@ export const movimentos = Promise.all([baixa('movimentos'), baixa('mixamo')]).th
 const PARTE = (n) => (/^(hips|th|kn|ft|de)/.test(n) ? 'pernas' : /^(spine|chest|busto)/.test(n) ? 'tronco' : /^(neck|head)/.test(n) ? 'cabeca' : /^(cl|sh|el|ha)[LR]/.test(n) ? 'braco' + n.at(-1) : 'mao' + n.match(/[LR]/)[0]);
 // ciclos por velocidade: [nome, velocidade em que ele aparece puro]
 const ANDA = [['passeio', 0.5], ['devagar', 0.87], ['anda', 1.3], ['depressa', 1.5], ['depressa2', 1.92]], CORRE = [['devagar', 0.8], ['anda', 1.25], ['trota', 2.0], ['corre', 3.05], ['dispara', 5.3]], TONTA = [['tonta', 0.9], ['depressa', 1.6], ['depressa2', 1.92]], FACA = [['passeio', 0.5], ['devagar', 0.87], ['brava', 1.3], ['depressa2', 1.92]];
-// No modo história (p.historia) alguns ciclos dão lugar aos do Mixamo. jeito: um andar só para uma cena (p.jeito), do quase parado até a velocidade em que foi gravado
+// No modo história (p.historia) alguns ciclos dão lugar aos do Mixamo. jeito: um andar só para uma cena (p.jeito), do quase parado até a velocidade em que foi gravado. p.dose: quanto dele entra, de 0 a 1, seja qual for a velocidade
 const TROCA = { ashley: new Map([[CORRE, [['devagar', 0.8], ['anda', 1.25], ['trota', 2.0], ['correM', 3.5], ['correM', 4.6]]]]), ethan: new Map([[ANDA, [['passeio', 0.5], ['andaM', 0.95], ['anda', 1.35], ['depressa', 1.5], ['depressa2', 1.92]]], [CORRE, [['devagar', 0.8], ['anda', 1.25], ['trota', 2.0], ['correM', 3.4], ['correM', 4.2]]]]) };
 const JEITO = { pontas: [['anda', 0.3], ['pontas', 1.6]] };
 // O que vem da gravação e o que continua sendo a pose do jogo. 1: a parte segue a pose; 2: a pose soma por cima da gravação
@@ -43,7 +43,7 @@ export class Movimento {
   }
   // quantos radianos do ciclo (2π = dois passos) cada metro andado vale, na velocidade v
   ciclos(p) { const q = this.p; if (q.historia) p = (p === ANDA && JEITO[q.jeito]) || TROCA[q.o.modelo]?.get(p) || p; return p.map(([n, v]) => [this.M.passos[n], v]).filter((q) => q[0]); }
-  onde(p, v) { const l = this.ciclos(p); let i = 0; while (i < l.length - 2 && v > l[i + 1][1]) i++; return [l[i][0], l[i + 1][0], clamp((v - l[i][1]) / (l[i + 1][1] - l[i][1]), 0, 1), v / l.at(-1)[1]]; }
+  onde(p, v) { const l = this.ciclos(p); let i = 0; while (i < l.length - 2 && v > l[i + 1][1]) i++; return [l[i][0], l[i + 1][0], p === ANDA && JEITO[this.p.jeito] && this.p.dose >= 0 ? this.p.dose : clamp((v - l[i][1]) / (l[i + 1][1] - l[i][1]), 0, 1), v / l.at(-1)[1]]; }
   forca(v) { return ss(0.03, 0.5, v); }
   passada(p, v) { const [a, b, k, alem] = this.onde(p, v); return (this.p.degrau ? 0.74 : 1) * (a.C + (b.C - a.C) * k) * (0.32 + 0.68 * this.forca(v)) * (alem > 1 ? Math.sqrt(alem) : 1); }
   // quadro k (com fração) de uma gravação. gira: o ciclo fecha em si mesmo

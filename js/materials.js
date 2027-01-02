@@ -39,7 +39,7 @@ const tapetes = [
 
 // ------------------------------------------------------------ lâmpadas com paredes
 // Cada lâmpada ilumina só o próprio cômodo e o que passa pelas aberturas dele.
-export const MAX_LAMPS = 8, OPENINGS = 4;
+export const MAX_LAMPS = 10, OPENINGS = 4;
 export const U = {
   uLP: { value: Array.from({ length: MAX_LAMPS }, () => new THREE.Vector4(0, -99, 0, 0.001)) },
   uLC: { value: Array.from({ length: MAX_LAMPS }, () => new THREE.Vector3()) },

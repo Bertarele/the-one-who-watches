@@ -467,14 +467,14 @@ export class World {
     A('escritorio', 0.6, 4.05, 3.55, 5.0, [0.75, 0.95, 0.6], [1.9, 0, 0], 'escritorio', { bulb: 0.03, fl: 1, solta: 1 }); A('escritorioTeto', 3.2, 5.45, 3.7, 6.2, w, [0, 0, 0], 'escritorio', { dome: 1, fl: 1 }); // solta: o abajur não está ligado no interruptor
     A('corr2A', 7.35, 5.45, 3.4, 5.5, w, [1.7, 0, 0.5], 'corredor2', { dome: 1, fl: 2 });
     A('corr2B', 7.35, 5.45, 9.6, 5.5, w, [1.3, 0.6, 0], 'corredor2', { dome: 1, fl: 1 });
-    A('banheiro2', 11.4, 5.25, 4.65, 5.5, [0.8, 0.92, 0.86], [2.0, 0, 0.8], 'banheiro2', { bulb: 0.045, fl: 2 });
-    A('infancia', 15.6, 3.75, 9.35, 5.5, [1.0, 0.45, 0.42], [1.7, 1.2, 1.4], 'infancia', { bulb: 0.045, fl: 1 });
+    A('banheiro2', 11.4, 5.25, 4.65, 5.5, [0.8, 0.92, 0.86], [2.0, 0, 0.8], 'banheiro2', { bulb: 0.045, fl: 2, braco: 5 - T });
+    A('infancia', 15.78, 3.75, 9.35, 5.5, [1.0, 0.45, 0.42], [1.7, 1.2, 1.4], 'infancia', { luinha: 1, fl: 1 }); A('infanciaTeto', 12.9, 5.45, 8.6, 6.4, w, [0, 0, 0], 'infancia', { dome: 1, fl: 1 }); // luinha: a luz de dormir, presa na parede ao lado da cama
     A('sotao', 5.0, 8.35, 5.0, 8.5, [1.0, 0.68, 0.36], [1.5, 0, 0.4], 'sotao', { bulb: 0.045, fio: 1, fl: 2 });
     A('velas', 5.0, 6.72, 10.0, 4.5, [1.0, 0.48, 0.18], [1.5, 0, 1.6], 'sotao', { fl: 4 });
     A('biblioteca', -3.4, 2.05, 7.3, 6.0, w, [2.0, 0, 0.5], 'biblioteca', { shade: 1, fl: 1 });
     A('garagem', 18.3, 2.45, 8.6, 6.8, [0.86, 0.95, 0.9], [2.1, 0, 0.7], 'garagem', { tubo: 1, fl: 2 });
     A('oficina', 19.5, 2.2, 1.9, 5.6, w, [1.8, 0, 0.6], 'oficina', { shade: 1, fl: 1 });
-    A('hospedes', 22.7, 3.85, 8.75, 5.6, w, [1.8, 0, 0.6], 'hospedes', { bulb: 0.04, fl: 1 });
+    A('hospedes', 22.7, 3.85, 8.75, 5.6, w, [1.8, 0, 0.6], 'hospedes', { bulb: 0.04, fl: 1, cup: [0.08, 0.15, 0.18, 3.84] });
     A('atelie', 19.5, 5.25, 2.6, 5.6, [1.0, 0.8, 0.55], [1.7, 0, 0.6], 'atelie', { bulb: 0.045, fio: 1, fl: 2 });
     A('porao', 9.9, -0.62, 9.5, 6.4, w, [1.5, 0, 0.8], 'porao', { bulb: 0.045, fio: 1, fl: 2 });
     A('caldeiraTeto', 11.8, -0.6, 4.6, 6.6, w, [0, 0, 0], 'caldeira', { bulb: 0.04, fio: 1, fl: 2, max: 3.8 }); A('tunel', 7.35, -0.6, 4.2, 4.4, w, [0, 0, 0], 'tunel', { bulb: 0.035, fio: 1, fl: 1 });
@@ -486,7 +486,7 @@ export class World {
     A('quartinho', 4.0, -0.65, 9.3, 5.4, [1.0, 0.5, 0.3], [0.8, 0, 0.8], 'quartinho', { bulb: 0.04, fio: 1, fl: 1 });
     A('entrada', 9.1, 2.08, 12.3, 7.0, w, [1.7, 0, 0], 'rua', { bulb: 0.05, fl: 1 });
     A('poste', 13.5, 5.35, 25.6, 17, [1.0, 0.62, 0.3], [7.5, 7.5, 6], 'rua', { bulb: 0.09, fl: 2 });
-    A('fundosLuz', 8.9, 2.2, -0.35, 6.0, w, [1.4, 0, 0], 'patio', { bulb: 0.045, fl: 1 });
+    A('fundosLuz', 8.9, 2.2, -0.35, 6.0, w, [1.4, 0, 0], 'patio', { bulb: 0.045, fl: 1, braco: -T });
     A('galpao', 17.2, 2.05, -9.2, 4.6, w, [0, 0, 0], 'galpao', { bulb: 0.04, fio: 1, fl: 1 });
     for (const l of this.lamps) {
       const c = this.caixa(l.room), r = c.r; l.box = l.caixa || c.box; l.ops = l.caixa ? [] : c.ops; l.level = r.l; l.cur = 0; l.chave = !l.moon && !l.solta && !['tv', 'caldeira', 'fornalha', 'velas', 'poste', 'entrada', 'fundosLuz'].includes(l.id); l.forte = Math.max(...(l.k || [])) || l.max || 2.2;
@@ -500,6 +500,15 @@ export class World {
       if (l.arandela) { const X = l.x - l.arandela * 0.13; l.glow = glow(new THREE.Color(...l.c), 1); l.glow.map = this.globoTex(); const p = add(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 20), metal, X + l.arandela * 0.01, l.y - 0.08, l.z); p.rotation.z = Math.PI / 2; const b = add(new THREE.CylinderGeometry(0.009, 0.009, 0.12, 8), metal, X + l.arandela * 0.07, l.y - 0.08, l.z); b.rotation.z = Math.PI / 2; add(new THREE.CylinderGeometry(0.035, 0.02, 0.05, 16), metal, l.x, l.y - 0.07, l.z); add(new THREE.CylinderGeometry(0.075, 0.035, 0.13, 20, 1, true), l.glow, l.x, l.y + 0.015, l.z); add(new THREE.SphereGeometry(0.028, 10, 8), l.glow, l.x, l.y, l.z); }
       if (l.shade) { add(new THREE.CylinderGeometry(0.004, 0.004, top - l.y - 0.1, 5), metal, l.x, (top + l.y + 0.1) / 2, l.z); add(new THREE.CylinderGeometry(0.05, 0.26, 0.2, 22, 1, true), simple('#4b5a44', { side: THREE.DoubleSide }), l.x, l.y + 0.08, l.z); add(new THREE.SphereGeometry(0.055, 12, 8), l.glow, l.x, l.y + 0.02, l.z); }
       if (l.cup) { const [rt, rb, h, y] = l.cup, m = (l.cupMat = lit(new THREE.MeshStandardMaterial({ map: this.cupTex(), emissiveMap: this.cupLuz(), emissive: new THREE.Color(1, 0.62, 0.3), roughness: 0.95, side: THREE.DoubleSide }))); add(new THREE.CylinderGeometry(rt, rb, h, 26, 1, true), m, l.x, y, l.z); for (const [r2, yy] of [[rt, h / 2], [rb, -h / 2]]) { const a = add(new THREE.TorusGeometry(r2, 0.004, 6, 26), metal, l.x, y + yy, l.z); a.rotation.x = Math.PI / 2; } }
+      if (l.braco !== undefined) { /* braço de ferro saindo da parede (em z), com o bocal por cima da lâmpada */
+        const s = Math.sign(l.z - l.braco), a = l.y + l.bulb + 0.02, c = new THREE.CatmullRomCurve3([[l.braco, a + 0.02], [l.braco + s * 0.05, a + 0.035], [(l.braco + l.z) / 2, a + 0.085], [l.z - s * 0.03, a + 0.07], [l.z, a + 0.03]].map(([z, y]) => new THREE.Vector3(l.x, y, z)));
+        add(new THREE.TubeGeometry(c, 20, 0.008, 7), metal, 0, 0, 0); add(new THREE.CylinderGeometry(0.045, 0.05, 0.02, 24), metal, l.x, a + 0.02, l.braco + s * 0.01).rotation.x = Math.PI / 2; add(new THREE.CylinderGeometry(0.02, 0.026, 0.055, 16), metal, l.x, a, l.z); if (l.room === 'patio') add(new THREE.CylinderGeometry(0.03, 0.13, 0.07, 24, 1, true), simple('#3c4038', { side: THREE.DoubleSide, roughness: 0.7 }), l.x, a + 0.005, l.z);
+      }
+      if (l.luinha) { /* lua de plástico leitoso presa na parede, com o fio até a tomada */
+        const X = r.x1 - T, s = new THREE.Shape(); s.absarc(0, 0, 0.1, 0.75, Math.PI * 2 - 0.75, false); s.absarc(0.0588, 0, 0.0696, -1.363, 1.363, true); l.glow = glow(new THREE.Color(...l.c), 1); l.glow.map = this.globoTex();
+        const meia = add(new THREE.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 3, curveSegments: 28 }), l.glow, X - 0.028, l.y, l.z); meia.rotation.set(0, -Math.PI / 2, 0.45, 'YXZ');
+        add(new THREE.BoxGeometry(0.03, 0.07, 0.05), simple('#d8cdb8', { roughness: 0.6 }), X - 0.015, l.y - 0.03, l.z - 0.045); add(new THREE.CylinderGeometry(0.003, 0.003, 0.46, 5), simple('#d8cdb8'), X - 0.006, l.y - 0.28, l.z - 0.045); add(new THREE.BoxGeometry(0.014, 0.075, 0.05), simple('#d8cdb8', { roughness: 0.6 }), X - 0.007, l.y - 0.53, l.z - 0.045);
+      }
       if (l.tubo) { l.glow = glow(new THREE.Color(...l.c), 1); for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.018, 0.018, 1.2, 8), l.glow, l.x + s * 0.05, top - 0.09, l.z).rotation.x = Math.PI / 2; add(new THREE.BoxGeometry(0.2, 0.05, 1.3), metal, l.x, top - 0.03, l.z); }
       if (l.lustre) { add(new THREE.CylinderGeometry(0.012, 0.012, top - l.y, 6), metal, l.x, (top + l.y) / 2, l.z); l.glow = glow(new THREE.Color(...l.c), 1); for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283, x = l.x + Math.cos(a) * 0.32, z = l.z + Math.sin(a) * 0.32; const arm = add(new THREE.CylinderGeometry(0.009, 0.009, 0.33, 5), metal, (x + l.x) / 2, l.y - 0.02, (z + l.z) / 2); arm.rotation.set(0, -a, Math.PI / 2); add(new THREE.CylinderGeometry(0.014, 0.014, 0.1, 6), simple('#c8bfa0'), x, l.y + 0.04, z); add(new THREE.SphereGeometry(0.018, 8, 6), l.glow, x, l.y + 0.11, z).scale.y = 1.8; } }
       if (l.id === 'velas') { l.flames = []; for (const [dx, dz] of [[-0.33, -0.32], [0.34, -0.3], [0.33, 0.33]]) { const c = makeCandle(0.8); c.position.set(l.x + dx, 6.36, l.z + dz); this.g.add(c); const f = makeFlame(); f.position.set(l.x + dx, 6.36 + 0.125, l.z + dz); this.g.add(f); l.flames.push(f); } if (l.flames) this.velas = l.flames; }
@@ -583,7 +592,9 @@ export class World {
     if (this.morning && this.doors.frente.cur > 0.05) jan.unshift([0, { c: [8, 1.04, 12], hw: 0.46 * this.doors.frente.cur, hh: 1.03, d: PORTA_SOL, ax: 2, b0: [6.5, 0, 0], b1: [9.5, 3, 12] }]);
     for (let i = 0; i < 3; i++) { const j = jan[i][1]; U.uWP.value[i].set(...j.c, j.hw); U.uWD.value[i].set(j.d.x, j.d.y, j.d.z, j.hh); U.uWN.value[i] = j.ax; U.uW0.value[i].set(...j.b0); U.uW1.value[i].set(...j.b1); }
     const gd = this.furo && this.grades[this.furo.room]?.d, atras = gd && [gd.x - gd.nx * 0.5, gd.y, gd.z - gd.nz * 0.5]; /* com alguém dentro do duto, a lâmpada do cômodo de trás não pode acender o corpo */
-    const near = [...this.lamps, ...(this.extra || [])].filter((l) => l.sc < 24 && !(atras && !l.dentro && l.box[0] < atras[0] && l.box[3] > atras[0] && l.box[1] < atras[1] && l.box[4] > atras[1] && l.box[2] < atras[2] && l.box[5] > atras[2])).sort((a, b) => a.sc - b.sc).slice(0, MAX_LAMPS);
+    // na história cada cômodo à vista tem a sua lâmpada garantida: acender uma não pode tirar a vaga de outra. A segunda lâmpada e o luar de quem já está aceso esperam
+    if (this.vagas && this.vis) { const um = {}; for (const l of this.lamps) if (!l.moon && l.sc < 24 && this.vis.has(l.room) && !(um[l.room]?.sc <= l.sc)) um[l.room] = l; for (const l of this.lamps) if (l.moon && um[l.room]) l.sc += 12; for (const l of Object.values(um)) l.sc *= 0.5; }
+    const near = [...this.lamps, ...(this.extra || [])].filter((l) => l.sc < 24 && !(atras && !l.dentro && l.box[0] < atras[0] && l.box[3] > atras[0] && l.box[1] < atras[1] && l.box[4] > atras[1] && l.box[2] < atras[2] && l.box[5] > atras[2])).sort((a, b) => a.sc - b.sc).slice(0, this.vagas || 8);
     for (let i = 0; i < MAX_LAMPS; i++) {
       const l = near[i]; if (!l) { U.uLP.value[i].set(0, -99, 0, 0.001); continue; }
       U.uLP.value[i].set(l.x, l.y, l.z, l.alc || l.r); U.uLC.value[i].set(l.c[0] * l.cur, l.c[1] * l.cur, l.c[2] * l.cur); U.uL0.value[i].set(l.box[0], l.box[1], l.box[2]); U.uL1.value[i].set(l.box[3], l.box[4], l.box[5]);

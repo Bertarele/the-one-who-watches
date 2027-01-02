@@ -54,7 +54,7 @@ export const FALAS = {
   c2b: ['E', 'Ash, you scared me. You can come out now.', 'Ash, você me assustou. Já pode aparecer.', 'v'],
   c2c: ['A', 'Not yet. It\'s my turn, remember? Go look at the fridge.', 'Ainda não. É a minha vez, lembra? Vai olhar a geladeira.', 't'],
   c2d: ['A', 'Boo!', 'BU!', 'n'],
-  c2e: ['A', 'You should have seen your face!', 'Você precisava ver a sua cara!', 'n'],
+  c2e: ['A', 'You should have seen your face!', 'Você precisava ver a sua cara!', 'n', 1], /* o 1 no fim: só a voz, sem legenda */
   c2f: ['A', 'Come on! Keep looking for me!', 'Vem! Continua me procurando!', 'n'],
   c2l: ['E', 'That wasn\'t funny, Ash!', 'Não teve graça, Ash!', 'v'],
   // a ligação em que ele procura por ela e ouve a mesma voz duas vezes: no aparelho e dentro do guarda-roupa
@@ -233,7 +233,7 @@ export const FALAS = {
 // caneta: 'teste' = ela testou a caneta antes; 'risco' = um risco de ponta a ponta. livre: capítulo em que passa a existir, sem ser obrigatório.
 export const BILHETES = [
   { id: 1, d: 1, x: 5.6, y: 1.36, z: 0.79, parede: 0, t: 'Minha vez!\n\nEu me escondo,\nvocê procura.\n\nComeça onde tudo entra\nsujo e sai limpinho.\n\nMenos você.  — Ash', o: 'Descubra de que lugar ela está falando.' },
-  { id: 2, d: 1, x: 11.05, y: 0.9, z: 0.45, t: 'Você grita mais\nfino do que eu.\n\nE nem terminou\no seu pão.\n\nTão mal-educado.', o: 'Procure o que ela escondeu.' },
+  { id: 2, d: 1, x: 11.05, y: 0.88, z: 0.59, gira: 0.1, t: 'Você grita mais\nfino do que eu.\n\nE nem terminou\no seu pão.\n\nTão mal-educado.', o: 'Procure o que ela escondeu.' },
   { id: 3, d: 1, x: 11.0, y: 4.18, z: 5.08, parede: 0, t: 'Quase! Você pisa\ntão pesado.\n\nO baú só abre com\no nome que você usa\nquando quer que\neu te perdoe.', o: 'Use as chaves do andar de cima.' },
   { id: 4, d: 0, x: 19.4, y: 3.848, z: 0.615, virado: 1, grande: 1, lado: 0.2, t: 'NÃO OLHE\nPARA TRÁS', o: '' },
   { id: 5, d: 1, x: 7.62, y: 1.5, z: 11.86, parede: 2, t: 'Escondi as chaves.\nTodas.\n\nVocê me assustou\ntrês vezes hoje.\nEu contei.\n\nSe você parar de\nprocurar, eu começo.', o: '' },

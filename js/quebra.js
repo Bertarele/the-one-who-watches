@@ -34,7 +34,7 @@ class Cacos {
   junta(geo, mat, x, y, z, n, e, fica) { const m = new THREE.Mesh(geo, mat), P = geo.attributes.position, pts = [], k = Math.max(1, Math.floor(P.count / 14)); for (let i = 0; i < P.count; i += k) pts.push(new THREE.Vector3().fromBufferAttribute(P, i)); m.castShadow = false; m.receiveShadow = true; m.position.set(x, y, z); this.g.add(m); this.l.push({ m, n, e, fica, pts, v: new THREE.Vector3(), w: new THREE.Vector3(), c: 0, r: Math.max(0.004, ...pts.map((p) => p.length())) }); }
   chao(x, z) { const g = this.g.position, a = this.g.rotation.y, s = Math.sin(a), c = Math.cos(a); return altura(g.x + c * x + s * z, g.y, g.z - s * x + c * z); }
   // a pancada: cada caco sai para longe do ponto onde o vidro bateu
-  solta(x, z, forca = 1, alto = 1) { const { R } = this; for (const o of this.l) { if (o.fica) continue; const a = Math.atan2(o.m.position.z - z, o.m.position.x - x) + (R() - 0.5) * 1.5, k = forca * (0.15 + R() ** 1.7 * 1.25); o.v.set(Math.cos(a) * k, alto * (0.35 + R() * 1.15), Math.sin(a) * k); o.w.set((R() - 0.5) * 34, (R() - 0.5) * 20, (R() - 0.5) * 34); } return this; }
+  solta(x, z, forca = 1, alto = 1) { const { R } = this, y0 = Math.min(...this.l.map((o) => o.m.position.y)); for (const o of this.l) { if (o.fica) continue; const h = Math.min(1, (o.m.position.y - y0) / 0.1) /* o que estava no alto ainda vem descendo */, a = Math.atan2(o.m.position.z - z, o.m.position.x - x) + (R() - 0.5) * 1.5, k = forca * (0.15 + R() ** 1.7 * 1.25); o.v.set(Math.cos(a) * k, alto * (0.35 + R() * 1.15) * (1 - h) - 1.7 * h, Math.sin(a) * k); o.w.set((R() - 0.5) * 34, (R() - 0.5) * 20, (R() - 0.5) * 34); } return this; }
   passo(dt) {
     this.sobra += Math.min(dt, 0.1); const h = 1 / 120, v = this._v || (this._v = new THREE.Vector3()), f = this._f || (this._f = new THREE.Vector3()), q = this._q || (this._q = new THREE.Quaternion()); let vivos = 0;
     while (this.sobra >= h) {
@@ -60,14 +60,45 @@ export function espelhoPartido(material, y, z, [px, py, pz], giro) {
   const K = new Cacos(4711); K.g.position.set(px, py, pz); K.g.rotation.y = giro; for (const c of cacosEspelho()) { const g = lasca(c, 0.0016), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, ((P.getX(i) + c.x) / ESPELHO.a + 1) / 2, ((P.getY(i) + c.y) / ESPELHO.b + 1) / 2); g.rotateX(-PI / 2); const fica = c.perto > 0.34 + K.R() * 0.5; K.junta(g, material, c.x, y, z - c.y, new THREE.Vector3(0, 1, 0), 0.0016, fica); if (fica) K.l.at(-1).m.rotation.set((K.R() - 0.5) * 0.09, 0, (K.R() - 0.5) * 0.09); } return K.solta(-0.004, z - 0.0091, 0.62, 0.95);
 }
 let vidro = null, agua = null;
-// o copo d'água: cilindro repartido em cacos curvos, o fundo inteiro e a água que se espalha
-export function copoPartido(semente, [px, py, pz], alto = 0) {
-  vidro ||= lit(new THREE.MeshStandardMaterial({ color: '#c8d4d6', roughness: 0.08, transparent: true, opacity: 0.46, side: THREE.DoubleSide })); agua ||= lit(new THREE.MeshStandardMaterial({ color: '#20242a', roughness: 0.04, transparent: true, opacity: 0.42, depthWrite: false }));
-  const r = 0.033, H = 0.104, W = PI * r, K = new Cacos(semente * 131 + 7); K.g.position.set(px, py, pz); for (const c of celulas([[-W, 0], [W, 0], [W, H], [-W, H]], 0.3 * W, 0.012, 48, semente + 20)) { const g = lasca(c, 0.0017), P = g.attributes.position, a0 = c.x / r, n = new THREE.Vector3(Math.sin(a0), 0, Math.cos(a0)), x0 = n.x * r, z0 = n.z * r; for (let i = 0; i < P.count; i++) { const a = (P.getX(i) + c.x) / r, k = r + P.getZ(i); P.setXYZ(i, Math.sin(a) * k - x0, P.getY(i), Math.cos(a) * k - z0); } g.computeVertexNormals(); K.junta(g, vidro, x0, c.y, z0, n, 0.0017, 0); }
-  const f = new THREE.CylinderGeometry(0.0325, 0.031, 0.011, 20).toNonIndexed(); K.junta(f, vidro, 0, 0.006, 0, new THREE.Vector3(0, 1, 0), 0.011, 0);
-  const w = new THREE.Shape(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * 2 * PI, q = 0.17 + 0.06 * Math.sin(a * 3 + semente) + 0.035 * Math.sin(a * 5) + 0.02 * Math.sin(a * 9 + 2); w[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q * 1.25, Math.sin(a) * q); } const poca = new THREE.Mesh(new THREE.ShapeGeometry(w), agua); poca.rotation.x = -PI / 2; poca.position.y = 0.004 + K.chao(0, 0); K.g.add(poca); K.poca = poca;
-  // inteiro, cai da mão; no chão, parte
-  K.alto = alto; if (!alto) { K.solta(0.02, 0.01, 1.25, 1); return K; } poca.visible = false; for (const o of K.l) o.m.position.y += alto; const passo = K.passo; let t = 0; K.passo = (dt) => { const a = 4.9 * t * t; t += dt; const b = Math.min(alto, 4.9 * t * t); for (const o of K.l) o.m.position.y -= b - a; if (b < alto) return true; K.passo = passo; K.bateu?.(); K.solta(0.02, 0.01, 1.25, 1); poca.visible = true; poca.scale.setScalar(0.15); return true; };
+const materia = () => { vidro ||= lit(new THREE.MeshStandardMaterial({ color: '#cfe0e0', roughness: 0.07, transparent: true, vertexColors: true, side: THREE.DoubleSide, depthWrite: false })); agua ||= lit(new THREE.MeshStandardMaterial({ color: '#20242a', roughness: 0.04, transparent: true, opacity: 0.42, depthWrite: false })); };
+// o copo: boca mais larga que o fundo, parede fina. O alfa de cada ponto diz quanto o vidro aparece: a borda cortada e o fundo grosso brilham, a parede quase some
+const ALTO = 0.105, R0 = 0.031, RAIO = (y) => 0.028 + 0.006 * (y / ALTO), tinge = (g, f) => { const P = g.attributes.position, C = new Float32Array(P.count * 4); for (let i = 0; i < P.count; i++) C.set([1, 1, 1, f(P.getY(i))], i * 4); g.setAttribute('color', new THREE.BufferAttribute(C, 4)); g.deleteAttribute('uv'); return g; };
+// inteiro e vazio, com o centro no meio da altura
+export function copoInteiro() {
+  materia(); const h = ALTO / 2, e = 0.0017, f = 0.009 - h, p = [[0.0001, -h], [0.028, -h], [0.028, -h], [0.034, h], [0.034, h], [0.034 - e, h], [0.034 - e, h], [0.0285 - e, f], [0.0285 - e, f], [0.0001, f]].map(([x, y]) => new THREE.Vector2(x, y));
+  return new THREE.Mesh(tinge(new THREE.LatheGeometry(p, 30).toNonIndexed(), (y) => (y > h - 0.001 ? 0.85 : y < f + 0.001 ? 0.55 : 0.3)), vidro);
+}
+// quanto o copo, girado assim, desce abaixo do próprio centro
+export const fundoDoCopo = (Q) => { const u = new THREE.Vector3(0, 1, 0).applyQuaternion(Q).y; return (ALTO / 2) * Math.abs(u) + 0.034 * Math.sqrt(Math.max(0, 1 - u * u)); };
+// escondida na cena desde o começo: o vidro e a água já chegam prontos para desenhar, e a quebra não engasga
+export const amostraDeVidro = () => { const g = new THREE.Group(); g.add(copoInteiro(), new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), agua)); g.visible = false; return g; };
+// um caco da parede: o polígono (x em volta do copo, y na altura) é fatiado em tiras e dobrado, com a luz da curva. Sem isso ele vira um monte de triângulos planos
+function cacoCurvo(c, e) {
+  const pos = [], nor = [], cor = [], a0 = c.x / R0, O = [Math.sin(a0) * RAIO(c.y), c.y, Math.cos(a0) * RAIO(c.y)], pt = ([x, y], d) => { const a = x / R0, k = RAIO(y) + d; return [Math.sin(a) * k - O[0], y - O[1], Math.cos(a) * k - O[2]]; }, poe = (p, n, f) => { pos.push(...p); nor.push(...n); cor.push(1, 1, 1, f); };
+  const meia = (p, x, s) => { const q = []; for (let k = 0; k < p.length; k++) { const a = p[k], b = p[(k + 1) % p.length], da = (a[0] - x) * s, db = (b[0] - x) * s; if (da <= 0) q.push(a); if (da * db < 0) { const t = da / (da - db); q.push([x, a[1] + (b[1] - a[1]) * t]); } } return q; };
+  const p = c.p.map(([x, y]) => [c.x + (x - c.x) * 0.985, c.y + (y - c.y) * 0.985]), X = p.map((q) => q[0]), m = Math.min(...X), L = Math.max(...X) - m, n = Math.max(1, Math.ceil(L / (R0 * 0.28))), perto = (u, v) => Math.abs(u - v) < 1e-7;
+  for (let i = 0; i < n; i++) {
+    const a = m + (L * i) / n, b = m + (L * (i + 1)) / n, q = meia(meia(p, b, 1), a, -1); if (q.length < 3) continue;
+    for (let k = 1; k < q.length - 1; k++) for (const s of [1, -1]) for (const v of s > 0 ? [q[0], q[k], q[k + 1]] : [q[0], q[k + 1], q[k]]) poe(pt(v, (s * e) / 2), [Math.sin(v[0] / R0) * s, 0, Math.cos(v[0] / R0) * s], 0.34);
+    for (let k = 0; k < q.length; k++) {
+      const u = q[k], v = q[(k + 1) % q.length]; if (perto(u[0], v[0]) && ((i && perto(u[0], a)) || (i < n - 1 && perto(u[0], b)))) continue; /* corte entre duas tiras do mesmo caco: não é borda */
+      const A = pt(u, e / 2), B = pt(v, e / 2), C = pt(v, -e / 2), D = pt(u, -e / 2), r = [0, 1, 2].map((w) => D[w] - A[w]), t = [0, 1, 2].map((w) => B[w] - A[w]), N = [r[1] * t[2] - r[2] * t[1], r[2] * t[0] - r[0] * t[2], r[0] * t[1] - r[1] * t[0]], l = Math.hypot(...N) || 1, z = N.map((w) => w / l); for (const w of [A, D, B, B, D, C]) poe(w, z, 0.9);
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cor, 4)); return g;
+}
+// o copo d'água que quebra: cacos curvos, o fundo inteiro, os respingos e a água que se espalha. Q: como ele estava virado na hora da batida.
+// alto: quanto ele ainda cai, inteiro e rodando, antes de bater. Nunca aparece montado com os cacos: no primeiro quadro da quebra eles já se abriram
+export function copoPartido(semente, [px, py, pz], alto = 0, Q = null) {
+  materia(); const W = PI * R0, K = new Cacos(semente * 131 + 7), { R } = K; K.g.position.set(px, py, pz); const piso = K.chao(0, 0), lado = Q || new THREE.Quaternion().setFromEuler(new THREE.Euler(0.5 + R() * 0.7, R() * 6, 0.9 + R() * 0.8));
+  for (const c of celulas([[-W, 0], [W, 0], [W, ALTO], [-W, ALTO]], 0.3 * W, 0.012, 48, semente + 20)) { const a = c.x / R0; K.junta(cacoCurvo(c, 0.0017), vidro, Math.sin(a) * RAIO(c.y), c.y, Math.cos(a) * RAIO(c.y), new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), 0.0017, 0); }
+  K.junta(tinge(new THREE.CylinderGeometry(0.0273, 0.0275, 0.009, 22).toNonIndexed(), () => 0.55), vidro, 0, 0.005, 0, new THREE.Vector3(0, 1, 0), 0.009, 0);
+  for (let i = 0; i < 16; i++) { const r = 0.0016 + R() ** 2 * 0.0036, a = R() * 6.283, d = R() * 0.024, g = new THREE.SphereGeometry(r, 7, 5).toNonIndexed(); g.scale(1, 0.55, 1); g.deleteAttribute('uv'); K.junta(g, agua, Math.sin(a) * d, 0.02 + R() * 0.05, Math.cos(a) * d, new THREE.Vector3(0, 1, 0), r, 0); }
+  const w = new THREE.Shape(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * 2 * PI, q = 0.17 + 0.06 * Math.sin(a * 3 + semente) + 0.035 * Math.sin(a * 5) + 0.02 * Math.sin(a * 9 + 2); w[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q * 1.25, Math.sin(a) * q); } const poca = new THREE.Mesh(new THREE.ShapeGeometry(w), agua); poca.rotation.x = -PI / 2; poca.position.y = 0.004 + piso; K.g.add(poca); K.poca = poca; poca.scale.setScalar(0.15);
+  const parte = (q) => { const y = piso + fundoDoCopo(q); for (const o of K.l) { const p = o.m.position; p.y -= ALTO / 2; p.applyQuaternion(q); p.y += y; o.m.quaternion.copy(q); o.m.visible = true; } K.solta(0.02, 0.01, 1.25, 1); poca.visible = true; };
+  K.alto = alto; if (!alto) { parte(lado); K.passo(0.034); return K; }
+  const c = copoInteiro(), passo = K.passo, gira = new THREE.Quaternion(), eixo = new THREE.Vector3(0.82, 0.1, 0.56).normalize(); let t = 0; c.position.y = alto + ALTO / 2; K.g.add(c); poca.visible = false; for (const o of K.l) o.m.visible = false;
+  K.passo = (dt) => { t += dt; c.position.y = alto + ALTO / 2 - 4.9 * t * t; c.quaternion.premultiply(gira.setFromAxisAngle(eixo, 5.2 * dt)); if (c.position.y - fundoDoCopo(c.quaternion) > piso) return true; K.g.remove(c); K.passo = passo; K.bateu?.(); parte(c.quaternion); return K.passo(0.034); };
   return K;
 }
 // move os cacos enquanto eles se mexem; a água se abre até o tamanho dela
