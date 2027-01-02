@@ -31,7 +31,7 @@ Modelo [Laundry Clothesline](https://sketchfab.com/3d-models/laundry-clothesline
 
 ## Animações
 
-Parte das reações, das quedas e da corrida de quatro vem da [Mixamo](https://www.mixamo.com), da Adobe: uso livre em jogos, inclusive comerciais, sem obrigação de crédito. Os arquivos originais não podem ser distribuídos soltos e não acompanham o jogo: só o movimento já convertido para os corpos da Ashley e do Ethan, por `tools/mixamo.mjs`, está em `public/modelos/mixamo.bin`.
+As reações, as quedas, os gestos da abertura, a corrida dos dois, a corrida de quatro e o andar do Ethan vêm da [Mixamo](https://www.mixamo.com), da Adobe: uso livre em jogos, inclusive comerciais, sem obrigação de crédito. Os arquivos originais não podem ser distribuídos soltos e não acompanham o jogo: só o movimento já convertido para os corpos da Ashley e do Ethan, por `tools/mixamo.mjs`, está em `public/modelos/mixamo.bin`.
 
 ## Personagens
 

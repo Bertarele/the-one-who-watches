@@ -6,13 +6,13 @@ import { CatmullRomCurve3, Vector3 } from 'three';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), volta = (a) => Math.atan2(Math.sin(a), Math.cos(a)), R = (a, b) => a + Math.random() * (b - a), um = (l) => l[Math.floor(Math.random() * l.length)];
 
 export class Ator {
-  constructor(p, h) { this.p = p; this.h = h; this.x = this.z = this.y = this.yaw = 0; this.on = false; this.anim = 'idle'; this.face = 'neutro'; this.vel = 1.25; this.sa = 0; this.vol = 0.5; this.encara = false; this.chegou = true; this.va = this.vy = this.rx = this.rz = 0; p.root.visible = false; p.chao = (x, z) => H.pisoY(x, z, this.y) - this.y; }
+  constructor(p, h) { this.p = p; p.historia = true; this.h = h; this.x = this.z = this.y = this.yaw = 0; this.on = false; this.anim = 'idle'; this.face = 'neutro'; this.vel = 1.25; this.sa = 0; this.vol = 0.5; this.encara = false; this.chegou = true; this.va = this.vy = this.rx = this.rz = 0; p.root.visible = false; p.chao = (x, z) => H.pisoY(x, z, this.y) - this.y; }
   por(x, y, z, yaw = this.yaw) { this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.on = true; this.rota = null; this.chegou = true; this.va = this.vy = this.rx = this.rz = 0; this.mao = null; this.alvoYaw = undefined; this.corta = true; return this; }
   faz(anim, face) { this.anim = anim; if (face) this.face = face; return this; }
   get dist() { const m = this.h.me; return Math.hypot(this.x - m.x, (this.y - m.y) * 1.6, this.z - m.z); }
   some() { this.on = false; this.rota = null; this.chegou = true; this.p.root.visible = false; }
   // toca uma gravação do Mixamo, do segundo de ao segundo ate. raiz: quanto do chão que a gravação anda vale aqui (1 = tudo). Acaba quando ela termina ou quando outra pose entra
-  grava(id, o = {}) { const p = this.p, m = (p.mx = { id, de: o.de || 0, vel: o.vel ?? 1, raiz: o.raiz ?? 1 }), ate = o.ate ?? 99; this.faz('mx', o.face); return this.h.ate(() => this.anim !== 'mx' || p.mx !== m || (p.mov.mx0 === m && p.mov.gt >= Math.min(ate, p.mov.g.dur) - 0.01), 30); }
+  grava(id, o = {}) { const p = this.p, m = (p.mx = { id, de: o.de || 0, vel: o.vel ?? 1, raiz: o.raiz ?? 1, sobe: o.sobe || 0, rosto: o.rosto || null }), ate = o.ate ?? 99; this.faz('mx', o.face); return this.h.ate(() => this.anim !== 'mx' || p.mx !== m || (p.mov.mx0 === m && p.mov.gt >= Math.min(ate, p.mov.g.dur) - 0.01), 30); }
   virar(x, z) { this.alvoYaw = Math.atan2(x - this.x, z - this.z); }
   // o caminho dá a volta nas folhas abertas e nas que a própria pessoa vai abrir (sempre para longe dela)
   traca(x, y, z) {
