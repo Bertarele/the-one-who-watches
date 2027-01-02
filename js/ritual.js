@@ -10,7 +10,7 @@ import { plane, makeFlame, BOARD_LETTERS } from './world.js';
 
 const PI = Math.PI, B = H.BOARD, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = (k) => ((k = clamp(k, 0, 1)), k * k * (3 - 2 * k)), CHAO = 6, LADO = 2.5;
 export const MARCAS = [[-0.86, -0.46], [0.86, -0.46], [0, 0.94]].map(([x, z]) => [B.x + x, CHAO + 0.004, B.z + z]);
-const LUGAR = [B.x, 9.27], NOME = [...'ASHLEY'], PASSOS = [...NOME, 'ADEUS'], DURA = 7.5;
+const LUGAR = [B.x, 9.27], NOME = [...'ASHLEY'], PASSOS = [...NOME, 'ADEUS'], DURA = 10.5, um = (l) => l[Math.floor(Math.random() * l.length)];
 
 // giz riscado à mão: dois anéis, três marcas, traços até a mesa
 const gizTex = () => canvasTex(1024, 1024, (g, w) => {
@@ -51,6 +51,30 @@ export const RITUAL = {
     MARCAS.forEach(([x, y, z], i) => { if (M[i]) return; const q = this.paraPor(i); o.push(q ? { id: 'marca:' + i, label: tr('Colocar: {o}', { o: tr(OBJETOS[q]).toLowerCase() }), x, y: y + 0.05, z, r: 2, bias: -0.06 } : { id: 'falta', mute: 1, label: 'Falta uma coisa dela aqui', x, y: y + 0.05, z, r: 2 }); });
     o.push({ id: 'falta', mute: 1, label: E.itens.length ? 'Coloque uma coisa em cada marca do círculo' : tr('Faltam {n} de 3 em volta do tabuleiro', { n: faltam }), ...b }); return o;
   },
+  // Com as três coisas postas e a tecla apertada, ela sente. Berra lá de baixo, corre a casa procurando por ele, e sobe arrombando as portas.
+  // Chega nas costas dele junto com o adeus: aí já não dá mais tempo. Tudo anda com o ponteiro; se ele solta, ela perde o rumo
+  *vemFuriosa() {
+    const { cac: C, me, world, audio } = this, Q = [...H.WANDER].filter(([, y]) => y === 0), rota = (a, b) => H.findPath({ x: a[0], y: a[1], z: a[2] }, { x: b[0], y: b[1], z: b[2] }), mede = (r) => { const s = [0]; for (let i = 1; i < r.length; i++) s.push(s[i - 1] + Math.hypot(r[i].x - r[i - 1].x, r[i].y - r[i - 1].y, r[i].z - r[i - 1].z)); return s; };
+    const ponto = (T, d) => { let i = 1; while (i < T.r.length - 1 && T.s[i] < d) i++; const a = T.r[i - 1], b = T.r[i], k = clamp((d - T.s[i - 1]) / (T.s[i] - T.s[i - 1] || 1), 0, 1); return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k }; };
+    for (;;) {
+      yield () => this.seg === 'ritual' && !this.morte && !(C.on && (H.levelOf(C.y) === 2 || this.aVista(C))); /* se ela já está ali em cima de verdade, o perigo é o de verdade */
+      let T1, T2; for (let n = 0; n < 40 && !T2; n++) { const a = um(Q), b = um(Q), r = a !== b && rota(a, b); if (!r) continue; const s = mede(r); if (s.at(-1) < 9) continue; const q = rota(b, [B.x, CHAO, LUGAR[1] - 1.05]); if (q) { T1 = { r, s }; T2 = { r: q, s: mede(q) }; } } if (!T2) return;
+      if (C.modo !== 'fora' || C.on) C.desliga(); this.subindo = true; const L1 = T1.s.at(-1), L2 = T2.s.at(-1), onde = (p) => { const u = clamp((p - 0.1) / 0.36, 0, 1), v = clamp((p - 0.46) / 0.52, 0, 1); return v > 0 ? [T2, v * L2] : [T1, u * L1]; }, e = { ...ponto(...onde(this.prog)) }, abaixo = () => me.y - e.y, perto = () => 1 - clamp(abaixo() / 6, 0, 1);
+      const boca = { livre: 1, get x() { return e.x; }, get y() { return e.y + 1.5; }, get z() { return e.z; }, som: () => ({ g: 0.75 + 0.55 * perto(), hz: 1500 * 13 ** perto() }) }, abafa = () => (abaixo() > 1.5 ? 900 + 1500 * perto() : 0), berro = (n, vol) => { const h = this.sfx(n, e.x, e.y + 1.5, e.z, vol, { ref: 6, livre: 1, muf: abafa() }); if (h) this.vozes.add({ h, boca: () => boca, ate: this.t + 4 }); };
+      let pe = null, lado = 0, p = this.prog; const ja = new Set(), quando = (k, id, f) => { if (p >= k && !ja.has(id)) { ja.add(id); if (p < k + 0.12) f(); } };
+      while (this.seg === 'ritual' && !this.morte) {
+        p = this.prog; Object.assign(e, ponto(...onde(p))); audio.loop('sobe', 'sobe', 0.12 + 0.4 * p * p, { fade: 0.4 }); audio.loop('peito', 'heart', 0.5 + 0.55 * p);
+        quando(0.03, 'berro', () => { berro('scream', 1.6); this.fx.shake(0.3); }); quando(0.17, 'busca', () => { this.fala(um(['x2', 'x7']), boca, 1); }); quando(0.52, 'sobe', () => berro(um(['caca_grito1', 'caca_grito3']), 1.5)); quando(0.68, 'xinga', () => { this.fala(um(['x1', 'x4']), boca, 1); }); quando(0.9, 'costas', () => { berro('caca_grito2', 1.5); this.fx.shake(0.6); });
+        // os pés: um a cada metro, mais pesados conforme ela chega
+        const d = pe && Math.hypot(e.x - pe.x, e.y - pe.y, e.z - pe.z); if (p > 0.1 && (!pe || d > 0.95)) { pe = { ...e }; const k = perto(); this.sfx('wood' + (1 + (lado = (lado + 1 + Math.floor(Math.random() * 5)) % 7)), e.x, e.y + 0.05, e.z, 1.5 + 0.9 * k, { ref: 3.4, livre: 1, muf: abafa(), rate: 0.84 + Math.random() * 0.1 }); if (k > 0.97) this.fx.shake(0.16); }
+        for (const q of H.DOORS) if (!world.isOpen(q.id) && Math.abs(q.y - e.y) < 0.7 && Math.hypot(q.x - e.x, q.z - e.z) < 0.6) this.abre(q.id, 'burst', { x: 2 * e.x - q.x, z: 2 * e.z - q.z, lado: 0 });
+        yield null;
+      }
+      this.subindo = false; audio.end('sobe', 0.5); if (this.morte) return; this.fala('k4', boca, 1); if (C.modo !== 'fora' || C.on) continue;
+      // ele largou: ela continua de onde os passos estavam, agora de verdade, e sobe correndo atrás dele. Nunca nasce à vista
+      let [T, d] = onde(p), a = ponto(T, d); while (d > 0 && (this.veVoce(a.x, a.y + 1, a.z, 1.3, 30) || Math.hypot(a.x - me.x, a.y - me.y, a.z - me.z) < 4.5)) a = ponto(T, (d -= 0.5)); const b = ponto(T, d + 0.4); this.novaCaca(); C.por(a.x, a.y, a.z, Math.atan2(b.x - a.x, b.z - a.z)); C.vol = 1; C.contou = true; if (abaixo() < 4) C.cacar(24, 0); else C.vasculha({ n: this.nivel, alvo: { x: me.x, y: me.y, z: me.z } });
+    }
+  },
   // procurar, colocar, fazer o ritual. Devolve se as três são as certas
   async ritual() {
     const { me, E, cac: C, audio, world } = this, M = this.mesa, pronto = () => M.every((q) => q), L = world.board.planchette, casa = L.position.clone(), giro0 = L.rotation.z; let era; this.ritK = 0;
@@ -71,7 +95,7 @@ export const RITUAL = {
         const l = world.lamps.find((q) => q.id === 'velas'); l.acesa = Math.max(acesas * 1.5, 0); h.ardeMarcas(dt); yield null;
       }
     })(this));
-    await this.ate(() => this.feito.ritual); this.fundos.clear(); C.desliga(); this.api.phrase(''); this.dyn = null; this.barulho = false; this.forca = null; this.maosEu = null; this.cata.curva = null; me.crouch = false; me.abaixa = 0; me.preso = true; audio.end('peito', 0.5); world.lamps.find((q) => q.id === 'velas').acesa = 0;
+    this.fundo(this.vemFuriosa()); await this.ate(() => this.feito.ritual); this.fundos.clear(); this.subindo = false; audio.end('sobe', 0.6); C.desliga(); this.api.phrase(''); this.dyn = null; this.barulho = false; this.forca = null; this.maosEu = null; this.cata.curva = null; me.crouch = false; me.abaixa = 0; me.preso = true; audio.end('peito', 0.5); world.lamps.find((q) => q.id === 'velas').acesa = 0;
     for (const q of this.fogos) q.v = 1; let u = this.t; this.fundo((function* (h) { for (;;) { const dt = h.t - u; u = h.t; if (h.brasa < 0.3) for (const q of h.fogos) q.v = 0; h.ardeMarcas(dt); yield null; } })(this)); return E.certos.every((o) => M.includes(o));
   },
 };

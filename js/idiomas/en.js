@@ -286,7 +286,7 @@ export default {
   'Ela trancou os quartos. Ache as chaves.': 'She locked the rooms. Find the keys.',
   'Veja o que mudou no seu escritório.': 'See what changed in your office.',
   'Ela está contando até dez. Corra ou se esconda.': 'She\'s counting to ten. Run or hide.',
-  'Você se escondeu duas vezes no mesmo lugar. Quem repete o esconderijo é achado muito mais fácil.': 'You hid in the same place twice. Reusing a hiding spot makes you much easier to find.',
+  'Você atordoou Ash. Corra!': 'You stunned Ash. Run!',
   'Abrir o caderno': 'Open the notebook',
   'Olhar os desenhos': 'Look at the drawings',
   'Olhar o molde': 'Look at the pattern',

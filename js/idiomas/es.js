@@ -448,7 +448,7 @@ export default {
   'Ela trancou os quartos. Ache as chaves.': 'Cerró los cuartos con llave. Encuentra las llaves.',
   'Veja o que mudou no seu escritório.': 'Mira qué cambió en tu despacho.',
   'Ela está contando até dez. Corra ou se esconda.': 'Está contando hasta diez. Corre o escóndete.',
-  'Você se escondeu duas vezes no mesmo lugar. Quem repete o esconderijo é achado muito mais fácil.': 'Te escondiste dos veces en el mismo lugar. Repetir escondite hace que te encuentre mucho más fácil.',
+  'Você atordoou Ash. Corra!': '¡Aturdiste a Ash! ¡Corre!',
   'Abrir o caderno': 'Abrir el cuaderno',
   'Olhar os desenhos': 'Mirar los dibujos',
   'Olhar o molde': 'Mirar el patrón',
