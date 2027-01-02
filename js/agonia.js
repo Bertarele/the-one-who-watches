@@ -2,6 +2,7 @@
 import * as H from '../shared/house.js';
 import { FALAS, QUEIXAS, RESMUNGOS, NA_PAUSA, PENSA, QUADRO } from './roteiro.js';
 import { legendaDe, tr } from './i18n.js';
+import { XINGA } from './cacadas.js';
 
 const R = (a, b) => a + Math.random() * (b - a), um = (l) => l[Math.floor(Math.random() * l.length)], $ = (q) => document.querySelector(q);
 // quanto a luz dá e por quantos segundos
@@ -58,7 +59,7 @@ export const AGONIA = {
   // ------------------------------------------------------------ a perseguição
   // de tempos em tempos ela grita ou ri enquanto corre. O saco embaralhado não deixa repetir
   berra(C, dt) {
-    C.rosto0 = C.furia ? 'grito' : 'riso'; if (C.berroAte) { if (this.t < C.berroAte) { C.face = C.berroFace; return; } C.berroAte = 0; C.face = C.rosto0; } if ((C.bt -= dt) > 0 || this.falando) return;
+    C.rosto0 = C.furia ? 'grito' : 'riso'; if (C.berroAte) { if (this.t < C.berroAte) { C.face = C.berroFace; return; } C.berroAte = 0; C.face = C.rosto0; } if ((C.bt -= dt) > 0 || this.falando) return; if (C.furia && Math.random() < 0.65 && this.xinga(XINGA.corre, C, 0)) { C.bt = this.falando + R(1.6, 3.6); C.ft = Math.max(C.ft || 0, this.t + C.bt); return; } // com raiva do espelho, ela xinga mais do que grita
     if (!C.saco2?.length) { C.saco2 = BERROS.map((q) => [q, Math.random()]).sort((a, b) => a[1] - b[1]).map((q) => q[0]); if (C.saco2[0] === C.berrou) C.saco2.push(C.saco2.shift()); } const q = (C.berrou = C.saco2.shift()), [n, vol, face, cauda] = q, b = this.audio.buf[n]; C.bt = R(2.6, 5); if (!b) return;
     const boca = () => this.bocaDe(C), h = this.sfx(n, ...Object.values(boca()), vol, { ref: 3.2, rate: R(0.95, 1.05), cauda }); if (h) this.vozes.add({ h, boca, ate: this.t + b.duration }); const d = this.audio.fim(n); C.p.falando = d; C.berroFace = face; C.berroAte = this.t + d; C.bt += d; C.ft = Math.max(C.ft || 0, this.t + d + 1.5);
   },

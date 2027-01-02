@@ -2,6 +2,7 @@
 // A cabeça vira antes do corpo, ela volta devagar e só então abre a porta (ou se abaixa) e pega. Ela nunca aparece do nada.
 // Também é aqui que fica o tempo de respirar entre um susto e outro.
 import * as H from '../shared/house.js';
+import { XINGA } from './cacadas.js';
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, hip = Math.hypot;
 // chance de ela abrir o seu esconderijo: lugar novo, repetido uma vez, repetido mais vezes. FIM: no último capítulo
 export const CHANCE = [0.42, 0.8, 0.95], FIM = [0.54, 0.88, 0.97];
@@ -56,6 +57,7 @@ export const PROCURA = {
     C.encara = false; C.olho = null; C.pressa = false; C.face = 'sorriso'; C.vol = 0.9;
     if (!o.rapido) {
       // entra devagar e cruza a frente dele sem parar
+      if (C.furia) this.xinga(XINGA.busca, C);
       if (d(F) > 1.5) { C.ir(F[0], y, F[1], { vel: 1.5, anim: 'andaFaca', fim: 'andaFaca' }).catch(() => {}); if (await ate(() => C.chegou || d(F) < 1.5 || sai(), 18) && sai()) return fim('saiu'); }
       const P = this.depoisDe(e, F, [C.x, C.z]); audio.loop('peito', 'heart', 0.55, { fade: 1 }); if (d(F) > 0.9 && Math.random() < 0.7) this.sfx('riscafaca', C.x, y + 1.1, C.z, 0.7, { rate: 0.9 });
       C.trilha([F, ...(P ? [P] : [])], { vel: 1.1, anim: 'andaFaca', fim: 'idle' }).catch(() => {}); await ate(() => C.chegou || sai(), 7); if (sai()) return fim('saiu');
@@ -68,11 +70,11 @@ export const PROCURA = {
       C.trilha([[e.ex + this.saidaDe(e)[0] * 0.12, e.ez + this.saidaDe(e)[1] * 0.12]], { vel: 2.4, anim: 'correFaca', fim: 'idle', ja: 1 }).catch(() => {}); C.giro = 7; await ate(() => C.chegou || sai(), 2); if (sai()) return fim('saiu'); C.virar(cx, cz); C.faz('idle', 'riso'); C.encara = true; C.olho = alvo; audio.dip(0.3, 0.25); audio.loop('peito', 'heart', 1, { fade: 0.2 }); this.ilumina(C, 0.28, [0.6, 0.76, 1]); if (await ate(sai, 0.9)) return fim('saiu');
     }
     // volta até ele, olhando
-    const sussurra = (id) => { this.falando = 0; this.fala(id, C, 1); };
+    const sussurra = (id, x) => { this.falando = 0; this.fala((C.furia && x && this.ofensa(x)) || id, C, 1); }; /* com raiva do espelho, ela xinga em vez de chamar */
     if (!o.rapido) { C.face = 'sorriso'; C.trilha([...(d(F) > 0.5 && o.achar ? [F] : []), o.achar ? (rente ? this.joelhoDe(e) : [e.ex, e.ez]) : F], { vel: 0.95, anim: 'andaFaca', fim: 'idle' }).catch(() => {}); await ate(() => C.chegou || sai(), 6); if (sai()) return fim('saiu'); C.para(); C.virar(cx, cz); }
     if (!o.achar) {
       // encosta na fresta, escuta, e desiste. Ou finge que desiste
-      if (rente) { C.p.brando = 0.3; C.faz('crouch', 'neutro'); } await ate(sai, 0.5); if (sai()) return fim('saiu'); sussurra(Math.random() < 0.5 ? 'k5' : 'k7'); if (await ate(sai, 2.6)) return fim('saiu'); C.face = 'riso'; if (await ate(sai, 0.9)) return fim('saiu'); C.encara = false; C.olho = null; if (rente) { C.faz('idle', 'sorriso'); await ate(sai, 0.5); } this.sfx('risobaixo', C.x, y + 1.5, C.z, 0.9, { ref: 2.2 }); return fim('foi');
+      if (rente) { C.p.brando = 0.3; C.faz('crouch', 'neutro'); } await ate(sai, 0.5); if (sai()) return fim('saiu'); sussurra(Math.random() < 0.5 ? 'k5' : 'k7', XINGA.fareja); if (await ate(sai, Math.max(2.6, this.falando))) return fim('saiu'); C.face = 'riso'; if (await ate(sai, 0.9)) return fim('saiu'); C.encara = false; C.olho = null; if (rente) { C.faz('idle', 'sorriso'); await ate(sai, 0.5); } this.sfx('risobaixo', C.x, y + 1.5, C.z, 0.9, { ref: 2.2 }); return fim('foi');
     }
     if (rente) {
       // ela se abaixa devagar: primeiro os joelhos, depois as mãos, depois o rosto
@@ -82,7 +84,7 @@ export const PROCURA = {
     if (!SEM_PORTA.has(e.n)) {
       // a mão vai à porta, e a folha range alguns dedos. Dali, ele já vê a cara dela
       const lado = e.n === 'carro' ? -1 : (e.cx !== undefined ? ((cx - e.x) * Math.cos(e.yaw) - (cz - e.z) * Math.sin(e.yaw) < 0 ? -1 : 1) : 1), A = (this.armarioAberto = { id: e.id, lado, a: 0, dentro: true }), v = this.cam.position.clone(); await ate(sai, 0.05); const pega = (q) => { const a = world.alca; if (!a) return q.set(cx, y + 1.1, cz); a.g.updateWorldMatrix(true, false); return q.copy(a.g.localToWorld(v.set(a.p[0], a.p[1], a.p[2] < -0.5 ? a.p[2] : 0.05))); }; C.toque = { [lado > 0 ? 'L' : 'R']: pega, k: 0, vai: 2.2 }; if (await ate(sai, 0.6)) return fim('saiu');
-      if (!o.rapido) sussurra('k7'); this.sfx('creak1', cx, y + 1.3, cz, 1, { rate: 0.75, ref: 3 }); await passa(o.rapido ? 0.55 : 1.35, (k) => { A.a = (e.n === 'carro' ? 0.25 : 0.3) * S(k); }); if (sai()) return fim('saiu'); C.face = 'riso'; await ate(sai, o.rapido ? 0.12 : 0.5); if (sai()) return fim('saiu');
+      if (!o.rapido) sussurra('k7', XINGA.abre); this.sfx('creak1', cx, y + 1.3, cz, 1, { rate: 0.75, ref: 3 }); await passa(o.rapido ? 0.55 : 1.35, (k) => { A.a = (e.n === 'carro' ? 0.25 : 0.3) * S(k); }); if (sai()) return fim('saiu'); C.face = 'riso'; await ate(sai, o.rapido ? 0.12 : 0.5); if (sai()) return fim('saiu');
     } else { sussurra('k1'); C.face = 'riso'; if (await ate(sai, 0.9)) return fim('saiu'); }
     fx.hit(0.2); return fim('pego');
   },

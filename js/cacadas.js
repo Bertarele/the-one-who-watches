@@ -12,7 +12,7 @@ const ESPERA = [[95, 140], [80, 115], [52, 78], [34, 52]], LOGO = [[95, 140], [5
 // passo da busca, multiplicador da perseguição e duração da busca
 export const RITMO = [{ vel: 2.35, k: 0.9, seg: 24 }, { vel: 2.35, k: 0.86, seg: 26 }, { vel: 2.9, k: 1, seg: 32 }, { vel: 3.25, k: 1.08, seg: 38 }];
 // o que ela grita cega, e depois, correndo atrás dele
-export const XINGA = { cega: ['x3', 'x2', 'x1', 'x5', 'x4'], busca: ['x1', 'x2', 'x6', 'x7', 'x8', 'x4'] };
+export const XINGA = { cega: ['x3', 'x2', 'x1', 'x5', 'x4'], busca: ['x1', 'x2', 'x6', 'x7', 'x8', 'x4'], corre: ['x4', 'x1', 'x8'], /* na frente do esconderijo: farejando baixo, ou antes de abrir */ fareja: ['x5', 'x8', 'x1'], abre: ['x6', 'x1', 'x4'] };
 const JANELAS = H.WALLS.flatMap((w) => w.o.filter((o) => o.k === 'janela').map((o) => (w.z1 === w.z2 ? { l: w.l, x: o.c, z: w.z1, w: o.w || 1.4 } : { l: w.l, x: w.x1, z: o.c, w: o.w || 1.4 })));
 const M = new THREE.Matrix4(), TETO = H.WALL_H, RAIO = 0.75;
 
@@ -76,8 +76,10 @@ export const CACADAS = {
 
   // ------------------------------------------------------------ depois do espelho
   // um palavrão por vez. Enquanto a fala não foi gravada fica a legenda, com um berro no lugar da voz
+  // uma ofensa ao acaso, sem repetir nenhuma até passar por todas. null: nenhuma foi gravada
+  ofensa(l) { const g = this.gravadas(l), ja = (this.xJa ||= []); if (!g.length) return null; let o = g.filter((q) => !ja.includes(q)); if (!o.length) { const u = ja.at(-1); this.xJa = ja.filter((q) => !g.includes(q)); o = g.length > 1 ? g.filter((q) => q !== u) : g; } const id = um(o); this.xJa.push(id); return id; },
   xinga(l, C, folga = 0.4) {
-    if (this.falando || this.t < (this.xT || 0)) return false; const g = this.gravadas(l), ops = (g.length ? g : l).filter((q) => q !== this.xUlt), id = (this.xUlt = (this.xN = (this.xN || 0) + 1) <= 2 && !g.length ? l[this.xN - 1] : um(ops.length ? ops : l)); if (g.length) { this.fala(id, this.vozDe(C), 1); this.xT = this.t + (this.audio.buf['f_' + id]?.duration || 2.5) + folga; } else { this.legenda('O', legendaDe(id), 2.8); this.sfx(um(['caca_grito1', 'caca_grito2', 'caca_grito3']), C.x, C.y + 1.4, C.z, 1.1, { ref: 4, livre: 1, rate: R(0.9, 1.02) }); this.xT = this.t + 3.1 + folga; } return true;
+    if (this.falando || this.t < (this.xT || 0)) return false; const g = this.ofensa(l), id = g || um(l); if (g) { this.fala(id, this.vozDe(C), 1); this.xT = this.t + (this.audio.buf['f_' + id]?.duration || 2.5) + folga; } else { this.legenda('O', legendaDe(id), 2.8); this.sfx(um(['caca_grito1', 'caca_grito2', 'caca_grito3']), C.x, C.y + 1.4, C.z, 1.1, { ref: 4, livre: 1, rate: R(0.9, 1.02) }); this.xT = this.t + 3.1 + folga; } return true;
   },
   // cega: uma mão nos olhos, a outra cortando o ar. Ela anda para onde ouve barulho. Encostar nela acaba com a cegueira
   async cegaDeRaiva(C, lado, seg = 8) {
