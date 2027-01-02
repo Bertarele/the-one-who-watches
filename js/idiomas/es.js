@@ -409,6 +409,7 @@ export default {
   'Saia pela porta da frente.': 'Sal por la puerta principal.',
   'Ethan, ela dorme\nquando ri. Sou eu.\n\nO tabuleiro quer três\ncoisas minhas. Não\nposso dizer quais: ela\nlê ##tudo## por cima de\nmim. Se você errar,\neu não volto.': 'Ethan, ella duerme\ncuando ríe. Soy yo.\n\nEl tablero quiere tres\ncosas mías. No puedo\ndecir cuáles: ella lee\n##todo## por encima de\nmí. Si te equivocas,\nyo no vuelvo.',
   'Agora eu escovo os\ndentes com a porta\naberta.\n\nPra te ver chegando.\n\nVocê nem notou.': 'Ahora me cepillo los\ndientes con la puerta\nabierta.\n\nPara verte llegar.\n\nNi lo notaste.',
+  'Esse sabe brincar.\n\nFica quieto.\nNão ri de mim.\nNão vai embora.\n\nSó falta respirar.': 'Este sí sabe jugar.\n\nSe queda quieto.\nNo se ríe de mí.\nNo se va.\n\nSolo le falta respirar.',
   'Comprar:\n\npão\npilha pra lanterna\n~~presente do Ethan~~\ncorrente e cadeado\n~~faca~~ (já tem)': 'Comprar:\n\npan\npilas para la linterna\n~~regalo de Ethan~~\ncadena y candado\n~~cuchillo~~ (ya hay)',
   'Chave do quarto de criança': 'Llave del cuarto infantil',
   'Sempre que a chave geral cair, dá para religar a luz na sala da caldeira, no porão.': 'Siempre que salte el interruptor general, puedes volver a dar la luz en la sala de la caldera, en el sótano.',

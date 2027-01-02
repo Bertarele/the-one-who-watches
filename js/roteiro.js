@@ -245,6 +245,7 @@ export const BILHETES = [
   // desabafos: não pedem nada, só contam o que houve com ela
   { id: 12, livre: 2, x: 11.4, y: 4.5, z: 4.86, parede: 2, caneta: 'risco', cor: 'rosa', t: 'Agora eu escovo os\ndentes com a porta\naberta.\n\nPra te ver chegando.\n\nVocê nem notou.' },
   { id: 15, livre: 4, x: 14.35, y: 1.45, z: 6.41, parede: 2, cor: 'verde', t: 'Comprar:\n\npão\npilha pra lanterna\n~~presente do Ethan~~\ncorrente e cadeado\n~~faca~~ (já tem)' },
+  { id: 16, livre: 2, x: 17.9, y: 0.636, z: -9.13, cor: 'rosa', t: 'Esse sabe brincar.\n\nFica quieto.\nNão ri de mim.\nNão vai embora.\n\nSó falta respirar.' },
 ];
 
 // Os enigmas: cada um abre algo que a história precisa. A ajuda vem aos poucos, com erros ou com o tempo.

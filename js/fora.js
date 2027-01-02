@@ -2,11 +2,15 @@
 import * as THREE from 'three';
 import * as H from '../shared/house.js';
 import { U, SCALE, canvasTex, lit, noise, fbm, grime } from './materials.js';
+import { Builder } from './builder.js';
 
 const T = H.WALL_T / 2, G = H.TERRENO;
 let sd = 4177; const R = (a = 0, b = 1) => { sd = (sd * 16807) % 2147483647; return a + (sd / 2147483647) * (b - a); };
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const LUA = V(-0.42, 0.62, -0.66).normalize(), SOL = V(0.12, 0.3, 0.95).normalize();
+
+// onde as cordas do balanço dão a volta no galho, e o comprimento delas
+export const BALANCO = { x: 12.3, y: 2.92, z: -9.4, l: 2.49 };
 
 export class Fora {
   constructor(world, B) {
@@ -133,13 +137,32 @@ export class Fora {
   // ------------------------------------------------------------ plantas
   arvore(B, o) {
     B.zone = 'fora'; sd = 991 + o.seed * 7717; const eixo = V(0, 1, 0), q = new THREE.Quaternion(), e = new THREE.Euler();
-    const ramo = (p, d, L, r, n) => {
-      const f = p.clone().addScaledVector(d, L), m = p.clone().add(f).multiplyScalar(0.5), r1 = r * (n ? 0.66 : 0.25); q.setFromUnitVectors(eixo, d); e.setFromQuaternion(q);
+    let pega = null; const ramo = (p, d, L, r, n) => {
+      const f = p.clone().addScaledVector(d, L); if (o.galho && n === 6) pega = p.clone().lerp(f, Math.max(0, Math.min(1, (2.62 - p.y) / (f.y - p.y)))); const m = p.clone().add(f).multiplyScalar(0.5), r1 = r * (n ? 0.66 : 0.25); q.setFromUnitVectors(eixo, d); e.setFromQuaternion(q);
       B.geo('casca', new THREE.CylinderGeometry(r1, r, L * 1.03, r > 0.09 ? 9 : r > 0.03 ? 6 : 4, 1, true), B.M(m.x, m.y, m.z, e.x, e.y, e.z), '#cfc6ba', Math.max(1, Math.round(r * 9)), L * 1.2); if (!n) return;
       const k = n > 5 ? 1 : n > 1 ? 2 + (R() < 0.5 ? 1 : 0) : 3; for (let i = 0; i < k; i++) { const g = n > 5 ? 0.16 : n > 3 ? 0.46 : 0.6, x = V(R(-1, 1), R(-0.3, 0.6), R(-1, 1)).normalize(), nd = d.clone().multiplyScalar(1 - g * 0.5).addScaledVector(x, g * 1.5 * R(0.7, 1.1)); nd.y += n > 2 ? 0.12 : -0.04; ramo(f, nd.normalize(), L * R(n > 3 ? 0.76 : 0.62, 0.95), r1 * (i ? 0.74 : 0.96), n - 1); }
     };
     ramo(V(o.x, -0.1, o.z), V(R(-0.08, 0.08), 1, R(-0.08, 0.08)).normalize(), o.h * 0.22, o.w * 0.42, 7);
     for (let i = 0; i < 5; i++) { const a = i * 1.26 + R(0, 0.5); B.cyl('casca', 0.03, o.w * 0.2, 0.7, o.x + Math.cos(a) * o.w * 0.5, 0.08, o.z + Math.sin(a) * o.w * 0.5, '#cfc6ba', Math.sin(a) * 1.15, 0, -Math.cos(a) * 1.15, 6); }
+    // o galho grosso do balanço: sai do tronco, fica quase deitado onde as cordas dão a volta e termina em galhos finos
+    if (pega) {
+      const { x, y, z } = BALANCO, c = new THREE.CatmullRomCurve3([pega, V(pega.x + 0.42, 2.79, (pega.z + z) / 2), V(11.55, 2.9, z - 0.05), V(x - 0.3, y, z), V(x + 0.3, y, z), V(13.0, 2.97, z + 0.05), V(13.6, 3.14, z + 0.2), V(14.1, 3.42, z + 0.3)]), N = 40, L = c.getLength(), raio = (k) => 0.027 + 0.083 * (1 - k) ** 0.8 + 0.085 * Math.exp(-k * 16), g = new THREE.TubeGeometry(c, N, 1, 11), q = g.attributes.position, m = V(0, 0, 0);
+      for (let i = 0; i <= N; i++) { c.getPointAt(i / N, m); for (let j = 0; j <= 11; j++) { const n = i * 12 + j, a = (j % 11) * 1.7, r = raio(i / N) * (1 + 0.07 * Math.sin(a * 2 + i * 0.9) + 0.05 * Math.sin(a + i * 2.3)); q.setXYZ(n, m.x + (q.getX(n) - m.x) * r, m.y + (q.getY(n) - m.y) * r, m.z + (q.getZ(n) - m.z) * r); } } g.computeVertexNormals(); B.geo('casca', g, B.M(0, 0, 0), '#cfc6ba', L * 1.2, 2);
+      const em = (k) => c.getPointAt(k), d = (a, b, e) => V(a, b, e).normalize(); ramo(em(1), d(0.9, 0.5, 0.25), 0.42, 0.027, 3); ramo(em(0.86), d(0.5, 0.35, -0.8), 0.46, 0.026, 3); ramo(em(0.74), d(0.35, 0.9, 0.35), 0.5, 0.03, 3); ramo(em(0.3), d(0.3, 0.85, -0.5), 0.52, 0.034, 3);
+      for (const s of [-1, 1]) for (const [u, t] of [[-0.022, 0.08], [0, -0.05], [0.022, 0.1]]) B.geo('papelao', new THREE.TorusGeometry(0.083, 0.0115, 7, 22), B.M(x + s * 0.23 + u, y, z, 0, PI / 2 + t, 0), '#a08a60', 12, 1);
+    }
+  }
+
+  // ------------------------------------------------------------ balanço
+  // um pêndulo preso no galho: o vento mexe de leve, e quem encosta no assento empurra. gente: até onde vai com alguém sentado
+  balanco() {
+    const { x, y, z, l } = BALANCO, K = new Builder(); for (const s of [-1, 1]) { K.cyl('papelao', 0.0145, 0.0145, l - 0.07, s * 0.23, -0.07 - (l - 0.07) / 2, 0, '#a08a60', 0, 0, 0, 7); K.soft('papelao', 0.045, 0.06, 0.045, s * 0.23, -0.1, 0.0, '#8f7a52', 0, 0, 0, 3); K.soft('papelao', 0.042, 0.05, 0.042, s * 0.23, -l - 0.045, 0, '#8f7a52', 0, 0, 0, 3); K.cyl('papelao', 0.011, 0.004, 0.07, s * 0.23, -l - 0.1, 0, '#a08a60', 0, 0, s * 0.1, 6); }
+    K.box('tabua', 0.6, 0.034, 0.21, 0, -l, 0, '#6b5d4a'); const g = K.build(); g.position.set(x, y, z); this.g.add(g); this.bal = { g, a: 0.02, v: 0, maior: 0 }; this.gente = 0;
+  }
+  balanca(dt, t, corpos, vendo) {
+    const q = this.bal; if (!q) return; q.g.visible = vendo; const h = Math.min(dt, 0.05), { x, z, l } = BALANCO; let f = -Math.sin(q.a) * (9.81 / l) - q.v * 0.085 + (Math.sin(t * 0.61) * Math.sin(t * 0.23 + 1) + 0.5 * Math.sin(t * 1.9)) * 0.055;
+    if (this.gente) f += Math.sign(q.v || 1) * clamp((this.gente - q.maior) * 3.2, -0.3, 0.9); for (const [cx, cy, cz] of corpos) { const d = z - l * Math.sin(q.a) - cz, e = Math.abs(cx - x); if (e < 0.5 && Math.abs(d) < 0.42 && cy < 1.2) f -= Math.sign(d || 1) * (1 - Math.abs(d) / 0.42) * 15; }
+    const v0 = q.v; q.v += f * h; q.a = clamp(q.a + q.v * h, -0.9, 0.9); q.g.rotation.x = q.a; if (v0 * q.v < 0) { q.maior = Math.abs(q.a); if (q.maior > 0.085) this.aoRanger?.(q.maior); }
   }
 
   // capim de verdade, em quadras que somem quando estão fora da vista

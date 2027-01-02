@@ -247,7 +247,20 @@ export const CENAS = {
     if (!this.tem(6)) { this.obj('Leia o bilhete ao lado do quadro de luz.'); await this.bilhete(6); } if (!E.chaves.includes('garagem')) { this.obj('Ela mandou esquentar a mão. Onde?'); await this.chave('garagem'); } E.cap = 5; this.salva();
   },
   // a janela do quarto acesa, com ela na frente da luz
-  naJanela(on) { this.extras = []; if (on) this.lampada(2.6, 4.0, 10.6, 4.5, [1, 0.72, 0.42], 14).box = [0, 3, 6, 6.5, 6, 12.4]; },
+  // a ligação do quintal. Na janela está a Ashley de verdade: acende a luz, chega ao vidro com o celular no ouvido e chora enquanto fala. Encosta a mão no
+  // vidro, põe a mão no peito e olha para trás, com medo de ser ouvida. Quando desliga ela não some: fica olhando, vai embora andando, apaga a luz e sai do quarto
+  async daJanela() {
+    const { nor: A, me } = this, J = A.p.j, luz = [6.43, 4.15, 8.3], dele = () => A.virar(A.x + clamp(me.x - A.x, -5, 5), A.z + Math.max(5, me.z - A.z)), larga = () => { if (A.toque) A.toque.solta = 1; }, mao = (L, o) => { A.toque = { L, k: 0, vai: 1.7, dedos: 0.06, cot: [0.8, -1, -0.1], ...o }; };
+    const vidro = () => mao((v) => v.set(A.x + 0.46, 4.08, 11.89), { punho: [-0.75, 0, 0] }), choro = () => mao((v) => J.head.localToWorld(v.set(0.05, -0.01, 0.1)), { dedos: 0.35, cot: [1, -0.6, 0.3], vai: 1.3 }), peito = () => mao((v) => J.chest.localToWorld(v.set(-0.03, 0.06, 0.155)), { dedos: 0.2, cot: [1, -0.5, 0.1] });
+    A.por(5.9, 3, 8.5, -0.6).faz('idle', 'triste'); A.oculta = false; A.encara = false; A.olho = null; A.vol = 0.3; A.p.segura('fone'); A.p.ouve = 1; this.sfx('luz_liga', ...luz, 0.7, { ref: 5 }); this.naJanela(1, 3); await A.ir(3.2, 3, 11.45, { vel: 1.15, fim: 'foneTriste', lim: 9 }); dele(); A.encara = true;
+    let saiu = null; await this.ligacao({ falas: [() => { dele(); vidro(); }, 'g1', larga, 0.5, peito, 'g2', larga, 0.6, () => { this.fundo((function* () { A.olho = { x: 6.2, y: 4.5, z: 8.4 }; yield 1.5; A.olho = null; yield 0.9; choro(); })()); }, 'g3', () => { saiu = this.saiDaJanela(luz); }] }); await saiu;
+  },
+  async saiDaJanela(luz) {
+    const { nor: A } = this; A.face = 'triste'; A.p.ouve = 0; await this.w(0.5); if (A.toque) Object.assign(A.toque, { solta: 1, vai: 1.1 }); A.faz('idle', 'triste'); await this.w(1.1); A.encara = false; await A.ir(5.95, 3, 8.45, { vel: 0.8, lim: 10 }); A.virar(luz[0] + 1, luz[2]); A.toque = { R: (v) => v.set(...luz), k: 0, vai: 3.2, dedos: 0.5 }; await this.w(0.42); this.sfx('luz_desliga', ...luz, 0.7, { ref: 5 }); this.naJanela(0); A.toque.solta = 1;
+    (async () => { await this.w(0.5); await A.ir(8, 3, 9, { vel: 1, lim: 8 }); A.some(); A.p.segura(null); A.toque = null; })();
+  },
+  // rosto: uma luz fraca junto do vidro, para dar para ver quem está ali
+  naJanela(on, rosto) { this.extras = []; const q = [0, 3, 6, 6.5, 6, 12.4]; if (on) this.lampada(2.6, 4.0, 10.6, 4.5, [1, 0.72, 0.42], rosto ? 4 : 14).box = q; if (on && rosto) this.lampada(2.55, 4.75, 11.8, 2.4, [1, 0.8, 0.58], rosto).box = q; },
   // a ligação falha por um instante. Quando a linha volta, quem está do outro lado é ela. luz: o brilho do celular, nas cenas filmadas
   async interfere(luz) {
     const { cel, audio, fx } = this, P = { nome: '190', sinal: 0 }, Q = { nome: 'Ash', mal: 1, sinal: 4 }, k0 = luz?.cur, s0 = cel.dur, tela = (d) => { if (luz) luz.cur = k0 * (d === Q ? 0.12 : 1.35); else { cel.poe('ligacao', d); cel.dur = s0; } };
@@ -282,7 +295,7 @@ export const CENAS = {
       E.f.caca1 = 1; this.barulho = bar; tensao(12);
     };
     const piano = async () => {
-      if (!this.tem(8)) { await this.w(E.f.toca ? 2 : 9); E.f.toca = 1; rb(B[7].o); const pn = this.fundo((function* (h) { for (let n = 0; ; n++) { yield () => h.sala !== 'jantar' && !h.emCaca && !h.S.reading && h.barulho; h.pn = h.sfx('piano', 14.4, 1, 6.7, 1, { ref: 3.4 }); const f = h.t + 15; yield () => h.sala === 'jantar' || h.t > f; if (h.sala === 'jantar') { h.pn?.stop(0.1); h.sfx('pianada', 14.4, 1, 6.7, 0.5); } yield Math.min(70, 16 + n * 12); } })(this)); await this.bilhete(8); pn(); }
+      if (!this.tem(8)) { await this.w(E.f.toca ? 2 : 9); E.f.toca = 1; rb(B[7].o); const pn = this.fundo((function* (h) { for (let n = 0; ; n++) { yield () => h.sala !== 'jantar' && !h.emCaca && !h.S.reading && h.barulho; h.pn = h.sfx('piano', 14.4, 1, 6.7, 1.25, { ref: 3.4 }); const f = h.t + 15; yield () => h.sala === 'jantar' || h.t > f; if (h.sala === 'jantar') { h.pn?.stop(0.1); h.sfx('pianada', 14.4, 1, 6.7, 0.5); } yield Math.min(70, 16 + n * 12); } })(this)); await this.bilhete(8); pn(); }
       if (!E.chaves.includes('biblioteca')) { await this.enigma('piano', rb); rb(''); await this.chave('biblioteca', 1); this.salva(); } sustos(); porta(); if (!E.f.caca1) tensao(20);
       if (!this.tem(9)) { rb(B[8].o); await this.bilhete(9); }
       if (!E.chaves.includes('frente')) { await this.enigma('cofre', rb); rb(''); await this.chave('frente', 1); this.salva(); }
@@ -299,8 +312,8 @@ export const CENAS = {
     this.barulho = false; const fc = faca3D(); fc.rotation.set(0.1, 0, 1.2); this.poe('faca', fc, 7.74, 1.33, 12.16); const doSotao = this.chave('sotao');
     if (!E.f.corrente) { this.obj('Corte a corrente do portão.'); this.dyn = () => [{ id: 'corrente', hold: 4, label: 'Segure para cortar a corrente', x: 8, y: 1.15, z: 21.95, r: 2.4 }]; this.fundo((function* (h) { for (;;) { yield () => h.seg === 'corrente'; h.sfx('corrente', 8, 1.1, 22, 0.8); yield 1.6; } })(this)); await this.ate(() => this.feito.corrente); this.dyn = null; this.sfx('corta', 8, 1.1, 22, 1.1); this.sfx('corrente', 8, 0.4, 22, 1, { delay: 0.3 }); E.f.corrente = 1; this.salva(); this.obj(''); await this.w(1.2); }
     if (!E.f.escolha) {
-      this.naJanela(1); C.por(3.2, 3, 11.45, 0).faz('idle', 'sorriso'); C.encara = true; C.modo = 'fora'; await this.ligacao({ falas: ['g1', 0.5, 'g2', 0.6, 'g3'] }); this.obj('Vá embora pelo portão, ou volte para a casa.');
-      this.dyn = () => [{ id: 'ir', hold: 2.6, label: 'Segure para ir embora sem ela', x: 8, y: 1.15, z: 21.95, r: 2.4 }]; await this.ate(() => this.feito.ir || me.z < 16.4); this.dyn = null; C.some(); C.encara = false; this.naJanela(0); if (this.feito.ir) { this.abre('portao'); await this.w(1.4); await this.fimFuga(); } E.f.escolha = 1; await this.fala('g4'); await this.w(1.2); this.sfx('destranca', 8, 1.1, 12, 1.3, { ref: 4 });
+      C.some(); C.encara = false; C.modo = 'fora'; await this.daJanela(); this.obj('Vá embora pelo portão, ou volte para a casa.');
+      this.dyn = () => [{ id: 'ir', hold: 2.6, label: 'Segure para ir embora sem ela', x: 8, y: 1.15, z: 21.95, r: 2.4 }]; await this.ate(() => this.feito.ir || me.z < 16.4); this.dyn = null; if (this.feito.ir) { this.nor.some(); this.abre('portao'); await this.w(1.4); await this.fimFuga(); } E.f.escolha = 1; await this.fala('g4'); await this.w(1.2); this.sfx('destranca', 8, 1.1, 12, 1.3, { ref: 4 });
     }
     if (!E.chaves.includes('sotao')) this.obj('Volte para a casa.'); await doSotao; E.cap = 6; this.destranca(...H.DOORS.map((d) => d.id)); this.salva();
   },

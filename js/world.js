@@ -260,7 +260,7 @@ export class World {
 
   // ------------------------------------------------------------ móveis e objetos
   furniture(B, it) {
-    const y = it.l * 3; B.zone = (ROOM_AT(it.x, it.z, it.l) || { id: 'fora' }).id; if (it.t === 'arvore') return this.fora.arvore(B, it);
+    const y = it.l * 3; B.zone = (ROOM_AT(it.x, it.z, it.l) || { id: 'fora' }).id; if (it.t === 'arvore') return this.fora.arvore(B, it); if (it.t === 'balanco') return this.fora.balanco();
     if (it.t === 'mural') { const p = comTexto(plane(muralTex(), it.w, it.h, { alpha: 1, r: 0.9 }), muralTex); p.position.set(it.x, y + it.y + it.h / 2, it.z + 0.004); p.renderOrder = 2; this.g.add(p); return; }
     if (it.t === 'tapete') { const fx = it.d / it.w > 4, p = plane(fx ? passadeira(Math.round(it.d)) : ((this.tap ||= {})[it.cor] ||= tapeteTex(it.cor)), it.w, it.d, { r: 1 }); p.rotation.x = -Math.PI / 2; p.rotation.z = (it.r * Math.PI) / 2; p.position.set(it.x, y + 0.012, it.z); this.g.add(p); return; }
     if (it.t === 'quadro') {
@@ -527,7 +527,7 @@ export class World {
     if (this.ringing) { const on = this.t % 4 < 1.6; this.handset.position.y = 0.15 + (on ? Math.abs(Math.sin(t * 60)) * 0.006 : 0); this.handset.rotation.z = on ? Math.sin(t * 71) * 0.03 : 0; }
 
     this.det.update(dt, cam, this.fogo); if (this.evil.visible) for (const m of this.pulsa) m.emissiveIntensity = 0.5 + 0.45 * Math.sin(t * 1.7) * Math.sin(t * 0.63 + 1);
-    const sopro = this.morning ? 0.35 : this.mood > 0 ? 1.0 : 0.6; for (const c of this.cortinas) c.update(dt, cam, this.corpos, sopro); this.balancar(dt, cam, sopro);
+    const sopro = this.morning ? 0.35 : this.mood > 0 ? 1.0 : 0.6; for (const c of this.cortinas) c.update(dt, cam, this.corpos, sopro); this.balancar(dt, cam, sopro); this.fora.balanca(dt, t, this.corpos, this.vendoFora);
 
     this.visiveis(cam); this.espia(this.dentroDe); this.alavanca.rotation.x += ((this.geral ? -1.1 : 1.1) - this.alavanca.rotation.x) * Math.min(1, dt * 18); this.sinal.material.color.set(this.geral ? '#4fd07a' : '#d0382a'); for (const p of this.pinos) { const on = this.acesaEm(p.id); if (on !== p.on) { p.on = on; p.g.rotation.x = on ? -0.42 : 0.42; } p.g.visible = p.v.visible = !this.vis || this.vis.has(p.id); } this.fora.update(cam); const cl = H.levelOf(cam.y - 1.2);
     for (const l of this.lamps) {

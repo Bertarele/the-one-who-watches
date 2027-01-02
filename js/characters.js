@@ -184,6 +184,7 @@ const BRACOS_ELE = { aoFone: { R: [[-1.317, 0.6, -0.471], [-2.54, -0.703, -0.043
 // escovando: quanto cada junta do braço anda para a escova correr 2,4 cm ao longo dos dentes
 const VAIVEM = [[-0.139, 0.047, 0.036], [-0.041, 0.149, 0.015], [-0.046, 0.132, 0.037]];
 export const BRACOS = {
+  foneTriste: { R: [[-1.13, 0.53, -0.31], [-2.59, -0.33, -0.05], [0.45, -0.15, -0.63]] },
   aoFone: { R: [[-1.13, 0.53, -0.31], [-2.59, -0.33, -0.05], [0.45, -0.15, -0.63]] }, bebe: { R: [[-1.32, 0.59, -0.45], [-2.01, -0.57, 0.05], [0.43, -0.13, -0.12]] }, silencio: { R: [[-0.6, 0.48, 0], [-2.45, 0.58, 0.05], [0.01, 0.04, -0.04]] },
   assustada: { L: [[-0.42, -0.3, 0.02], [-2.2, 0.5, -0.03], [-0.28, 0.14, 0.1]], R: [[-0.56, 0.4, 0.02], [-2.12, -0.62, 0.05], [-0.34, -0.11, -0.1]] },
   escova: { R: [[-0.968, 0.355, -0.349], [-2.41, 1.042, 0.064], [0.295, 0.33, -0.835]] }, /* as cerdas nos dentes */
@@ -211,7 +212,7 @@ const AGACHA = { ...BAIXO, passo: [0.26, 0.12], apoio: 0.68, alto: 0.05, quadril
 // a risada da Ashley: a boca abre pouco, quem ri é o canto da boca, a bochecha e o olho apertado. Com a boca toda aberta ela parecia gritar
 const riLeve = (n, x, R) => { const a = Math.min(1, R[0]), s = Math.min(1, 0.55 + R[2] * 0.6); switch (n) { case 'abre': return 0.05 + a * 0.22; case 'sorri': return 1.05 + s * 0.45; case 'sorriE': return 0.5; case 'estica': return 0.3; case 'bochecha': return 0.85 + s * 0.35; case 'aperta': return 0.5 + s * 0.35; case 'dentesC': return 0.22 + a * 0.16; case 'dentesB': case 'desce': case 'nariz': case 'sobDesce': return 0; case 'sobDentro': return 0.24; case 'sobFora': return 0.3; } return x; };
 const rindo = (n, x, R, som) => { switch (n) { case 'abre': return Math.max(x * (som ? 0.3 : 0.7), R[0] * 0.82); case 'sorri': return Math.max(x * (som ? 0.75 : 0.9), R[2] * (som ? 1.7 : 1.3)); case 'estica': return Math.max(x * 0.5, R[2] * 0.32 + R[0] * 0.25); case 'bochecha': return som ? x : Math.max(x * 0.6, R[3] * 1.65); case 'aperta': return som ? x : Math.max(x * 0.6, R[3] * 1.15); case 'dentesC': return som ? Math.max(x * 0.6, 0.3 + R[0] * 0.65) : Math.max(x * 0.85, 1 + R[0] * 0.5); /* sem isto a boca abre e os dentes ficam escondidos atrás do lábio */ case 'sobDentro': return som ? x : x + R[0] * 0.3; } return x; };
-const NO_CHAO = new Set(['idle', 'posa', 'walk', 'run', 'stalk', 'freeze', 'crouch', 'espreita', 'levanta', 'bebe', 'levacopo', 'assustada', 'brava', 'cintura', 'rindo', 'conta', 'acena', 'silencio', 'aoFone', 'escova', 'batePorta', 'empurra', 'andaFaca', 'correFaca', 'correFone', 'golpe', 'espia', 'abraca']), _v = new THREE.Vector3(), _z = new THREE.Vector3();
+const NO_CHAO = new Set(['idle', 'posa', 'walk', 'run', 'stalk', 'freeze', 'crouch', 'espreita', 'levanta', 'bebe', 'levacopo', 'assustada', 'brava', 'cintura', 'rindo', 'conta', 'acena', 'silencio', 'aoFone', 'foneTriste', 'escova', 'batePorta', 'empurra', 'andaFaca', 'correFaca', 'correFone', 'golpe', 'espia', 'abraca']), _v = new THREE.Vector3(), _z = new THREE.Vector3();
 const CAMPOS = ['apoio', 'alto', 'quadril', 'bob', 'ponta', 'braco', 'cot', 'tronco', 'incl', 'fase', 'ini', 'sobe', 'exp', 'r0', 'r1', 'pico', 'forma', 'cai', 'chuta', 'desce'], _ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export class Person {
   constructor(o) {
@@ -375,6 +376,7 @@ export class Person {
       case 'conta': { const q = s(t * 1.1) * 0.02; o.spine[0] = 0.12 + q; o.neck[0] = 0.16; o.head = [0.2, 0, 0]; o.shL = [-1.5 + q, 0, 0.14]; o.elL = [-2.05, 0, -0.62]; o.shR = [-1.5 + q, 0, -0.14]; o.elR = [-2.05, 0, 0.62]; o.haL[0] = -0.3; o.haR[0] = -0.3; break; } // de cara na parede, com as mãos nos olhos
       case 'acena': o.shR = [-0.35, 0, -2.35]; o.elR = [-0.5, 0, -0.35 + s(t * 7.5) * 0.42]; o.head = [0, 0, 0.16]; break;
       case 'silencio': o.shR = [-0.95, 0, 0.32]; o.elR = [-2.1, 0, 0.3]; o.haR = [-0.2, 0, 0]; o.head = [0.12, 0, 0.2]; break;
+      case 'foneTriste': { const q = Math.max(0, s(t * 0.9)) * s(t * 15) * 0.012; /* o soluço sacode o peito */ o.spine[0] = 0.07 + q; o.chest[0] = 0.09 + q; o.head = [0.05, 0, -0.1]; o.shL = [0.06, 0, 0.1]; break; }
       case 'aoFone': o.shR = [-0.55, 0, -0.32]; o.elR = [-2.28, 0, -0.18]; o.haR = [0.1, 0, 0]; o.head = [0.04, 0, -0.16 + s(t * 0.8) * 0.03]; o.shL = [0.1, 0, 0.12]; break;
       // de cara no vidro: o tronco inclinado para a frente, o queixo erguido
       case 'vidraca': o.y = 0.96; o.spine[0] = 0.16; o.chest[0] = 0.1; o.neck[0] = -0.06; o.head = [-0.3 + s(t * 2.1) * 0.015, s(t * 0.9) * 0.03, s(t * 1.3) * 0.03]; o.thL[0] = -0.24; o.knL[0] = 0.3; o.thR[0] = 0.1; o.knR[0] = 0.12; break;

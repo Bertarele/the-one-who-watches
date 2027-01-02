@@ -56,7 +56,7 @@ export const COMODOS = {
     const pl = folha(planta, 0.66, 0.44); pl.rotation.x = -PI / 2; pl.rotation.z = -0.09; ver('planta', pl, 20.0, 0.933, 0.53, 'Abrir a planta', async () => { await this.mostra([planta()]); E.f.planta = 1; });
     // biblioteca
     const di = diario3D(); di.rotation.y = 0.5; ver('diario', di, -5.3, 0.47, 11.1, 'Ler o diário', async () => { await this.mostra(diario()); E.f.diario = 1; });
-    if (!this.contando) { this.contando = true; for (const f of ['contoEscritorio', 'contoCrianca', 'contoGaragem', 'contoOficina', 'contoBiblioteca']) this[f]().catch(() => {}); }
+    this.montaGalpao(); if (!this.contando) { this.contando = true; this.contaGalpao(); for (const f of ['contoEscritorio', 'contoCrianca', 'contoGaragem', 'contoOficina', 'contoBiblioteca']) this[f]().catch(() => {}); }
   },
 
   // ------------------------------------------------------------ escritório

@@ -247,6 +247,7 @@ export default {
   'Saia pela porta da frente.': 'Leave through the front door.',
   'Ethan, ela dorme\nquando ri. Sou eu.\n\nO tabuleiro quer três\ncoisas minhas. Não\nposso dizer quais: ela\nlê ##tudo## por cima de\nmim. Se você errar,\neu não volto.': 'Ethan, she sleeps\nwhen she laughs. It\'s me.\n\nThe board wants three\nthings of mine. I can\'t\nsay which: she reads\n##everything## over my\nshoulder. If you get it\nwrong, I don\'t come back.',
   'Agora eu escovo os\ndentes com a porta\naberta.\n\nPra te ver chegando.\n\nVocê nem notou.': 'Now I brush my teeth\nwith the door open.\n\nSo I can see you\ncoming.\n\nYou never noticed.',
+  'Esse sabe brincar.\n\nFica quieto.\nNão ri de mim.\nNão vai embora.\n\nSó falta respirar.': 'This one knows how\nto play.\n\nStays still.\nDoesn\'t laugh at me.\nDoesn\'t leave.\n\nIf only it breathed.',
   'Comprar:\n\npão\npilha pra lanterna\n~~presente do Ethan~~\ncorrente e cadeado\n~~faca~~ (já tem)': 'To buy:\n\nbread\nflashlight batteries\n~~Ethan\'s present~~\nchain and padlock\n~~knife~~ (have one)',
   'Chave do quarto de criança': 'Key to the child\'s room',
   'Sempre que a chave geral cair, dá para religar a luz na sala da caldeira, no porão.': 'Whenever the main breaker trips, you can turn the power back on in the boiler room, in the basement.',
