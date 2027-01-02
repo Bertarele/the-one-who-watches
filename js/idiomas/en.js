@@ -62,6 +62,7 @@ export default {
   '{o} no inventário.': '{o} added to the inventory.',
   '{o} no inventário ({n} de 3).': '{o} added to the inventory ({n} of 3).',
   'Você usou: {o}.': 'You used: {o}.',
+  'A chave não gira. Alguém segura a maçaneta do lado de fora.': 'The key won\'t turn. Someone is holding the handle from outside.',
   'Trancada por dentro.': 'Locked from the inside.',
   'Uma corrente prende o portão.': 'A chain holds the gate shut.',
   'Emperrada. Não abre por aqui.': 'Jammed. It won\'t open from this side.',

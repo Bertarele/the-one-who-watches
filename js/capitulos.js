@@ -323,6 +323,7 @@ export const CENAS = {
       if (!E.alicate) { rb(B[9].o); this.fundo((function* (h) { yield () => E.alicate || (h.fora && me.y < 1 && (h.feito.tentou_portao || Math.hypot(me.x - 8, me.z - 22) < 2.6)); if (!E.alicate) { h.api.warn('Uma corrente prende o portão.'); rb('Corte a corrente do portão.'); h.feito.viuPortao = 1; } yield () => E.alicate; if (!h.feito.viuPortao) rb(''); })(this)); }
     };
     await Promise.all([garagem(), piano()]); this.rumos = null;
+    if (this.faltaPolicia) { this.obj(this.feito.viuPortao ? 'Corte a corrente do portão.' : B[9].o); porta(); await this.ate(() => !this.faltaPolicia && !this.naPorta); await this.w(2.5); }
     if (!E.f.saiu) {
       this.obj(this.feito.viuPortao ? 'Corte a corrente do portão.' : B[9].o); await this.ate(() => !this.emCaca && !this.naPorta && !this.palmando); await this.retira(); this.barulho = false; await this.w(0.6); audio.loop('sobe', 'sobe', 0.35, { fade: 4 }); const la = () => this.fora && me.y < 1; for (let i = 1; i <= 10 && !la(); i++) { cel.msg(String(i)); await this.ate(la, 2.1); } audio.end('sobe', 0.4);
       if (!la()) { cel.msg('Lá vou eu.'); const q = [[2, 0, 2.2], [14.9, 0, 11.2], [8.8, 3, 9.5], [12.3, 0, 5.4]].filter(([x, y, z]) => Math.hypot(x - me.x, z - me.z) > 6 && !this.veVoce(x, y + 1, z, 1.4))[0] || [8.8, 3, 9.5]; C.solta(...q, 60); this.fala('u3', C, 1); /* a mesma coisa que ela escreveu no celular, agora na voz dela */ await this.ate(la); }

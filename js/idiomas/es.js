@@ -194,6 +194,7 @@ export default {
   '{o} no inventário.': 'En el inventario: {o}.',
   '{o} no inventário ({n} de 3).': 'En el inventario: {o} ({n} de 3).',
   'Você usou: {o}.': 'Usaste: {o}.',
+  'A chave não gira. Alguém segura a maçaneta do lado de fora.': 'La llave no gira. Alguien sujeta el pomo desde fuera.',
   'Trancada por dentro.': 'Cerrada por dentro.',
   'Uma corrente prende o portão.': 'Una cadena sujeta el portón.',
   'Emperrada. Não abre por aqui.': 'Atascada. No se abre desde aquí.',

@@ -8,7 +8,7 @@ class Fim extends Error {} // a cena foi interrompida pela história
 // cantos do lado de fora: de onde ela aparece, e para onde foge quando a caçada é no terreno
 export const RUA = [[-6, 0, -4], [-6.5, 0, -11.2], [9.5, 0, -12.2], [3.5, 0, -2], [12.5, 0, -3.5], [20, 0, -5], [20.5, 0, -11.5], [14, 0, -11.8], [24.3, 0, -8], [24.4, 0, 2], [24.4, 0, 9], [-8.6, 0, 2], [24.4, 0, 15], [2, 0, 16.5], [14, 0, 18], [-6, 0, 16], [20, 0, 18]];
 const PRIMEIRAS = ['cruza', 'conta', 'espia', 'jogo', 'ronda'], VISITAS = { 5: ['jogo', 'cruza', 'conta', 'espia', 'ronda', 'cruza'], 6: ['jogo', 'conta', 'cruza', 'ronda', 'conta', 'ronda', 'espia', 'jogo'] };
-const PORTA = { x: 8, y: 1.3, z: 12 }, QUARTOS = new Set(['infancia', 'quarto', 'escritorio', 'banheiro2', 'hospedes', 'atelie']);
+const PORTA = { x: 8, y: 1.3, z: 12 };
 const comprimento = (r) => { let s = 0; for (let i = 1; i < r.length; i++) s += Math.hypot(r[i].x - r[i - 1].x, r[i].z - r[i - 1].z) + Math.abs(r[i].y - r[i - 1].y); return s; };
 
 export const PARANOIA = {
@@ -175,10 +175,12 @@ export const PARANOIA = {
   },
 
   // ------------------------------------------------------------ "Polícia, alguém em casa?"
-  // espera você estar num quarto de cima, sem ninguém por perto
+  // acontece sempre, em qualquer das duas ordens do capítulo: enquanto não acontece, ele não consegue sair pela porta da frente
   async batida() {
-    const { me, E, cac: C } = this; const pode = () => E.cap === 5 && !E.f.saiu && !this.temMenina() && !this.world.isOpen('frente') && !this.naPorta && !this.palmando && !C.on && (C.modo === 'fora' || (C.modo === 'dutos' && !C.rasto)) && H.levelOf(me.y) === 1 && QUARTOS.has(this.sala) && this.livrePara() && this.calmo(60);
-    for (let n = 0; n < 2 && !E.f.policia; n++) { do { await this.ate(pode); await this.w(1.4); } while (!pode()); if (await this.naPortaDaFrente()) { E.f.policia = 1; this.salva(); await this.w(5); this.cel.msg('Eu tirei a voz dele de um vídeo. Você acreditou de novo.'); this.api.warn('Mensagem nova. T abre o celular.', 4); } else await this.w(40); }
+    const { me, E, cac: C, feito } = this, chave = () => E.chaves.includes('frente'), quieta = () => (!C.on && (C.modo === 'fora' || (C.modo === 'dutos' && !C.rasto))) || (chave() && !this.emCaca && !this.jogando() && !['caca', 'vasculha', 'procura'].includes(C.modo) && (!C.on || feito.mexeuPorta || (C.dist > 5 && !this.aVista(C))));
+    // vem em qualquer cômodo da casa. Com a chave da frente na mão, quase sem esperar; se ele já tentou girar a chave, na hora. A menina do andar de cima tem a vez dela
+    const pode = () => this.faltaPolicia && !this.world.isOpen('frente') && !this.naPorta && !this.palmando && quieta() && !(this.temMenina() && H.levelOf(me.y) === 1) && (chave() || Math.hypot(me.x - 8, me.z - 12) > 4) && this.livrePara() && this.calmo(feito.mexeuPorta ? 0 : chave() ? 6 : 25);
+    while (this.faltaPolicia) { do { await this.ate(pode); await this.w(feito.mexeuPorta ? 0.9 : 1.4); } while (!pode()); if (await this.naPortaDaFrente()) { E.f.policia = 1; this.salva(); await this.w(5); this.cel.msg('Eu tirei a voz dele de um vídeo. Você acreditou de novo.'); this.api.warn('Mensagem nova. T abre o celular.', 4); } else await this.w(chave() ? 10 : 30); }
   },
   // o olho mágico é um esconderijo de mentira: a câmera vai para o lado de fora da porta. Não esconde ninguém
   noOlho(ez = 11.35) { const { me } = this, h = { id: 'olho', olho: 1, n: 'olho', x: 8, y: 1.52, z: 12.07, yaw: PI, giro: 0.045, ex: 8, ez, l: 0 }; this.api.esconde(h, 0); Object.assign(me, { status: 'hidden', hide: h, yaw: PI, pitch: 0, crouch: false }); this.audio.play('click', { vol: 0.3, rate: 0.6 }); return () => me.status === 'alive'; },
@@ -198,7 +200,7 @@ export const PARANOIA = {
       bate(); await this.w(2.2); await this.fala('pm1', boca); await this.w(0.5); this.obj(OBJ);
       this.dyn = () => (this.livrePara() ? [{ id: 'olho', label: 'Olhar pelo olho mágico', x: 8, y: 1.5, z: 11.84, r: 1.7, bias: -0.25 }] : []); let desceu = false, prox = this.t + 14, fora = 0;
       for (const f = this.t + 95; this.t < f && !this.feito.olho && !this.querMenina(); ) { await this.ate(() => this.feito.olho || (!desceu && me.y < 2.3) || this.t > prox, 5); if (this.feito.olho) break; if (!desceu && me.y < 2.3) { desceu = true; this.fala('pm1', boca); prox = this.t + 13; } else if (this.t > prox) { prox = this.t + 15; bate(); if (++fora % 2) this.fundo((function* (h) { yield 2; if (!h.feito.olho) h.fala('pm1', boca, 1); })(this)); } }
-      if (!this.feito.olho) { this.cel.msg('Nem foi abrir a porta. Que feio, Ethan.'); return fim(false); }
+      if (!this.feito.olho) { if (!this.querMenina() && !this.nemFoi) { this.nemFoi = true; this.cel.msg('Nem foi abrir a porta. Que feio, Ethan.'); } return fim(false); }
       for (const v of this.vozes) v.h?.stop(0.08); this.vozes.clear(); this.falando = 0; this.legenda(); await this.varandaVazia(); this.dyn = dyn || null;
       // ele se vira (ou anda, ou ouve a madeira estalar atrás dele) e ela já vem
       const virou = () => Math.cos(me.yaw - PI) < 0.42 || Math.hypot(me.x - 8, me.z - 11.1) > 0.7; if (!(await this.ate(virou, 4.5))) { this.sfx('creak1', 7.4, 0.1, 6.5, 1.2, { ref: 4 }); await this.ate(virou, 0.9); }
