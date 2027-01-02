@@ -1,4 +1,4 @@
-// A menina no quarto de infância. Desde que Ethan pega o espelho, a porta dela fica aberta. Ele passa na frente e, no fundo do quarto,
+// A menina no quarto de infância. Desde que Ethan pega o espelho, a porta dela fica aberta, e o quarto, vazio. Só quando ele passa na frente, no fundo do quarto,
 // uma menina de roupa rosa suja, abraçada num urso, pede ajuda. Ele pergunta quem ela é, e a porta começa a se fechar.
 // Quando falta pouco, ela corre; no instante em que a porta fecha, quem abre é Ashley, e só o espelho tira as mãos dela do pescoço dele. Por isso a cena
 // espera Ethan estar com o espelho. Depois ela fica cega, xinga, caça de raiva, e outro espelho aparece na casa. O trailer usa a mesma cena, com corte no fim.
@@ -7,7 +7,7 @@ import { Ator } from './atores.js';
 import { crianca } from './crianca.js';
 import { rostos } from './pessoas.js';
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
-const PORTA = 'infancia', D = H.DOOR_BY_ID[PORTA], FORA = { x: 14, z: D.z }, /* quem abre está dentro do quarto: a folha vem para o corredor */ LUGAR = [7.8, D.z - 0.8], FUNDO = 13.7, MIRA = 0.246, linha = (x) => LUGAR[1] + (x - LUGAR[0]) * MIRA, TRILHO = linha(FUNDO), /* ela corre na linha dos olhos dele: pela fresta que sobra, dá para vê-la vindo */ FALTA = 0.363; // abertura da porta (antes da suavização) em que ainda falta 30% do giro
+const PORTA = 'infancia', D = H.DOOR_BY_ID[PORTA], FORA = { x: 14, z: D.z }, /* quem abre está dentro do quarto: a folha vem para o corredor */ LUGAR = [7.8, D.z - 0.8], FUNDO = 13.7, MIRA = 0.246, linha = (x) => LUGAR[1] + (x - LUGAR[0]) * MIRA, TRILHO = linha(FUNDO), /* ela corre na linha dos olhos dele: pela fresta que sobra, dá para vê-la vindo */ VEM = [[13.2, 7.2], [12.6, 7.0], [13.7, 7.4], [12.2, 7.4], [11.8, 7.0]], /* de onde ela vem quando ele já olha para dentro */ FALTA = 0.363; // abertura da porta (antes da suavização) em que ainda falta 30% do giro
 
 export const MENINA = {
   // ela é outra pessoa, com corpo, roupa e urso próprios. Só existe a partir daqui
@@ -30,16 +30,20 @@ export const MENINA = {
     E.f.menina = 1; this.espEm = this.t + 30; this.caixa?.rate(0.45); this.caixa?.stop(3); this.obj(antes.t || ''); this.barulho = bar; await this.ate(() => !this.emCaca && C.modo !== 'cena', 90); this.salva(1);
     await this.ate(() => this.sala === 'infancia' && this.calmo(10) && !this.falando && !C.on); await this.w(1.2); this.fala('me3', null, 1); // quando ele tem coragem de entrar, o quarto está vazio
   },
-  // a porta dela fica aberta para o corredor, sem que ele veja abrir, e a menina já está no fundo do quarto quando ele chega
+  // a porta dela fica aberta para o corredor, sem que ele veja abrir. Até ele passar na frente não há ninguém no quarto, por qualquer porta que ele entre
   *portaDela() {
-    const { me, world } = this, q = world.doors[PORTA], M = this.cri, ve = (x, y, z) => this.veVoce(x, y, z, 1.3, 30), perto = () => Math.hypot(me.x - D.x, me.z - D.z) < 1.9;
+    const { me, world } = this, q = world.doors[PORTA], perto = () => Math.hypot(me.x - D.x, me.z - D.z) < 1.9;
     for (;;) {
-      yield 0.2; if (!this.temMenina()) { if (M.on) M.some(); continue; }
-      if (q.mao === undefined && !(q.open && q.lado === -1) && !perto() && !ve(D.x, 4.2, D.z)) { world.setDoor(PORTA, false, 'now'); world.setDoor(PORTA, true, 'now', FORA); }
-      const la = this.sala === 'corredor2'; if (M.on !== la && !ve(FUNDO, 3.8, TRILHO)) { if (la) this.fundoDoQuarto(M); else M.some(); }
+      yield 0.2; if (!this.temMenina()) continue;
+      if (q.mao === undefined && !(q.open && q.lado === -1) && !perto() && !this.veVoce(D.x, 4.2, D.z, 1.3, 30)) { world.setDoor(PORTA, false, 'now'); world.setDoor(PORTA, true, 'now', FORA); }
     }
   },
   fundoDoQuarto(M) { M.por(FUNDO, 3, TRILHO, -PI / 2).faz('abraca', 'triste'); M.alvoYaw = undefined; M.encara = false; M.olho = { x: 12.6, y: 3.2, z: TRILHO + 0.1 }; M.p.urso(0); },
+  // ele já está olhando para o fundo do quarto: ela não surge do nada. Vem andando do lado escuro, com o urso no braço, para e se vira para ele
+  async chegaNoFundo(M) {
+    const ve = (x, z) => this.veVoce(x, 3.8, z, 1.05, 30), y = 3, de = ve(FUNDO, TRILHO) && VEM.find(([x, z]) => !ve(x, z) && H.isFree(x, z, y)); this.fundoDoQuarto(M); if (!de) return;
+    M.por(de[0], y, de[1], Math.atan2(FUNDO - de[0], TRILHO - de[1])); M.p.urso(1); M.p.brando = 0.35; this.sfx('kid_steps', de[0], y + 0.2, de[1], 0.9, { ref: 3 }); await M.trilha([[FUNDO, TRILHO]], { vel: 1.05, anim: 'walk', fim: 'abraca' }).catch(() => {}); M.p.urso(0); M.faz('abraca', 'triste'); M.virar(D.x, D.z); await this.w(0.7); M.p.brando = 0;
+  },
   // com o espelho no bolso, a caixinha de música toca sozinha no quarto de criança, de tempos em tempos. Ninguém manda ele subir
   *caixinhaChama() {
     const { me, E, cac: C } = this; yield 12; for (;;) {
@@ -52,10 +56,10 @@ export const MENINA = {
     const { me, audio, fx, world, cac: C, cam } = this, M = await this.pequena(), q = world.doors[PORTA], y = 3, vol0 = C.vol;
     me.preso = true; me.crouch = false; const olho = (this.forca = { x: D.x, y: y + 1.32, z: D.z, k: o.antes ? 3.4 : 9 }); audio.dip(0.6, 0.5);
     const sala = this.lampada(14.9, y + 2.2, D.z + 0.4, 4.2, [0.62, 0.76, 1], 0), chao = this.lampada(D.x + 0.3, y + 1.5, D.z, 2.7, [0.55, 0.7, 1], 0); sala.box = [D.x + 0.06, y, 5, 16, y + 3, 12]; chao.box = [6.5, y, 7.4, D.x + 0.02, y + 3, 11.6]; const frente = this.lampada(FUNDO - 1.1, y + 1.5, TRILHO - 0.15, 1.9, [1, 0.86, 0.78], 0); frente.box = sala.box; sala.peso = frente.peso = 0.05; let brilho = 0; const fio = this.fundo((function* () { for (;;) { sala.cur = brilho * 0.7; frente.cur = brilho * (M.on ? 1.25 : 0.7); frente.x = M.on ? Math.max(D.x + 0.6, M.x - 1.1) : FUNDO - 1.1; if (M.on) frente.z = M.z - 0.15; chao.cur = brilho * 0.5 * q.cur; yield null; } })());
-    C.para(); C.some(); C.livre = false; C.vol = 0; C.toque = null; C.p.segura(null); if (!o.aberta || !M.on) this.fundoDoQuarto(M); if (!o.aberta) world.setDoor(PORTA, false, 'now');
+    C.para(); C.some(); C.livre = false; C.vol = 0; C.toque = null; C.p.segura(null); if (!o.aberta) this.fundoDoQuarto(M); if (!o.aberta) world.setDoor(PORTA, false, 'now');
     // a porta já estava aberta: ele estaca, e a luz do quarto cresce devagar em volta dela. Se ele a tinha fechado, ela range e abre sozinha, para o lado dele
     const clareia = () => this.fundo((function* (h) { const t = h.t; for (;;) { brilho = 0.85 * S((h.t - t) / 1.6); if (h.t - t > 1.7) return; yield null; } })(this));
-    if (o.aberta) { const indo = this.levaEu(...LUGAR, 1.25); this.sfx('creak1', D.x + 1.5, y, D.z, 1, { ref: 3, livre: 1, delay: 0.15 }); clareia(); await indo; await this.w(0.25); } else if (o.antes) { const indo = this.levaEu(...LUGAR, 1.25); await this.w(0.35); this.sfx('creak2', D.x, y + 1.2, D.z, 1.3, { ref: 3, livre: 1 }); world.setDoor(PORTA, true, 0.42, FORA); clareia(); await indo; await this.ate(() => q.cur > 0.98, 3); } else { [me.x, me.z] = LUGAR; world.setDoor(PORTA, true, 'now', FORA); brilho = 0.85; }
+    if (o.aberta) { const vem = this.chegaNoFundo(M), indo = this.levaEu(...LUGAR, 1.25); this.sfx('creak1', D.x + 1.5, y, D.z, 1, { ref: 3, livre: 1, delay: 0.15 }); clareia(); await indo; await vem; await this.w(0.25); } else if (o.antes) { const indo = this.levaEu(...LUGAR, 1.25); await this.w(0.35); this.sfx('creak2', D.x, y + 1.2, D.z, 1.3, { ref: 3, livre: 1 }); world.setDoor(PORTA, true, 0.42, FORA); clareia(); await indo; await this.ate(() => q.cur > 0.98, 3); } else { [me.x, me.z] = LUGAR; world.setDoor(PORTA, true, 'now', FORA); brilho = 0.85; }
     if (me.light) { me.light = false; audio.play('click', { vol: 0.35 }); } const caixa = (this.caixa = audio.play('tr_caixinha', { pos: { x: 13.2, y: y + 0.8, z: D.z }, vol: o.antes ? 1.5 : 1.15, ref: 3.2, livre: 1, muf: 3000, firme: 1 })); olho.x = FUNDO; olho.y = y + 0.82; olho.z = TRILHO + 0.03; olho.k = 4;
     // ela pede ajuda chorando, parada, com o urso no colo. A câmera chega devagar enquanto ela fala
     const zoom = this.aos(o.antes ? 3.2 : 2.6, (k) => { this.api.fov(74 - 38 * S(k)); }); await this.w(o.antes ? 0.9 : 0.35); caixa?.vol(o.antes ? 0.66 : 0.48, 0.4); /* a caixinha continua, mais baixa, para as duas vozes ficarem na frente */ const voz = this.fala('me1', M, 0, 5.2); await this.w(1.5); M.olho = null; M.encara = true; await voz; await zoom;
