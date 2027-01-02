@@ -95,7 +95,7 @@ export class Historia {
     Object.assign(me, { crouch: false, light: E.cap > 2 && E.lanterna, stamina: 1, tired: false, pitch: 0, vx: 0, vz: 0, moving: false }); this.api.setMode('play'); this.api.show(null); this.fx.fade(1); this.luzes(null); this.roda();
   }
   async roda() {
-    const tok = (this.tok = {}); try { await this.audio.ready; await this.audio.rh; if (tok !== this.tok) return; if (!this.E.f.prologo) { await this.prologo(); this.E.f.prologo = 1; } for (;;) { this.soltas(); await this['cap' + this.E.cap](); } } catch (e) { if (!(e instanceof Parou)) { console.error(e); } }
+    const tok = (this.tok = {}); try { await this.audio.ready; await this.audio.rh; if (tok !== this.tok) return; if (!this.E.f.prologo) { await this.prologo(); this.E.f.prologo = 1; } for (;;) { if (this.cenCap !== this.E.cap) this.viraCapitulo(); this.soltas(); await this['cap' + this.E.cap](); } } catch (e) { if (!(e instanceof Parou)) { console.error(e); } }
   }
 
   // ------------------------------------------------------------ textos
@@ -202,11 +202,13 @@ export class Historia {
     this.poe('enigma_' + id, null, G.x, G.y, G.z, G.usa, () => { if (this.emCaca || this.jogando()) this.api.warn('Agora não. Ela está atrás de você.'); else this.quebra.abre(id); }, { bias: -0.05, r: 2.3 }); await this.ate(() => E.f[k] && !this.quebra.aberto); this.tira('enigma_' + id); this.cenario();
   }
   // o que muda na casa conforme os enigmas: baú, gaveta do piano e cofre
+  // o capítulo virou no meio da partida: o que só existe a partir dele entra agora, sem depender de sair e voltar
+  viraCapitulo() { const cap = (this.cenCap = this.E.cap); if (cap === 6) this.montaRitual(); if (cap === 5) this.fundo((function* (h) { yield () => h.sala !== 'cozinha'; h.poeFacas(); })(this)); }
   cenario(ja) {
     const { E, world } = this, g = (id, m, x, y, z) => this.poe('cen_' + id, m, x, y, z), move = (f) => { if (ja) f(1); else this.fundo((function* () { for (let k = 0; k < 1; k = Math.min(1, k + 0.03)) { f(ease(k)); yield null; } f(1); })()); }, abriu = (id) => { const era = (this.vis ||= {})[id]; this.vis[id] = !!E.f['e_' + id]; return !ja && !era && this.vis[id]; };
     if (ja && E.f.baba) this.baba();
     if (!E.f.e_bau) { g('cadeado', cadeado3D(), 11.0, 3.29, 5.655); world.tampa.rotation.x = 0; } else { this.tira('cen_cadeado'); if (abriu('bau')) move((k) => { world.tampa.rotation.x = -1.08 * k; }); else world.tampa.rotation.x = -1.08; } this.vis ||= {}; this.vis.bau = !!E.f.e_bau;
-    const gv = g('gaveta', gaveta3D(), 14.9, 0.68, 7.198), z = 7.198; if (E.f.e_piano) { if (abriu('piano')) move((k) => { gv.position.z = z + 0.14 * k; }); else gv.position.z = z + 0.14; } g('cofre', cofre3D(!!E.f.e_cofre), -2.72, 0.782, 5.42); this.montaCasinha(); this.montaRitual(); this.poeFacas(); world.quarta(true);
+    const gv = g('gaveta', gaveta3D(), 14.9, 0.68, 7.198), z = 7.198; if (E.f.e_piano) { if (abriu('piano')) move((k) => { gv.position.z = z + 0.14 * k; }); else gv.position.z = z + 0.14; } g('cofre', cofre3D(!!E.f.e_cofre), -2.72, 0.782, 5.42); this.montaCasinha(); this.montaRitual(); this.poeFacas(); world.quarta(true); this.cenCap = E.cap;
   }
   le(id) { const n = BILHETES.find((b) => b.id === id); this.tira('nota' + id); this.E.notas.push(id); this.S.reading = true; this.lendo = [n, this.E.desenhos[id]]; this.api.folha(folhaTela(...this.lendo, 2)); this.audio.play('paper', { vol: 0.8 }); }
   chave(id, ja) { // ja: está dentro de alguma coisa que acabou de abrir
@@ -374,7 +376,7 @@ export class Historia {
   update(dt) {
     if (!this.on) return; this.t += dt; if (this.audio.assustou) { this.audio.assustou = false; this.anotaSusto(); } if (!this.E.lanterna) this.me.light = false; this.quebra.update(dt); const { me, audio, S } = this, jogo = S.mode === 'play';
     for (const e of [...this.esperas]) { let ok = false; try { ok = e.cond(); } catch (x) { console.error(x); } if (ok || this.t >= e.fim) { this.esperas.delete(e); e.res(!!ok); } }
-    for (const r of [...this.fundos]) if (!r.e || r.e()) { const n = r.g.next(), v = n.value; if (n.done) this.fundos.delete(r); else if (typeof v === 'number') { const f = this.t + v; r.e = () => this.t >= f; } else r.e = typeof v === 'function' ? v : null; }
+    for (const r of [...this.fundos]) if (!r.e || r.e()) { let n; try { n = r.g.next(); } catch (x) { console.error(x); this.fundos.delete(r); continue; } /* um acontecimento que quebra sai sozinho, sem parar os outros */ const v = n.value; if (n.done) this.fundos.delete(r); else if (typeof v === 'number') { const f = this.t + v; r.e = () => this.t >= f; } else r.e = typeof v === 'function' ? v : null; }
     if (jogo && me.status === 'alive' && !me.preso && !me.hide && !me.entra && !me.deita && !this.plan && !this.morte && !this.emCaca && !S.reading) this.esquecidas.passo(dt, [me], [me, ...[this.nor, this.cac, this.hom].filter((a) => a?.on).map((a) => ({ x: a.x, y: a.y, z: a.z, anda: !!a.rota }))]);
     if (this.objT > 0 && this.objT < 99 && S.mode === 'play' && !S.reading && !this.bolsa.aberto && (this.objT -= dt) <= 0) { this.objT = 0; $('#objetivo').classList.add('some'); }
     this.falando = Math.max(0, this.falando - dt); for (const v of this.vozes) if (this.t > v.ate) this.vozes.delete(v); else { const p = v.boca(); v.h.move(p); if (v.so && v.so() !== v.era) { v.era = v.so(); v.h.vol(v.era, 0.15); } if (v.som && this.t - v.u > 0.1) { v.u = this.t; const q = v.som(); v.h.vol(q.vol, 0.2); v.h.muf(q.hz); } if (v.cresce && this.t - v.u > 0.12) { v.u = this.t; const l = this.longeDe(p); v.h.vol(v.cresce * l.g, 0.25); v.h.muf(l.hz); } } this.surge(); if (this.morte) { this.uMorte(dt); return; }
