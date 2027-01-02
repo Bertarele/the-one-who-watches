@@ -43,7 +43,7 @@ export const NOITES = {
   espia(A) { const e = this.me.hide, c = e.cx ?? e.x, d = e.cz ?? e.z; this.forca = { x: 0, y: 0, z: 0, k: 2.6, get yaw() { return Math.atan2(c - A.x, d - A.z); }, get pitch() { return Math.atan2(A.y + 1.35 - e.l * 3 - e.y, Math.hypot(A.x - c, A.z - d)); } }; },
   // com o pulo do susto, ela se afasta de quem a assustou até sobrar este espaço entre os dois
   recua(A, folga) {
-    this.fundo((function* (h) { yield 0.22; const { me } = h, x0 = A.x, z0 = A.z, dx = x0 - me.x, dz = z0 - me.z, L = Math.hypot(dx, dz) || 1, m = clamp(folga - L, 0.12, 0.6), [x1, z1] = H.collide(x0 + (dx / L) * m, z0 + (dz / L) * m, A.y, 0.26, h.world.isOpen), t0 = h.t; for (;;) { const k = Math.min(1, (h.t - t0) / 0.34), s = k * (2 - k); A.x = x0 + (x1 - x0) * s; A.z = z0 + (z1 - z0) * s; if (k >= 1) return; yield null; } })(this));
+    this.fundo((function* (h) { yield 0.22; const { me } = h, x0 = A.x, z0 = A.z, dx = x0 - me.x, dz = z0 - me.z, L = Math.hypot(dx, dz) || 1, m = clamp(folga - L, 0.12, 0.6), [x1, z1] = H.desliza(x0, z0, dx / L, dz / L, m, A.y, 0.26, h.world.isOpen), t0 = h.t; for (;;) { const k = Math.min(1, (h.t - t0) / 0.34), s = k * (2 - k); A.x = x0 + (x1 - x0) * s; A.z = z0 + (z1 - z0) * s; if (k >= 1) return; yield null; } })(this));
   },
   // vira parada, sem passinhos: primeiro os olhos e a cabeça, depois o peito, e o corpo gira sobre um pé só. lento = quantas vezes mais devagar
   async viraPara(A, x, z, { lento = 1, segura = 0, fone = 0 } = {}) {

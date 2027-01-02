@@ -49,7 +49,7 @@ export const COMODOS = {
     // quarto de criança
     ver('desenhos', null, 9.66, 4.1, 7, 'Olhar os desenhos', async () => { await this.mostra([0, 1, 2].map(desenho)); E.f.desenhos = 1; }, { r: 2.2 });
     // ateliê
-    const mo = folha(molde, 0.62, 0.45); mo.rotation.z = -0.03; ver('molde', mo, 21.0, 4.42, 0.062, 'Olhar o molde', () => this.mostra([molde()]), { r: 2.1 });
+    const mo = folha(molde, 0.62, 0.45); mo.rotation.z = -0.03; ver('molde', mo, 21.0, 4.42, 0.075, 'Olhar o molde', () => this.mostra([molde()]), { r: 2.1 });
     // garagem
     if (!this.coisas.has('mala')) { const M = (this.mala = mala3D()); M.abre(E.f.mala ? 1 : 0); const passa = () => this.mostra([passagem()]).then(() => { E.f.passagem = 1; }); ver('mala', M.g, MALA.x, MALA.y, MALA.z, () => (E.f.mala ? 'Ver a passagem' : 'Abrir a mala'), async () => { if (E.f.mala) { await passa(); return; } if (this.abrindoMala) return; this.abrindoMala = true; this.sfx('click', MALA.x, 0.2, MALA.z, 0.9, { livre: 1, rate: 0.8 }); this.sfx('creak2', MALA.x, 0.2, MALA.z, 0.5, { livre: 1, delay: 0.2, rate: 1.3 }); await this.aos(0.95, (k) => M.abre(k)); this.abrindoMala = false; E.f.mala = 1; }, { dy: 0.16, r: 2.1 }); }
     // oficina

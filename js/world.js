@@ -247,6 +247,36 @@ export class World {
     }
     return [x, z];
   }
+  // no modo história o corpo e a folha se empurram de verdade. Cada porta lembra de que lado ele está, e daí ele só sai dando a volta nela.
+  // e: { x, z, y }. Devolve as folhas que continuaram apertando-o
+  folhaCorpo(e, r, dt) {
+    const R = r + 0.022, lim = 3.2 * dt, aperta = [];
+    for (const q of Object.values(this.doors)) {
+      const L = q.d.w - 0.045, px = e.x - q.o.position.x, pz = e.z - q.o.position.z; if (q.cur < 0.02 || Math.abs(q.d.y - e.y) > 1.2 || px * px + pz * pz > (L + R + 0.3) ** 2) { q.dele = 0; continue; }
+      const mede = (a) => { const c = Math.cos(a), s = -Math.sin(a); return [px * c + pz * s, px * -s + pz * c, c, s]; }; let [t, n, c, s] = mede(q.o.rotation.y);
+      if (t <= 0 || t >= L) { if (t < -R || t > L + R || !q.solta && q.how !== 'slam') q.dele = 0; const u = t <= 0 ? 0 : L, dx = px - c * u, dz = pz - s * u, d = Math.hypot(dx, dz); if (d < R && d > 1e-5) { const k = Math.min(R - d, lim) / d; e.x += dx * k; e.z += dz * k; } continue; }
+      q.dele ||= Math.sign(mede(q.ant)[1]) || 1; let falta = R - q.dele * n; if (falta <= 0) continue; const abre = q.a1 - q.a0, w = Math.abs(abre);
+      // entreaberta, ela cede a quem entra, no passo dele
+      if (q.mao !== undefined && !q.presa && t > 0.25 && q.dele * abre > 0 && q.mao < 1) { this.puxa(q, Math.min(1, q.mao + Math.min(falta / t, 7 * dt) / w)); [t, n, c, s] = mede(q.o.rotation.y); falta = R - q.dele * n; if (falta <= 0) continue; }
+      const k = Math.min(falta, lim); e.x += -s * q.dele * k; e.z += c * q.dele * k; aperta.push(q);
+    }
+    return aperta;
+  }
+  // a folha arrombada anda um palmo por quadro: antes de passar por dentro de quem joga, para encostada nele. a: o ângulo para onde ela iria
+  gira1(q, a) {
+    const e = this.corpoEu, a0 = q.o.rotation.y; if (e && Math.abs(e.y - q.d.y) < 1.2) {
+      const px = e.x - q.o.position.x, pz = e.z - q.o.position.z, L = q.d.w - 0.045, mede = (b) => [px * Math.cos(b) - pz * Math.sin(b), px * Math.sin(b) + pz * Math.cos(b)], [t0, n0] = mede(a0), g = Math.sign(n0) || 1, bate = (b) => { const [t, n] = mede(b); return t > 0.06 && t < L + 0.02 && n * g < 0.1; };
+      let b = a; const N = Math.ceil(Math.abs(a - a0) / 0.04); if (t0 > 0) for (let i = 1; i <= N; i++) if (bate(a0 + ((a - a0) * i) / N)) { b = a0 + ((a - a0) * (i - 1)) / N; break; }
+      if (b !== a) { const r = Math.max(0, Math.min(1, (b - q.a0) / (q.a1 - q.a0))); q.cur = 0.5 - Math.sin(Math.asin(1 - 2 * r) / 3); q.solta = null; q.trava = 0.1; a = b; }
+    }
+    q.o.rotation.y = a;
+  }
+  esqueceLado() { for (const q of Object.values(this.doors)) q.dele = 0; }
+  // ele ficou entre a folha e a parede: a folha para de encontro a ele
+  folhaPara(q, e, r) {
+    const a = q.o.rotation.y, px = e.x - q.o.position.x, pz = e.z - q.o.position.z, t = px * Math.cos(a) - pz * Math.sin(a); if (t > q.d.w) return; const falta = r - q.dele * (px * Math.sin(a) + pz * Math.cos(a)), w = Math.abs(q.a1 - q.a0); if (!q.dele || falta < 0.012 || t < 0.12) return;
+    if (q.mao === undefined) { if (q.solta && falta > 0.06) q.solta = null; if (!q.solta) q.trava = 0.08; return; } /* nem batida com força a folha passa por dentro dele */ const sai = Math.sign(q.dele * (q.a1 - q.a0)); this.puxa(q, Math.max(0, Math.min(1, q.mao + (sai * Math.min(falta / t, 0.12)) / w)));
+  }
   // fecha as folhas abertas por onde a desta vai passar. Devolve se havia alguma
   abreCaminho(q) { const f = this.ponta(q, q.a1); let s = false; for (const o of Object.values(this.doors)) if (o !== q && (o.open || o.mao !== undefined) && Math.abs(o.d.y - q.d.y) < 1) { const g = this.ponta(o, o.a1); if (cruza(this.ponta(q, q.a0 + (q.a1 - q.a0) * 0.3), g) || cruza(this.ponta(q, q.a0 + (q.a1 - q.a0) * 0.65), g) || cruza(f, g)) { o.mao = undefined; o.open = false; o.how = ''; s = true; } } return s; }
   // na mão de quem joga, a folha para onde ele deixar (arrasta.js). r: quanto do curso já abriu, de 0 a 1
@@ -517,10 +547,10 @@ export class World {
   update(dt, cam) {
     this.t += dt; U.uTime.value = this.t; const t = this.t;
     for (const q of Object.values(this.doors)) {
-      if (q.mexeu) { q.mexeu = false; if (q.mao !== undefined) continue; } else q.ant = q.o.rotation.y; if (q.mao !== undefined) continue; const target = q.open ? 1 : 0; if (q.espera > 0) { q.espera -= dt; continue; } if (q.tranco) { const k = q.tranco; k.t += dt; if (k.t > k.dura) { q.tranco = null; q.o.rotation.y = q.cur ? q.a1 : q.a0; } else { let r = 0; for (const [t, f] of k.b) if (k.t > t && k.t < t + 0.35) r += f * Math.sin((k.t - t) * 62) * Math.exp(-(k.t - t) * 15); q.o.rotation.y = (q.cur ? q.a1 : q.a0) + r * k.f; } } if (q.treme > 0) { q.treme -= dt; q.o.rotation.y = (q.cur ? q.a1 : q.a0) + (q.treme > 0 ? Math.sin(q.treme * 58) * 0.0085 * Math.min(1, q.treme * 2) * Math.max(0, Math.sin(q.treme * 13)) : 0); } if (q.cur === target) continue;
-      if (q.solta) { const k = q.solta; k.v += dt * (k.n ? 6.5 : 0); q.cur += k.v * dt; if (q.cur >= 1) { q.cur = 1 - Math.max(0.002, Math.min(0.3, (q.cur - 1) * 0.3)); k.v *= -(k.n ? 0.34 : Math.min(0.3, 1.75 / k.v)); if (++k.n > 3 || k.v > -0.3) { q.cur = 1; q.solta = null; } } q.o.rotation.y = q.a0 + (q.a1 - q.a0) * q.cur; continue; } /* estourada: bate no fim do curso, volta um palmo e para */
+      if (q.mexeu) { q.mexeu = false; if (q.mao !== undefined) continue; } else q.ant = q.o.rotation.y; if (q.mao !== undefined) continue; const target = q.open ? 1 : 0; if (q.espera > 0) { q.espera -= dt; continue; } if (q.trava > 0) { q.trava -= dt; continue; } if (q.tranco) { const k = q.tranco; k.t += dt; if (k.t > k.dura) { q.tranco = null; q.o.rotation.y = q.cur ? q.a1 : q.a0; } else { let r = 0; for (const [t, f] of k.b) if (k.t > t && k.t < t + 0.35) r += f * Math.sin((k.t - t) * 62) * Math.exp(-(k.t - t) * 15); q.o.rotation.y = (q.cur ? q.a1 : q.a0) + r * k.f; } } if (q.treme > 0) { q.treme -= dt; q.o.rotation.y = (q.cur ? q.a1 : q.a0) + (q.treme > 0 ? Math.sin(q.treme * 58) * 0.0085 * Math.min(1, q.treme * 2) * Math.max(0, Math.sin(q.treme * 13)) : 0); } if (q.cur === target) continue;
+      if (q.solta) { const k = q.solta; k.v += dt * (k.n ? 6.5 : 0); q.cur += k.v * dt; if (q.cur >= 1) { q.cur = 1 - Math.max(0.002, Math.min(0.3, (q.cur - 1) * 0.3)); k.v *= -(k.n ? 0.34 : Math.min(0.3, 1.75 / k.v)); if (++k.n > 3 || k.v > -0.3) { q.cur = 1; q.solta = null; } } this.gira1(q, q.a0 + (q.a1 - q.a0) * q.cur); continue; } /* estourada: bate no fim do curso, volta um palmo e para */
       const sp = +q.how || q.how === 'slam' ? +q.how || 9 : q.how === 'burst' ? 7 : q.how === 'ligeira' ? 2.7 : q.how === 'leve' ? 0.8 : q.open ? 1.25 : 1.5, d = target - q.cur; q.cur = Math.abs(d) < sp * dt ? target : q.cur + Math.sign(d) * sp * dt;
-      const e = q.cur * q.cur * (3 - 2 * q.cur); q.o.rotation.y = q.a0 + (q.a1 - q.a0) * e;
+      const e = q.cur * q.cur * (3 - 2 * q.cur); this.gira1(q, q.a0 + (q.a1 - q.a0) * e);
     }
     for (const q of Object.values(this.grades)) { if (q.cur === q.alvo && !q.tremor) continue; q.cur += clampAbs(q.alvo - q.cur, dt * 5); q.tremor = q.tremor < 0.02 ? 0 : q.tremor * Math.exp(-dt * 2.4); q.o.rotation.x = -q.cur * 1.9 + Math.sin(t * 57) * q.tremor * 0.05; }
     if (this.dishOpen !== this.dishTarget) { this.dishOpen += Math.sign(this.dishTarget - this.dishOpen) * Math.min(Math.abs(this.dishTarget - this.dishOpen), dt * 2.6); this.dish.rotation.x = this.dishOpen * 1.5; }

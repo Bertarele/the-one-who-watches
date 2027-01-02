@@ -80,7 +80,7 @@ export class Builder {
       const o = b.p.length / 3; _n.set(...n).applyMatrix3(_nm).normalize();
       const long = uw >= uh; // veio no sentido do comprimento
       const uv = [[0, 0], [uw, 0], [uw, uh], [0, uh]];
-      [a, q, g2, i2].forEach((p, i) => { _v.set(...p).applyMatrix4(W); b.p.push(_v.x, _v.y, _v.z); b.n.push(_n.x, _n.y, _n.z); b.c.push(...c); b.u.push((long ? uv[i][0] : uv[i][1]) / k + off, (long ? uv[i][1] : uv[i][0]) / k + off * 2); });
+      [a, q, g2, i2].forEach((p, i) => { (b.q ||= [])[o + i] = [p[0] < 0 ? -X : X, p[1] < 0 ? -Y : Y, p[2] < 0 ? -Z : Z]; _v.set(...p).applyMatrix4(W); b.p.push(_v.x, _v.y, _v.z); b.n.push(_n.x, _n.y, _n.z); b.c.push(...c); b.u.push((long ? uv[i][0] : uv[i][1]) / k + off, (long ? uv[i][1] : uv[i][0]) / k + off * 2); });
       b.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
     };
     f([0, 0, 1], [-x1, -y1, Z], [x1, -y1, Z], [x1, y1, Z], [-x1, y1, Z], w, h);
@@ -128,6 +128,8 @@ export class Builder {
       g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2));
       g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3));
       if (b.w) { const w = new Float32Array(b.p.length / 3); b.w.forEach((v, i) => { w[i] = v; }); g.setAttribute('aWet', new THREE.BufferAttribute(w, 1)); }
+      // onde cada ponto está dentro da caixa dele: o material acha as quinas por aqui
+      if (b.q) { const w = new Int16Array((b.p.length / 3) * 4); b.q.forEach((v, i) => { for (let e = 0; e < 3; e++) w[i * 4 + e] = Math.max(-1, Math.min(1, v[e] / 4)) * 32767; }); g.setAttribute('aQ', new THREE.BufferAttribute(w, 4, true)); }
       g.setIndex(b.i);
       const me = new THREE.Mesh(g, mat(b.m));
       me.castShadow = me.receiveShadow = shadow; me.name = b.m + '@' + b.zone; me.userData.dono = b.dono; me.matrixAutoUpdate = true;

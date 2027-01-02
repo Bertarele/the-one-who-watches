@@ -179,16 +179,90 @@ float wetR = 0.0;
 #endif
 `;
 
+// ------------------------------------------------------------ relevo, quinas gastas e manchas
+// RELEVO: fundura, em metros, entre o ponto mais alto e o mais baixo da textura. De perto, a junta do tijolo afunda e o reboco que sobrou fica à frente dele
+export const RELEVO = { paredeVelha: 0.036, tijolo: 0.016, tabua: 0.01, fachada: 0.015, telha: 0.02, terra: 0.03, casca: 0.022 };
+// GASTO: a cor que aparece onde a quina perdeu o verniz ou a tinta, e quanto aparece
+const GASTO = { movel: [[0.3, 0.2, 0.115], 0.75], madeira: [[0.27, 0.18, 0.1], 0.7], tabua: [[0.24, 0.18, 0.115], 0.6], liso: [[0.02, 0.012, 0.006], 0.8], metal: [[0.3, 0.26, 0.21], 0.45] };
+// MANCHA: paredes e tetos ganham manchas grandes que seguem de uma parede à outra, projetadas pelo mundo e não pelo desenho que se repete
+const MANCHA = ['papelVerde', 'papelBege', 'papelVinho', 'papelAzul', 'papelRosa', 'reboco', 'teto', 'concreto'];
+U.uRelK = { value: 1 };
+const REL_PARS = `
+#ifdef USE_RELEVO
+uniform float uRel, uRelK; vec2 pUv, pDx, pDy;
+#define tx(t) textureGrad(t, pUv, pDx, pDy)
+void relevo() {
+  pUv = vMapUv; pDx = dFdx(vMapUv); pDy = dFdy(vMapUv); vec3 D = cameraPosition - vWP, dp1 = dFdx(vWP), dp2 = dFdy(vWP); float d = length(D), f = uRelK * smoothstep(5.0, 2.4, d); if (f <= 0.0) return;
+  vec3 N = transformDirectionByInverseViewMatrix(normalize(vNormal), viewMatrix), V = D / d; float nv = dot(N, V); if (nv < 0.0) { N = -N; nv = -nv; }
+  vec3 a = cross(dp2, N), b = cross(N, dp1); float det = dot(dp1, a); if (abs(det) < 1e-12) return;
+  vec3 S = (N * nv - V) * (uRel * f / max(nv, 0.24)); vec2 st = vec2(dot(a, S) * pDx.x + dot(b, S) * pDy.x, dot(a, S) * pDx.y + dot(b, S) * pDy.y) / det;
+  float n = floor(mix(18.0, 7.0, nv)), dh = 1.0 / n, z = 1.0, ha = 1.0, za = 1.0; vec2 u = pUv, ua = u;
+  for (int i = 0; i < 18; i++) { float h = textureGrad(roughnessMap, u, pDx, pDy).b; if (h >= z || z <= 0.0) { float q = za - ha, w = h - z; u = mix(ua, u, q + w > 0.0001 ? clamp(q / (q + w), 0.0, 1.0) : 1.0); break; } ha = h; za = z; ua = u; z -= dh; u += st * dh; }
+  pUv = u;
+}
+#endif
+#ifdef USE_QUINA
+varying vec3 vQ; flat varying vec3 vQh; uniform vec3 uGasto; uniform float uGastoK, uEsc;
+#endif
+#ifdef USE_FIOS
+uniform vec4 uSP[3], uSD[3]; uniform vec3 uSC[3]; uniform float uFioK;
+// na cabeça dela, pele e cabelo dividem a mesma pintura: isto diz onde é cabelo
+float cabelo(vec2 u) {
+  #ifdef USE_FIOS_PELE
+    float v = u.y; if (v < 0.12) return 1.0; if (v < 0.53) { float e = mix(0.37, 0.205, (v - 0.12) / 0.4), d = v < 0.33 ? mix(0.63, 0.71, (v - 0.12) / 0.21) : mix(0.71, 0.88, (v - 0.33) / 0.18); return max(smoothstep(e, e - 0.02, u.x), smoothstep(d, d + 0.02, u.x)); }
+    if (v < 0.64) return 0.0; return v < 0.86 ? step(mix(0.115, 0.22, (v - 0.64) / 0.22), u.x) : step(0.335, u.x);
+  #else
+    return 1.0;
+  #endif
+}
+#endif
+`;
+const GASTO_FRAG = `
+#ifdef USE_MANCHA
+{ vec3 N = abs(transformDirectionByInverseViewMatrix(nonPerturbedNormal, viewMatrix)); vec2 p = N.x > 0.7 ? vWP.zy : N.z > 0.7 ? vWP.xy + 3.7 : vWP.xz + 8.1; float m = texture2D(uNz, p * vec2(0.115, 0.09)).r, q = texture2D(uNz, p * 0.31 + 0.4).g, alto = fract((vWP.y + 3.0) / 3.0);
+  float k = 1.0 + (m - 0.5) * 0.42 + (q - 0.5) * 0.16; if (N.y < 0.5) k *= 1.0 - 0.3 * smoothstep(0.15, 0.0, alto - (q - 0.5) * 0.09) - 0.3 * smoothstep(0.84, 0.97, alto + (m - 0.5) * 0.12);
+  diffuseColor.rgb *= k; }
+#endif
+#ifdef USE_QUINA
+if (vQh.x > 0.0) {
+  vec3 e = vQh - abs(vQ); float mi = min(e.x, min(e.y, e.z)), ma = max(e.x, max(e.y, e.z)), me = e.x + e.y + e.z - mi - ma, fino = min(vQh.x, min(vQh.y, vQh.z));
+  float w = 0.0125 * smoothstep(0.002, 0.016, fino);
+  if (me < w * 1.6) {
+    vec2 p = vMapUv * uEsc; float n = (texture2D(uNz, p * 1.9).r + texture2D(uNz, p * 4.3 + 0.37).g) * 0.5, onde = texture2D(uNz, p * 0.83 + 0.13).r;
+    float k = smoothstep(w * 0.62, w * 0.2, me + (0.5 - n) * w * 2.4 - 0.35 * w * smoothstep(0.06, 0.0, ma)) * smoothstep(0.5, 0.8, onde + 0.12 * smoothstep(0.06, 0.0, ma)) * uGastoK, l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * 1.9, uGasto, 0.5) * (0.6 + 0.6 * n), k); roughnessFactor = mix(roughnessFactor, 0.82, k * (1.0 - metalnessFactor)); }
+}
+#endif
+`;
+// o brilho do cabelo corre atravessado aos fios: dois anéis, um claro e outro com a cor do cabelo. Forte só na outra Ashley, que não lava o cabelo faz tempo
+const FIOS_FRAG = `
+#ifdef USE_FIOS
+float cab = cabelo(vMapUv); if (cab > 0.0) {
+  vec3 wn = transformDirectionByInverseViewMatrix(normal, viewMatrix), V = normalize(cameraPosition - vWP), T = normalize(vec3(0.0, 1.0, 0.0) - wn * wn.y * 0.9); float l0 = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); cab *= smoothstep(0.2, 0.09, l0); float sh = clamp((l0 - 0.025) * 3.5, -0.08, 0.16);
+  vec3 T1 = normalize(T + wn * (sh + 0.34)), T2 = normalize(T + wn * (sh + 0.14)), c2 = diffuseColor.rgb * 3.0, s = vec3(0.0);
+  for (int i = 0; i < ${MAX_LAMPS} + 3; i++) {
+    vec3 L, c; if (i < ${MAX_LAMPS}) { L = uLP[i].xyz - vWP; float d = length(L), r = uLP[i].w; if (d > r) continue; L /= d; float w = 1.0 - (d / r) * (d / r); w *= w / (0.35 + d * d); w *= lampVis(i, vWP + wn * 0.02, uLP[i].xyz); if (w <= 0.0) continue; c = uLC[i] * w * 2.5; }
+    else { int j = i - ${MAX_LAMPS}; if (uSC[j].x <= 0.0) continue; L = uSP[j].xyz - vWP; float d = length(L), r = uSP[j].w; if (d > r) continue; L /= d; float co = uSD[j].w, e = smoothstep(co, mix(co, 1.0, 0.55), dot(-L, uSD[j].xyz)), w = 1.0 - (d / r) * (d / r); if (e <= 0.0) continue; c = uSC[j] * e * w * w / max(0.5, d * d) * 0.06; }
+    vec3 H = normalize(L + V); float a = dot(T1, H), b = dot(T2, H), nl = smoothstep(-0.25, 0.5, dot(wn, L)); s += c * nl * (pow(max(0.0, 1.0 - a * a), 160.0) * 0.3 * vec3(0.8, 0.9, 1.0) + pow(max(0.0, 1.0 - b * b), 40.0) * 0.45 * c2);
+  }
+  reflectedLight.directSpecular += s * cab * uFioK;
+}
+#endif
+`;
+
 export function lit(material) {
   material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\n#ifdef USE_WET\nattribute float aWet; varying float vWet;\n#endif')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#ifdef USE_WET\nvWet = aWet;\n#endif');
+    Object.assign(s.uniforms, U, material.userData.un);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\n#ifdef USE_WET\nattribute float aWet; varying float vWet;\n#endif\n#ifdef USE_QUINA\nattribute vec3 aQ; varying vec3 vQ; flat varying vec3 vQh;\n#endif')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#ifdef USE_WET\nvWet = aWet;\n#endif\n#ifdef USE_QUINA\nvQ = aQ * 4.0; vQh = abs(aQ) * 4.0;\n#endif');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_HEAD + '\n#ifdef USE_WET\nvarying float vWet;' + RIPPLE + '\n#endif')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + WET_FRAG)
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + FRAG_LIGHT)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + GASTO_FRAG + WET_FRAG)
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + FRAG_LIGHT + (material.defines?.USE_FIOS === undefined ? '' : FIOS_FRAG))
+      .replace('#include <clipping_planes_pars_fragment>', '#include <clipping_planes_pars_fragment>\n' + REL_PARS)
       // o alfa da imagem guarda quanto o ponto reflete (1 = nada)
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n#ifdef OPAQUE\ngl_FragColor.a = 1.0 - clamp(wetR, 0.0, 1.0);\n#endif');
+    // com relevo, cor, aspereza, inclinação e sombra são lidas no ponto onde o olhar bate de verdade
+    if (material.defines?.USE_RELEVO !== undefined) { const C = THREE.ShaderChunk, t = (n, a, b) => { s.fragmentShader = s.fragmentShader.replace(`#include <${n}>`, C[n].replace(a, b)); }; t('map_fragment', 'texture2D( map, vMapUv )', 'tx( map )'); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', C.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )', 'tx( normalMap )')); t('roughnessmap_fragment', 'texture2D( roughnessMap, vRoughnessMapUv )', 'tx( roughnessMap )'); t('aomap_fragment', 'texture2D( aoMap, vAoMapUv )', 'tx( aoMap )'); s.fragmentShader = s.fragmentShader.replace('oc = texture2D(aoMap, vAoMapUv).r', 'oc = tx(aoMap).r').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nrelevo();'); }
   };
   material.customProgramCacheKey = () => 'lit';
   return material;
@@ -203,7 +277,9 @@ export function mat(name) {
   const d = DEFS[name];
   const l = trio(d.px || 512, 8, d.larg), t = { map: l[0], normal: l[1], orm: l[2] }; espera.set(name, l); fila.push(name); anda();
   const m = lit(new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normal, roughnessMap: t.orm, metalnessMap: d.m ? t.orm : null, aoMap: t.orm, roughness: 1, metalness: d.m ? 1 : 0, vertexColors: true }));
-  if (WET_MATS.includes(name)) m.defines.USE_WET = '';
+  if (WET_MATS.includes(name)) m.defines.USE_WET = ''; const un = (m.userData.un = {});
+  if (RELEVO[name]) { m.defines.USE_RELEVO = ''; un.uRel = { value: RELEVO[name] }; } if (MANCHA.includes(name)) m.defines.USE_MANCHA = '';
+  if (GASTO[name]) { m.defines.USE_QUINA = ''; un.uGasto = { value: new THREE.Vector3(...GASTO[name][0]) }; un.uGastoK = { value: GASTO[name][1] }; un.uEsc = { value: d.s }; }
   m.name = name;
   return (cache[name] = m);
 }

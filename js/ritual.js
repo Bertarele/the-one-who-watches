@@ -18,6 +18,7 @@ const gizTex = () => canvasTex(1024, 1024, (g, w) => {
   const anel = (x, y, R, n, l, a) => { const o = r() * 6.28; traco((k) => [x + Math.cos(o + k * 6.36) * R, y + Math.sin(o + k * 6.36) * R], n, l, a); }, reta = (x0, y0, x1, y1, l, a) => traco((k) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k], 40, l, a); g.lineCap = 'round';
   anel(c, c, 1.16 * e, 260, 5.5, 0.5); anel(c, c, 1.08 * e, 240, 2.6, 0.34); const P = MARCAS.map(([x, , z]) => [c + (x - B.x) * e, c + (z - B.z) * e]);
   for (const [i, [x, y]] of P.entries()) { g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, 0.2 * e, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; anel(x, y, 0.2 * e, 90, 5.5, 0.62); anel(x, y, 0.165 * e, 70, 2, 0.3); const [u, v] = P[(i + 1) % 3], d = Math.hypot(u - x, v - y), k = (0.2 * e) / d; reta(x + (u - x) * k, y + (v - y) * k, u - (u - x) * k, v - (v - y) * k, 3.4, 0.36); }
+  /* duas marcas de joelho, gastas, de frente para as letras */ for (const s of [-1, 1]) { anel(c + s * 0.15 * e, c + (LUGAR[1] - B.z) * e, 0.085 * e, 46, 9, 0.2); anel(c + s * 0.15 * e, c + (LUGAR[1] - B.z) * e, 0.045 * e, 30, 12, 0.14); }
   // riscos curtos entre os dois anéis, como os dias contados por ela
   for (let i = 0; i < 66; i++) { const a = (i / 66) * 6.283 + r() * 0.03, q = i % 5 === 4 ? 0.5 : 0; reta(c + Math.cos(a - q * 0.06) * 1.09 * e, c + Math.sin(a - q * 0.06) * 1.09 * e, c + Math.cos(a + q * 0.1) * 1.15 * e, c + Math.sin(a + q * 0.1) * 1.15 * e, 2.2, 0.3); }
   for (let i = 0; i < 2600; i++) { const a = r() * 6.283, R = (0.9 + r() * 0.34) * e; g.fillStyle = `rgba(214,206,190,${(r() * 0.16).toFixed(3)})`; g.fillRect(c + Math.cos(a) * R, c + Math.sin(a) * R, 1.6, 1.6); }
@@ -41,10 +42,12 @@ export const RITUAL = {
     const o = this.paraPor(i); if (!o) return null; const m = MODELOS[o](), [x, y, z] = MARCAS[i], sai = () => this.tira('pondo'); m.rotation.y = this.giroDe(x, z); m.visible = false; this.poe('pondo', m, x, y, z);
     return { c: { m, pega: o }, sai, use: () => { const { E } = this; sai(); const n = E.itens.indexOf(o); if (n < 0) return; E.itens.splice(n, 1); this.mesa[i] = o; this.poeObjeto(o, 1); this.sfx('click', x, y, z, 0.7, { ref: 2, livre: 1, rate: 0.62 }); this.ouviu(x, y, z, 5); this.salva(1); } };
   },
+  // o ritual só se faz do lado em que as letras ficam de pé
+  lendo() { const { me } = this; return me.z < B.z - 0.3 && Math.abs(me.x - B.x) < 0.35 + (B.z - me.z) * 1.1; },
   giroDe: (x, z) => Math.atan2(B.x - x, LUGAR[1] - z),
   alvosRitual() {
     const { me, E } = this, M = this.mesa, o = []; if (H.levelOf(me.y) < 2) return o; const faltam = M.filter((q) => !q).length, b = { x: B.x, y: B.y, z: B.z, r: 2.2 };
-    if (!faltam) { if (me.z < 9.75) o.push({ id: 'ritual', hold: DURA, label: 'Segure para fazer o ritual', ...b, bias: -0.3 }); else o.push({ id: 'falta', mute: 1, label: 'Fique de frente para o tabuleiro', ...b }); return o; }
+    if (!faltam) { if (this.lendo()) o.push({ id: 'ritual', hold: DURA, label: 'Segure para fazer o ritual', ...b, bias: -0.3 }); else o.push({ id: 'falta', mute: 1, label: 'Vá para o lado em que dá para ler as letras', ...b }); return o; }
     MARCAS.forEach(([x, y, z], i) => { if (M[i]) return; const q = this.paraPor(i); o.push(q ? { id: 'marca:' + i, label: tr('Colocar: {o}', { o: tr(OBJETOS[q]).toLowerCase() }), x, y: y + 0.05, z, r: 2, bias: -0.06 } : { id: 'falta', mute: 1, label: 'Falta uma coisa dela aqui', x, y: y + 0.05, z, r: 2 }); });
     o.push({ id: 'falta', mute: 1, label: E.itens.length ? 'Coloque uma coisa em cada marca do círculo' : tr('Faltam {n} de 3 em volta do tabuleiro', { n: faltam }), ...b }); return o;
   },
@@ -58,7 +61,7 @@ export const RITUAL = {
       for (;;) {
         const dt = Math.min(0.05, h.t - t), on = h.seg === 'ritual' && !h.morte; t = h.t; k = clamp(k + (on ? dt / 0.7 : -dt / 0.45), 0, 1); const e = S(k);
         if (on && !olha) { olha = h.forca = { x: B.x, y: B.y, z: B.z + 0.05, k: 5 }; x0 = [me.x, me.z]; me.crouch = true; me.abaixa = 0.1; h.maosEu = mao; h.cata.curva = curva; audio.loop('fogo', 'fire', 0.02, { fade: 0.6 }); audio.loop('peito', 'heart', 0.5, { fade: 1 }); coracao = 1; }
-        if (!on && olha) { if (h.forca === olha) h.forca = null; olha = null; me.crouch = false; me.abaixa = 0; }
+        if (!on && olha) { if (h.forca === olha) h.forca = null; olha = null; if (!h.feito.ritual && !h.morte) h.api.warn('Segure até o ponteiro chegar ao adeus.', 4); me.crouch = false; me.abaixa = 0; }
         if (on && k < 1) { [me.x, me.z] = H.collide(x0[0] + (LUGAR[0] - x0[0]) * e, x0[1] + (LUGAR[1] - x0[1]) * e, me.y, H.PLAYER_R - 0.05, world.passa); }
         mao.k = S((k - 0.35) / 0.65); curva.b = 0.62 * e; if (k === 0 && h.maosEu === mao) { h.maosEu = null; h.cata.curva = null; }
         // solto, o ritual volta para a última letra

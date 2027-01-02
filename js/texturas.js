@@ -29,6 +29,8 @@ export function calcula(size, fn, d) {
   const T1 = new Float32Array(N), T2 = new Float32Array(N), R = 7, W = 2 * R + 1;
   for (let y = 0; y < size; y++) { let a = 0; for (let x = -R; x <= R; x++) a += H[y * size + (x & M)]; for (let x = 0; x < size; x++) { T1[y * size + x] = a / W; a += H[y * size + ((x + R + 1) & M)] - H[y * size + ((x - R) & M)]; } }
   for (let x = 0; x < size; x++) { let a = 0; for (let y = -R; y <= R; y++) a += T1[(y & M) * size + x]; for (let y = 0; y < size; y++) { T2[y * size + x] = a / W; a += T1[((y + R + 1) & M) * size + x] - T1[((y - R) & M) * size + x]; } }
+  // a altura vai no canal azul (livre em quem não é metal): é dela que sai o relevo de verdade (materials.js, RELEVO)
+  if (!d.m) for (let i = 0; i < N; i++) D3[i * 4 + 2] = H[i] * 255;
   const k = d.b * 1.5;
   for (let y = 0, i = 0; y < size; y++) for (let x = 0; x < size; x++, i++) {
     const nx = (H[y * size + ((x - 1) & M)] - H[y * size + ((x + 1) & M)]) * k, ny = (H[((y + 1) & M) * size + x] - H[((y - 1) & M) * size + x]) * k, l = 1 / Math.hypot(nx, ny, 1), o = i * 4;
@@ -43,7 +45,7 @@ function calculaLarga(size, fn, d) {
   const X = size * d.larg, Y = size, N = X * Y, MX = X - 1, MY = Y - 1, H = new Float32Array(N), [D1, D2, D3] = [0, 1, 2].map(() => new Uint8ClampedArray(N * 4));
   for (let y = 0, i = 0; y < Y; y++) for (let x = 0; x < X; x++, i++) {
     const [r, g, b, h, ro = 1] = fn(x / X, y / Y), o = i * 4; H[i] = h;
-    D1[o] = r; D1[o + 1] = g; D1[o + 2] = b; D1[o + 3] = 255; D3[o + 1] = Math.min(1, Math.max(0.04, d.r * ro)) * 255; D3[o + 3] = 255;
+    D1[o] = r; D1[o + 1] = g; D1[o + 2] = b; D1[o + 3] = 255; D3[o + 1] = Math.min(1, Math.max(0.04, d.r * ro)) * 255; D3[o + 2] = h * 255; D3[o + 3] = 255;
   }
   const T1 = new Float32Array(N), T2 = new Float32Array(N), R = 9, W = 2 * R + 1;
   for (let y = 0; y < Y; y++) { let a = 0; for (let x = -R; x <= R; x++) a += H[y * X + (x & MX)]; for (let x = 0; x < X; x++) { T1[y * X + x] = a / W; a += H[y * X + ((x + R + 1) & MX)] - H[y * X + ((x - R) & MX)]; } }

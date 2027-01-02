@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import * as H from '../shared/house.js';
 import { LUGARES } from './roteiro.js';
-import { espelho3D, racha, realce, faca3D, cacos3D } from './objetos.js';
+import { espelho3D, racha, realce, faca3D, prataDele, semVidro } from './objetos.js';
+import { espelhoPartido, voa } from './quebra.js';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = (k) => ((k = clamp(k, 0, 1)), k * k * (3 - 2 * k)), R = (a, b) => a + Math.random() * (b - a), um = (l) => l[Math.floor(Math.random() * l.length)];
 const DURA = 240, LONGE = 9, PRIMEIRO = [19.25, 0.933, 0.5], AVISO = 'Espelho de mão. Se Ash pegar você, ele pode atordoá-la uma única vez. Depois quebra.'; // segundos até trocar de lugar e distância mínima de Ethan, em metros
@@ -66,9 +67,10 @@ export const ESPELHO = {
   // o espelho escapa da mão, bate no chão e se parte. Fica lá, sem poder ser pego
   deixaCair(m) {
     const { me, E } = this; if (!this.cata.escapa()) return; const p0 = m.position.clone(), q0 = m.quaternion.clone(), a = me.yaw + 0.5, x = p0.x - Math.sin(me.yaw) * 0.22, z = p0.z - Math.cos(me.yaw) * 0.22, [fx_, fz] = H.collide(x, z, me.y, 0.1, this.world.isOpen), y = me.y + 0.012, q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, a, 0)), t0 = this.t, T = Math.sqrt((2 * Math.max(0.1, p0.y - y)) / 9.8), id = 'quebrado' + (E.quebrados ||= []).length; E.quebrados.push([+fx_.toFixed(2), +y.toFixed(3), +fz.toFixed(2), +a.toFixed(2)]); this.coisas.set(id, { id, m, x: fx_, y, z: fz, label: null });
-    this.fundo((function* (h) { for (;;) { const t = Math.min(T, h.t - t0), k = t / T; m.position.set(p0.x + (fx_ - p0.x) * k, p0.y - 4.9 * t * t, p0.z + (fz - p0.z) * k); m.quaternion.slerpQuaternions(q0, q1, S(k)); if (k >= 1) break; yield null; } m.position.y = y; h.sfx('vidro', fx_, y, fz, 1.1, { livre: 1, rate: 1.2 }); h.sfx('scrape', fx_, y, fz, 0.3, { livre: 1, rate: 1.6 }); h.cacosDe(id, fx_, y, fz, a); })(this));
+    this.fundo((function* (h) { for (;;) { const t = Math.min(T, h.t - t0), k = t / T; m.position.set(p0.x + (fx_ - p0.x) * k, p0.y - 4.9 * t * t, p0.z + (fz - p0.z) * k); m.quaternion.slerpQuaternions(q0, q1, S(k)); if (k >= 1) break; yield null; } m.position.y = y; h.sfx('vidro', fx_, y, fz, 1.1, { livre: 1, rate: 1.2 }); h.sfx('scrape', fx_, y, fz, 0.3, { livre: 1, rate: 1.6 }); h.cacosDe(id, m, fx_, y, fz, a); })(this));
   },
-  cacosDe(id, x, y, z, a) { const c = cacos3D(); c.scale.setScalar(0.5); c.rotation.y = a; this.poe(id + 'c', c, x, y - 0.006, z); },
-  montaQuebrados() { (this.E.quebrados || []).forEach(([x, y, z, a], i) => { const id = 'quebrado' + i; if (this.coisas.has(id)) return; const m = espelho3D(); racha(m); m.rotation.y = a; this.poe(id, m, x, y, z, null); this.cacosDe(id, x, y, z, a); }); },
+  // metade do vidro fica na moldura; o resto salta e se espalha. ja: quem volta ao jogo acha os cacos parados
+  cacosDe(id, m, x, y, z, a, ja) { const K = espelhoPartido(prataDele(), 0.0286, -0.052, [x, y - 0.012, z], a); semVidro(m); this.poe(id + 'c', K.g, x, y - 0.012, z); if (ja) K.ja(); else this.fundo(voa(K, this)); },
+  montaQuebrados() { (this.E.quebrados || []).forEach(([x, y, z, a], i) => { const id = 'quebrado' + i; if (this.coisas.has(id)) return; const m = espelho3D(); racha(m); m.rotation.y = a; this.poe(id, m, x, y, z, null); this.cacosDe(id, m, x, y, z, a, 1); }); },
   ensinaCorrer() { if (!this.podeCorrer) this.aprendeCorrer(); },
 };

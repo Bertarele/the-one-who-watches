@@ -61,7 +61,8 @@ export class Arrasto {
 
   // ok: as mãos dele estão livres
   update(dt, me, ok) {
-    const q = this.q; if (q) {
+    const q = this.q; for (const e of [q, ...this.embalo.values()]) { const r = e?.P?.mao; if (r !== undefined && Math.abs(r - e.r) > 1e-4) { if (e.alvo !== undefined) e.alvo += r - e.r; e.r = r; } } /* o corpo dele também empurra a folha: a mão acompanha */
+    if (q) {
       const h = q.onde(); if (!ok || Math.hypot(h.x - me.x, h.z - me.z) > LONGE || Math.abs(h.y - me.y - 1.2) > 1.9) this.solta(1);
       else { const [x, z] = q.rumo(), L = x * x + z * z, a = L ? (((me.vx || 0) * x + (me.vz || 0) * z) * dt) / L : 0; if (Math.abs(a) > 1e-4) { q.foi = 1; this.leva(q, a); } /* segurando, quem anda leva a porta junto */ if (q.foi) this.anda(q, ...this.passo(q, dt, 1), dt); }
     }

@@ -9,7 +9,7 @@ import { Inventario } from './inventario.js';
 import { Quebra, cadeado3D, cofre3D, gaveta3D } from './enigmas.js';
 import { tr, legendaDe } from './i18n.js';
 import { TRANCADA } from './macaneta.js';
-import { folhaTela, folha3D, chave3D, panelas3D, cacos3D, brilho, realce } from './objetos.js';
+import { folhaTela, folha3D, chave3D, panelas3D, brilho, realce } from './objetos.js';
 import { lanterna3D } from './lanterna.js';
 import { ashleyNormal, ashleyOutra } from './characters.js';
 import { faixa } from './labios.js';
@@ -27,6 +27,7 @@ import { PALMAS } from './palmas.js';
 import { DERRUBA } from './derruba.js';
 import { FACAS } from './facas.js';
 import { GALPAO } from './galpao.js';
+import { copoPartido } from './quebra.js';
 import { ACORDAR } from './acordar.js';
 import { AGONIA } from './agonia.js';
 import { AMIGO } from './amigo.js';
@@ -345,7 +346,7 @@ export class Historia {
     const L = {
       panelas: () => { if (aqui === 'cozinha' || !longe(4.7, 0, 1.9)) return 0; this.sfx('panelas', 4.7, 0.2, 1.9, 1.25, { ref: 3 }); if (!this.coisas.has('panelas')) this.poe('panelas', panelas3D(), 4.6, 0.01, 1.7); return 1; },
       louca: () => { if (aqui === 'jantar') return 0; this.sfx('louca', 15.2, 0.9, 9.4, 1.1, { ref: 2.6 }); return 1; },
-      copo: () => { const [x, y, z] = um([[2.0, 0, 1.4], [10.9, 0, 1.6], [12.4, 0, 8.0], [10.6, 3, 1.3], [3.0, 3, 6.9]]); if (!longe(x, y, z)) return 0; this.sfx('vidro', x, y + 0.1, z, 1.1, { ref: 2.6 }); this.poe('cacos' + Math.floor(R(0, 3)), cacos3D(), x, y, z); return 1; },
+      copo: () => { const [x, y, z] = um([[2.0, 0, 1.4], [10.9, 0, 1.6], [12.4, 0, 8.0], [10.6, 3, 1.3], [3.0, 3, 6.9]]); if (!longe(x, y, z)) return 0; this.sfx('vidro', x, y + 0.1, z, 1.1, { ref: 2.6 }); const n = Math.floor(R(0, 3)); this.poe('cacos' + n, copoPartido(n + 1, [x, y, z]).ja().g, x, y, z); return 1; },
       porta: () => { const d = um(H.DOORS.filter((q) => !this.trancas.has(q.id) && !['frente', 'fundos', 'portao', 'sotao'].includes(q.id) && longe(q.x, q.y, q.z) && Math.hypot(q.x - me.x, (q.y - me.y) * 1.5, q.z - me.z) < 14)); if (!d) return 0; if (this.world.isOpen(d.id)) this.fecha(d.id, 'slam'); else { this.abre(d.id); this.esquecidas.falta[d.id] = 40; } return 1; }, // a que ela abre para assustar fica aberta mais tempo
       pianada: () => { if (aqui === 'jantar') return 0; this.sfx('pianada', 14.4, 1, 6.9, 1, { ref: 3 }); return 1; },
       tv: () => { if (this.E.tv || !this.E.luz || aqui === 'sala') return 0; this.tv(2); return 1; },
@@ -375,7 +376,7 @@ export class Historia {
     this.world.gavetas.update(dt, this);
     // medo: perto dela a imagem e o som apertam
     const c = this.cac, D = c.on && c.modo !== 'fora' ? c.dist : 99; this.medo += (clamp(1 - (D - 1) / 9, 0, 1) * (this.emCaca ? 1 : 0.75) - this.medo) * (1 - Math.exp(-dt * 4)); if (jogo && this.barulho && !this.emCaca && !this.jogando() && (this.prox -= dt) < 0 && !S.reading) { this.evento(); this.prox = R(13, 30); }
-    if (jogo) { this.passaEspelho(); this.falhas(dt); this.resmunga(dt); this.pensaAlto(dt); this.luzVolta(dt); } if ((this.somT -= dt) <= 0) { this.somT = 0.4; this.ambiente(); } if (this.E.cap === 6 && jogo) this.sussurra(dt); this.cel.forte = !this.E.lanterna; this.cel.perto = me.status === 'hidden'; this.cel.fala = this.falando && this.cel.estado === 'ligacao'; this.cel.update(dt, this.cam, me.light && !this.breu && this.luzK > 0.1);
+    if (jogo) { this.passaEspelho(); this.falhas(dt); this.resmunga(dt); this.pensaAlto(dt); this.luzVolta(dt); } if ((this.somT -= dt) <= 0) { this.somT = 0.4; this.ambiente(); } if (this.E.cap === 6 && jogo) this.sussurra(dt); this.cel.forte = !this.E.lanterna; this.cel.perto = me.status === 'hidden'; this.cel.colado = me.entra?.tipo === 'olho' ? 1 : me.hide?.olho ? 2 : 0; this.cel.fala = this.falando && this.cel.estado === 'ligacao'; this.cel.update(dt, this.cam, me.light && !this.breu && this.luzK > 0.1);
   }
   ambiente() {
     const { audio, me, E } = this, cine = this.S.mode === 'cine', p = this.cam.position, fora = !H.dentro(p.x, p.y, p.z), r = H.roomAt(p.x, p.z, p.y - 1.4), l = H.levelOf(p.y - 1.4), mal = E.cap > 2 && !this.world.morning; audio.lugar(fora ? 'fora' : l < 0 ? 'porao' : l > 1 ? 'sotao' : r?.floor === 'ladrilho' ? 'duro' : r?.id?.startsWith('corredor') ? 'corredor' : 'quarto');

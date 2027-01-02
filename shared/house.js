@@ -507,6 +507,17 @@ export const INTERRUPTORES = [
 export const DOOR_BY_ID = Object.fromEntries(DOORS.map((d) => [d.id, d]));
 
 // Empurra um círculo para fora das caixas. isOpen(id) diz se a porta está aberta.
+// anda m metros na direção (ux, uz) em passos curtos, encostando no que houver: nunca passa para o outro lado de uma grade nem muda de andar
+export function desliza(x, z, ux, uz, m, y, r, isOpen) {
+  const y0 = groundY(x, z, y + 0.3);
+  for (let f = 0; f < m; f += 0.03) {
+    const p = Math.min(0.03, m - f), [nx, nz] = collide(x + ux * p, z + uz * p, y, r, isOpen);
+    if (Math.abs(groundY(nx, nz, y + 0.3) - y0) > 0.12) break;
+    x = nx; z = nz;
+  }
+  return [x, z];
+}
+
 export function collide(x, z, y, r, isOpen) {
   const boxes = BOXES[levelOf(y)];
   for (let pass = 0; pass < 3; pass++) {
