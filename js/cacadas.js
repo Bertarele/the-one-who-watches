@@ -83,11 +83,11 @@ export const CACADAS = {
   },
   // cega: uma mão nos olhos, a outra cortando o ar. Ela anda para onde ouve barulho. Encostar nela acaba com a cegueira
   async cegaDeRaiva(C, lado, seg = 8) {
-    const { me, fx } = this, ate = this.turno(C), fim = this.t + seg, toca = () => !this.escondido && C.dist < 0.72; this.valendo = C.vez; this.ruido = 0; C.encara = false; C.giro = 5; let golpe = this.t + 0.6, passo = 0;
+    const { me, fx } = this, ate = this.turno(C), fim = this.t + seg, toca = () => !this.escondido && C.dist < 0.72; this.valendo = C.vez; this.ruido = 0; C.encara = false; C.giro = 5; let golpe = this.t + 0.6, passo = 0, n = 0;
     while (this.t < fim) {
       this.xinga(XINGA.cega, C, 0.25); if (toca()) break;
       if (this.t > passo) { passo = this.t + R(1.2, 1.9); const o = this.ruido > 0 ? this.ondeRuido : null, a = o ? Math.atan2(o.x - C.x, o.z - C.z) + R(-0.3, 0.3) : C.yaw + R(-2.2, 2.2); this.ruido = 0; for (let L = o ? 1.9 : R(0.7, 1.4), i = 0; i < 6; i++) { const b = a + (i % 2 ? -1 : 1) * i * 0.5, x = C.x + Math.sin(b) * L, z = C.z + Math.cos(b) * L; if (H.isFree(x, z, C.y) && H.los({ x: C.x, y: C.y, z: C.z }, { x, y: C.y, z }, this.world.isOpen)) { C.ir(x, C.y, z, { vel: o ? 1.5 : 1.05, anim: 'andaFaca', fim: 'andaFaca' }).catch(() => {}); break; } } }
-      if (this.t > golpe) { golpe = this.t + R(1.5, 2.4); const volta = C.rota; C.rota = null; C.faz('golpe', 'grito'); C.p.tp = 0; this.sfx('pano', C.x, C.y + 1.3, C.z, 0.9, { rate: 1.5 }); this.sfx('riscafaca', C.x, C.y + 1.2, C.z, 0.6, { ref: 2.4 }); if (C.dist < 2.4) fx.shake(0.25); await ate(toca, 0.42); C.faz('andaFaca', 'grito'); if (volta) passo = 0; }
+      if (this.t > golpe) { golpe = this.t + R(1.5, 2.4); const volta = C.rota; C.rota = null; const estoca = n++ % 2 === 0; if (estoca) C.grava('facada', { de: 0.5, vel: 1.2, raiz: 0, face: 'grito' }).catch(() => {}); else { C.faz('golpe', 'grito'); C.p.tp = 0; } this.sfx('pano', C.x, C.y + 1.3, C.z, 0.9, { rate: 1.5 }); this.sfx('riscafaca', C.x, C.y + 1.2, C.z, 0.6, { ref: 2.4 }); if (C.dist < 2.4) fx.shake(0.25); await ate(toca, estoca ? 0.68 : 0.42); C.faz('andaFaca', 'grito'); if (volta) passo = 0; }
       await ate(toca, 0.12);
     }
     // a vista volta: tira a mão do rosto, respira, e berra

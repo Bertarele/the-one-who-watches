@@ -1,12 +1,14 @@
 // Movimentos gravados com gente de verdade (Microsoft Rocketbox, MIT) no corpo da Ashley e do Ethan.
 // Os ciclos de andar e correr se misturam pela velocidade; os gestos entram e saem sem salto; e o pé que pisou fica preso no chão.
 // Dados em modelos/movimentos.bin, feitos por tools/movimentos.mjs. Quem chama é Person.pose, em characters.js.
+// As quedas, os golpes e o resto que se toca inteiro vêm do Mixamo: modelos/mixamo.bin, feito por tools/mixamo.mjs. A pose é 'mx' e quem diz qual é p.mx = { id, de, vel, t }
 import * as THREE from 'three';
 
 const Q = THREE.Quaternion, V3 = THREE.Vector3, PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, volta = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const D = {};
-export const movimentos = Promise.all([fetch('modelos/movimentos.json').then((r) => r.json()), fetch('modelos/movimentos.bin').then((r) => r.arrayBuffer())]).then(([J, bin]) => {
-  for (const [nome, m] of Object.entries(J)) { const nb = m.corpo.length, nd = m.dedos.length, f = (c) => ({ ...c, q: new Int16Array(bin, c.q, c.n * nb * 3), d: new Int16Array(bin, c.d, Math.ceil(c.n / c.pd) * nd * 3), h: new Int16Array(bin, c.h, c.n * 3), pe: new Uint8Array(bin, c.pe, c.n * 2), r: c.r === undefined ? null : new Uint8Array(bin, c.r, c.n * 5), nb, nd }), mapa = (o) => Object.fromEntries(Object.entries(o).map(([k, c]) => [k, f(c)])); D[nome] = { nomes: [...m.corpo, ...m.dedos], nb, N: m.N, passos: mapa(m.passos), gestos: mapa(m.gestos) }; }
+const baixa = (n) => Promise.all([fetch(`modelos/${n}.json`).then((r) => r.json()), fetch(`modelos/${n}.bin`).then((r) => r.arrayBuffer())]);
+export const movimentos = Promise.all([baixa('movimentos'), baixa('mixamo')]).then((A) => { for (const [J, bin] of A)
+  for (const [nome, m] of Object.entries(J)) { const nb = m.corpo.length, nd = m.dedos.length, f = (c) => ({ ...c, q: new Int16Array(bin, c.q, c.n * nb * 3), d: new Int16Array(bin, c.d, Math.ceil(c.n / c.pd) * nd * 3), h: new Int16Array(bin, c.h, c.n * 3), pe: new Uint8Array(bin, c.pe, c.n * 2), r: c.r === undefined ? null : new Uint8Array(bin, c.r, c.n * 5), nb, nd }), mapa = (o) => Object.fromEntries(Object.entries(o).map(([k, c]) => [k, f(c)])); if (D[nome]) D[nome].mx = mapa(m.gestos); else D[nome] = { nomes: [...m.corpo, ...m.dedos], nb, N: m.N, passos: mapa(m.passos), gestos: mapa(m.gestos) }; }
 });
 
 // de que parte do corpo é cada junta
@@ -18,8 +20,10 @@ const SO = { pernas: 1, tronco: 1, cabeca: 1, bracoL: 1, bracoR: 1, maoL: 1, mao
 const COMO = {
   idle: { g: 'fica', cabeca: 2, tronco: 2 }, posa: { g: 'respira', cabeca: 0, tronco: 0 }, walk: { p: ANDA, cabeca: 2, tronco: 2 }, run: { p: CORRE, cabeca: 2, tronco: 2 }, stalk: { p: TONTA, cabeca: 2, tronco: 2 }, andaFaca: { p: FACA, cabeca: 2, tronco: 2, maoR: 1 }, correFaca: { p: CORRE, cabeca: 2, tronco: 2, ...SEG }, correFone: { p: CORRE, cabeca: 2, tronco: 2, ...SEG }, levacopo: { p: ANDA, cabeca: 2, tronco: 2, ...SEG },
   crouch: { g: 'agacha' }, levanta: { g: 'levantaAgacha' }, sit: { g: 'senta', pernas: 1 }, camaEstica: { g: 'estica', pernas: 1 }, camaBoceja: { g: 'boceja', pernas: 1 }, camaAlto: { g: 'esticaPe', pernas: 1 }, rindo: { g: 'ri', cabeca: 0, tronco: 0 }, brava: { g: 'brava' }, aoFone: { g: 'fone' }, foneTriste: { g: 'fica', ...SEG, cabeca: 2, tronco: 2 }, acena: { g: 'acena' }, cintura: { g: 'respira', cabeca: 2, tronco: 2 },
-  bebe: { g: 'fica', ...SEG, cabeca: 2, tronco: 2 }, silencio: { g: 'fica', ...SEG, cabeca: 2, tronco: 2 }, escova: { g: 'fica', ...SEG, cabeca: 2, tronco: 2 }, assustada: { g: 'respira', ...DOIS, cabeca: 2, tronco: 2, baixa: 0.05 }, conta: { g: 'respira', ...DOIS, cabeca: 2, tronco: 2 }, abraca: { g: 'respira', ...DOIS, cabeca: 2, tronco: 2 }, espia: { g: 'respira', ...DOIS, cabeca: 2, tronco: 2 }, freeze: { g: 'medo', ...DOIS, cabeca: 2, tronco: 2 },
+  bebe: { g: 'fica', ...SEG, cabeca: 2, tronco: 2 }, silencio: { g: 'fica', ...SEG, cabeca: 2, tronco: 2 }, escova: { g: 'fica', ...SEG, cabeca: 2, tronco: 2 }, assustada: { g: 'respira', ...DOIS, cabeca: 2, tronco: 2, baixa: 0.05 }, conta: { g: 'respira', ...DOIS, cabeca: 2, tronco: 2 }, abraca: { g: 'respira', ...DOIS, cabeca: 2, tronco: 2 }, espia: { g: 'respira', ...DOIS, cabeca: 2, tronco: 2 }, freeze: { g: 'medo', ...DOIS, cabeca: 2, tronco: 2 }, mx: { g: 'mx' },
 };
+// de quatro, a gravação inteira; só a cabeça sobe, para encarar a presa (em radianos)
+const QUATRO = { g: 'quatro' }, ERGUE = { correQuatro: 0.95, engatinha: 1.05 };
 const DESCE = { ashley: 0.35, ethan: 0.8 };
 // quanto o braço que segura alguma coisa ainda balança com o passo
 const BALANCA = { correFaca: 0.42, run: 0.3, levacopo: 0.1 };
@@ -48,9 +52,14 @@ export class Movimento {
   }
   // a posição média de cada junta num ciclo
   meio(c) { if (c.meio) return c.meio; const s = this.J.map(() => new Q(0, 0, 0, 0)), t = this.J.map(() => new Q()), h = new V3(); for (let k = 0; k < c.n; k += 2) { this.quadro(c, k, t, h, [0, 0], true); for (let i = 0; i < s.length; i++) { const g = s[i].dot(t[i]) < 0 ? -1 : 1; s[i].set(s[i].x + t[i].x * g, s[i].y + t[i].y * g, s[i].z + t[i].z * g, s[i].w + t[i].w * g); } } for (const q of s) q.normalize(); return (c.meio = s); }
+  // onde está o quadril da gravação no segundo t, no chão
+  raizEm(c, t, o) { const k = clamp(t * c.fps, 0, c.n - 1), i = Math.floor(k), j = Math.min(c.n - 1, i + 1), f = k - i, v = (e) => ((c.h[i * 3 + e] * (1 - f) + c.h[j * 3 + e] * f) / 32767) * 2; return o.set(v(0), v(1), v(2)); }
+  // quanto o corpo anda daqui a dt, quando quem manda no lugar dele é a gravação. Em metros, no espaço do corpo
+  andou(dt, o) { const m = this.p.mx, c = this.M.mx[m.id], de = this.mx0 === m ? this.gt : m.de || 0, r = this.raizEm(c, de + dt * (m.vel ?? 1), o), z = this.raizEm(c, de, _v); return o.set(r.x - z.x, 0, r.z - z.z); }
   mistura(k) { if (k <= 0) return; for (let i = 0; i < this.alvo.length; i++) mix(this.alvo[i], this.b[i], k); this.h.lerp(this.hb, k); for (const e of [0, 1]) this.con[e] += (this.cb[e] - this.con[e]) * k; }
   // escolhe a gravação para a situação: parado, falando, ouvindo, com medo, com raiva, rindo
   gesto(g, a) {
+    if (g === 'mx') { const m = this.p.mx; if (this.mx0 !== m || this.tipo !== 'mx') { this.mx0 = m; this.tipo = 'mx'; this.g = this.M.mx[m.id]; this.gid = m.id; this.gt = m.de || 0; this.vez = (this.vez || 0) + 1; } if (m.t !== undefined) this.gt = m.t; return this.g; } if (g === 'quatro') { const id = this.p.solo4, c = this.M.mx[id]; if (this.gid !== id) { this.gid = id; this.vez = (this.vez || 0) + 1; } this.tipo = g; this.gt = ((((this.p.phase / (2 * PI)) % 1) + 1) % 1) * (c.n / c.fps); return (this.g = c); }
     const p = this.p, G = this.M.gestos, f = p.fk, fala = p.falando > 0 && !p.o.som ? 1 : 0; if (fala) this.fala = 0.7; else if (this.fala > 0) this.fala -= this.dt; const f2 = this.fala > 0, um = (l) => { l = l.filter((q) => G[q]); return l[Math.floor(this.dado() * l.length)]; };
     let tipo = g; if (g === 'fica') tipo = f2 ? (f === 'brava' ? 'falaBrava' : f === 'susto' || f === 'grito' ? 'falaNervosa' : f === 'triste' ? 'falaTriste' : f === 'riso' || f === 'sorriso' ? 'falaAlegre' : 'fala') : p.ouve > 0 ? (f === 'susto' || f === 'triste' ? 'ouveNervosa' : 'ouve') : f === 'susto' || f === 'grito' ? 'medo' : 'fica'; else if (g === 'brava') tipo = f2 ? 'falaBrava' : 'irritada';
     if (this.tipo !== tipo) { this.tipo = tipo; this.g = null; }
@@ -60,11 +69,11 @@ export class Movimento {
   }
   // a: pose pedida. As juntas em p.j já trazem a pose do jogo; daqui elas saem com a gravação por cima
   compoe(a, dt, corta) {
-    const p = this.p, J = this.J, M = this.M, v = p.vs || 0; this.dt = dt; this.t += dt; if (dt > 0) this.dtr = dt; let C = COMO[a] || SO; if ((a === 'sit' && (p.euMesmo || p.naMao)) || (a === 'crouch' && (p.euMesmo || v > 0.05))) C = SO; if (p.o.lanterna) C = { ...C, ...SEG }; else if (p.naMao && C !== SO) C = { ...C, maoR: 1 }; if (p.euMesmo && a === 'idle') C = { ...C, g: 'respira' };
-    if (p.arma && a !== 'correFaca' && p.o.fem && C.p) C = { ...C, maoR: 1 }; const m = C.p ? this.forca(v) : 0; this.quieto = m > 0 ? 0 : (this.quieto || 0) + dt; if (m > 0 && this.parou) { const [e, d] = this.pes, tras = (e.bola.z || 0) - (d.bola.z || 0); p.phase = (Math.floor(p.phase / (2 * PI)) + (tras <= 0 ? 0.6 : 0.1)) * 2 * PI; } this.parou = m <= 0 && this.quieto > 0.12; let chave = a in COMO ? (C.p ? 'p' + C.p.length + C.p[0][0] : 'g') : 'x' ; const F = this.rosto;
+    const p = this.p, J = this.J, M = this.M, v = p.vs || 0; this.dt = dt; this.t += dt; if (dt > 0) this.dtr = dt; let C = COMO[a] || SO; if ((a === 'sit' && (p.euMesmo || p.naMao)) || (a === 'crouch' && (p.euMesmo || v > 0.05))) C = SO; if (a === 'quatro' && p.solo4) C = QUATRO; if (p.o.lanterna) C = { ...C, ...(a === 'mx' ? { maoR: 1 } : SEG) }; else if (p.naMao && C !== SO) C = { ...C, maoR: 1 }; if (p.euMesmo && a === 'idle') C = { ...C, g: 'respira' };
+    if (p.arma && a !== 'correFaca' && p.o.fem && C.p) C = { ...C, maoR: 1 }; const m = C.p ? this.forca(v) : 0; this.quieto = m > 0 ? 0 : (this.quieto || 0) + dt; if (m > 0 && this.parou) { const [e, d] = this.pes, tras = (e.bola.z || 0) - (d.bola.z || 0); p.phase = (Math.floor(p.phase / (2 * PI)) + (tras <= 0 ? 0.6 : 0.1)) * 2 * PI; } this.parou = m <= 0 && this.quieto > 0.12; let chave = a in COMO || C === QUATRO ? (C.p ? 'p' + C.p.length + C.p[0][0] : 'g') : 'x' ; const F = this.rosto;
     // 1. a gravação
     if (C.p || C.g) {
-      let c = null; if (m < 1 || !C.p) { c = this.gesto(C.g || 'fica', a); this.gt += dt * (a === 'levanta' ? p.calma || 1 : 1); const [i, j, f] = this.quadro(c, this.gt * c.fps, this.alvo, this.h, this.con, false); chave += C.p ? '' : this.gid + this.vez; for (let e = 0; e < 4; e++) { const x = c.r ? (c.r[i * 5 + e] * (1 - f) + c.r[j * 5 + e] * f) / 255 : 0; F[e] = x; } } else F[0] = F[1] = F[2] = F[3] = 0;
+      let c = null; if (m < 1 || !C.p) { c = this.gesto(C.g || 'fica', a); this.gt += dt * (a === 'levanta' ? p.calma || 1 : a === 'mx' ? (p.mx.t !== undefined ? 0 : p.mx.vel ?? 1) : C === QUATRO ? 0 : 1); const [i, j, f] = this.quadro(c, this.gt * c.fps, this.alvo, this.h, this.con, !!c.C); chave += C.p ? '' : this.gid + this.vez; if (a === 'mx' && p.mx.raiz) { const r = this.raizEm(c, this.gt, _w), z = (p.mx.r0 ||= this.raizEm(c, p.mx.de ?? p.mx.t ?? 0, new V3())); this.h.x -= r.x - z.x; this.h.z -= r.z - z.z; } if (C === QUATRO) { const k = ERGUE[this.gid]; this.alvo[this.i.neck].multiply(_r.setFromAxisAngle(_s1, -k * 0.45)); this.alvo[this.i.head].multiply(_r.setFromAxisAngle(_s1, -k * 0.55)); } for (let e = 0; e < 4; e++) { const x = c.r ? (c.r[i * 5 + e] * (1 - f) + c.r[j * 5 + e] * f) / 255 : 0; F[e] = x; } } else F[0] = F[1] = F[2] = F[3] = 0;
       if (m > 0) { const [g1, g2, k] = this.onde(C.p, v), f = ((((p.phase / (2 * PI)) % 1) + 1) % 1) * M.N, d1 = m < 1 ? this.b : this.alvo, h1 = m < 1 ? this.hb : this.h, c1 = m < 1 ? this.cb : this.con; this.quadro(g1, f, d1, h1, c1, true); if (k > 0.001) { const g = (this.c ||= { q: this.alvo.map(() => new Q()), h: new V3(), con: [0, 0] }); this.quadro(g2, f, g.q, g.h, g.con, true); for (let i = 0; i < d1.length; i++) mix(d1[i], g.q[i], k); h1.lerp(g.h, k); for (const e of [0, 1]) c1[e] += (g.con[e] - c1[e]) * k; } if (m < 1) { const c0 = [...this.con]; this.mistura(m); if (m > 0.25) for (const e of [0, 1]) this.con[e] = c1[e]; else for (const e of [0, 1]) this.con[e] = Math.max(c0[e], c1[e]); } }
     } else F[0] = F[1] = F[2] = F[3] = 0;
     (this.gh ||= new Q()).copy(this.alvo[this.i.hips]);
@@ -72,6 +81,8 @@ export class Movimento {
     const R = M.gestos.respira; this.ar ||= { a: J.map(() => new Q()), z: J.map(() => new Q()), h: new V3(), c: [0, 0] }; const ar = this.ar; if (!ar.pronto) { this.quadro(R, 0, ar.z, ar.h, ar.c); ar.pronto = 1; for (const q of ar.z) q.invert(); }
     const vivo = (C === SO || C.tronco === 1) && !/^(carried|lie|dorme|duto|quatro|escala|rasteja|golpe|cama)$/.test(a); if (vivo) { const T = R.dur * 2, t = this.t % T, k = (t < R.dur ? t : T - t) * R.fps; this.quadro(R, k, ar.a, ar.h, ar.c); }
     for (let i = 0; i < J.length; i++) { const c = C[this.parte[i]] || 0, j = J[i].quaternion; if (c === 1) { const n = M.nomes[i]; if (C.p && m > 0 && n.length === 3 && (n[2] === 'R' || n[2] === 'L') && /^(cl|sh|el)/.test(n)) { const g = this.onde(C.p, v)[2] > 0.5 ? this.onde(C.p, v)[1] : this.onde(C.p, v)[0]; _r.copy(this.meio(g)[i]).invert().multiply(this.alvo[i]); _s.set(0, 0, 0, 1); mix(_s, _r, (BALANCA[a] ?? 0.12) * m); this.alvo[i].copy(j).multiply(_s); continue; } this.alvo[i].copy(j); if (vivo && AR.includes(M.nomes[i])) this.alvo[i].multiply(_q.copy(ar.z[i]).multiply(ar.a[i])); } else if (c === 2) this.alvo[i].multiply(j); } if (C.baixa) this.h.y -= C.baixa;
+    // de quatro parada, ou com a gravação já no fim: ela continua respirando
+    { const k = C === QUATRO ? 1 - Math.min(1, v / 0.5) : a === 'mx' ? Math.max(ss(this.g.dur - 0.6, this.g.dur, this.gt), p.mx.sopro || 0) : 0; if (k > 0) { const T = R.dur * 2, t = this.t % T; this.quadro(R, (t < R.dur ? t : T - t) * R.fps, ar.a, ar.h, ar.c); for (const n of AR) { const i = this.i[n]; _s.set(0, 0, 0, 1); mix(_s, _r.copy(ar.z[i]).multiply(ar.a[i]), k); this.alvo[i].multiply(_s); } } }
     // sentada: a bacia inclina como na gravação e as coxas continuam onde a pose pôs
     if (/^(senta|estica|esticaPe|boceja)$/.test(C.g)) { const h = this.i.hips; _s.copy(this.gh); for (const f of this.pes) this.alvo[f.th].copy(_q.copy(_s).invert().multiply(J[h].quaternion).multiply(J[f.th].quaternion)); this.alvo[h].copy(_s); }
     const chao = !(C.pernas === 1); if (!chao) { this.h.copy(p.j.hips.position); this.con[0] = this.con[1] = 0; }
@@ -122,3 +133,8 @@ const _s1 = new V3(1, 0, 0);
 export const temMovimento = (n) => !!D[n];
 export const usaPasso = (a) => COMO[a]?.p;
 export const gravado = (a) => !!COMO[a];
+// quanto dura uma gravação do Mixamo
+export const duraMx = (modelo, id) => D[modelo].mx[id].dur;
+// onde o quadril está, no corpo, no segundo t da gravação: [lado, altura, frente]
+export const quadrilMx = (modelo, id, t) => { const c = D[modelo].mx[id], k = clamp(t * c.fps, 0, c.n - 1), i = Math.floor(k), j = Math.min(c.n - 1, i + 1), f = k - i; return [0, 1, 2].map((e) => ((c.h[i * 3 + e] * (1 - f) + c.h[j * 3 + e] * f) / 32767) * 2); };
+export const passadaMx = (modelo, id) => D[modelo].mx?.[id]?.C;

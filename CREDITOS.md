@@ -29,6 +29,10 @@ Modelo [Fairheaven LT '80](https://sketchfab.com/3d-models/80s-generic-midsize-s
 
 Modelo [Laundry Clothesline](https://sketchfab.com/3d-models/laundry-clothesline-6f13cc3c463f43888fb5db634cc603aa), de Khoa Nguyen (ngdkh), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): uso comercial liberado, com crédito ao autor (está nos créditos do jogo). Alterações: só algumas peças foram aproveitadas, convertidas por `tools/roupas.mjs`. As imagens que vinham no arquivo não são usadas, porque eram amostras de bancos de imagens pagos e uma estampa de marca. Os tecidos do jogo são pintados do zero por `tools/roupas.py`.
 
+## Animações
+
+Parte das reações, das quedas e da corrida de quatro vem da [Mixamo](https://www.mixamo.com), da Adobe: uso livre em jogos, inclusive comerciais, sem obrigação de crédito. Os arquivos originais não podem ser distribuídos soltos e não acompanham o jogo: só o movimento já convertido para os corpos da Ashley e do Ethan, por `tools/mixamo.mjs`, está em `public/modelos/mixamo.bin`.
+
 ## Personagens
 
 Ashley e Ethan são adaptados de dois avatares da [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), licença MIT: uso comercial liberado, desde que o aviso abaixo acompanhe o jogo. Foram reduzidos e convertidos pelos programas da pasta `tools/`. Os movimentos (andar, correr, sentar, agachar, rir, falar com as mãos) são gravações com pessoas reais da mesma biblioteca, adaptadas por `tools/movimentos.mjs`. A versão ensanguentada da Ashley e as poses de susto, faca e dutos foram feitas para este jogo.

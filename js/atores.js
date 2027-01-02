@@ -11,6 +11,8 @@ export class Ator {
   faz(anim, face) { this.anim = anim; if (face) this.face = face; return this; }
   get dist() { const m = this.h.me; return Math.hypot(this.x - m.x, (this.y - m.y) * 1.6, this.z - m.z); }
   some() { this.on = false; this.rota = null; this.chegou = true; this.p.root.visible = false; }
+  // toca uma gravação do Mixamo, do segundo de ao segundo ate. raiz: quanto do chão que a gravação anda vale aqui (1 = tudo). Acaba quando ela termina ou quando outra pose entra
+  grava(id, o = {}) { const p = this.p, m = (p.mx = { id, de: o.de || 0, vel: o.vel ?? 1, raiz: o.raiz ?? 1 }), ate = o.ate ?? 99; this.faz('mx', o.face); return this.h.ate(() => this.anim !== 'mx' || p.mx !== m || (p.mov.mx0 === m && p.mov.gt >= Math.min(ate, p.mov.g.dur) - 0.01), 30); }
   virar(x, z) { this.alvoYaw = Math.atan2(x - this.x, z - this.z); }
   // o caminho dá a volta nas folhas abertas e nas que a própria pessoa vai abrir (sempre para longe dela)
   traca(x, y, z) {
@@ -93,6 +95,7 @@ export class Ator {
     if (!this.on) { this.p.root.visible = false; return; } const p = this.p, r = p.root, x0 = this.x, z0 = this.z, anima = !(this.rota || this.livre), d1 = this.segue(dt); dt = Math.max(dt, 1e-4);
     // o corpo corta as quinas do caminho: segue um pouco atrás do ponto exato, sem trancos
     const ax = this.rx, az = this.rz, f = this.livre || this.corta ? 0 : Math.exp(-dt * 13); if (d1) { this.rx -= this.x - x0; this.rz -= this.z - z0; } this.rx *= f; this.rz *= f; const mx = (d1 ? this.x - x0 : 0) + this.rx - ax, mz = (d1 ? this.z - z0 : 0) + this.rz - az, d = this.parede ? this.parede * dt /* no teto e na parede quem conta o passo é a cena */ : this.corta ? d1 : Math.hypot(mx, mz); void anima;
+    if (this.anim === 'mx' && p.mx?.raiz && p.mov) { const v = p.mov.andou(dt, (this._r ||= new Vector3())).multiplyScalar(p.mx.raiz), s = Math.sin(this.yaw), c = Math.cos(this.yaw); [this.x, this.z] = H.collide(this.x + v.x * c + v.z * s, this.z - v.x * s + v.z * c, this.y, 0.22, this.h.world.isOpen); } p.noTeto = !!this.parede || this.vel > 4.3; p.rasteira = this.gatinha || this.vel < 1.3 ? 1 : 0;
     if (d / dt > 0.35 && this.rota) this.alvoYaw = Math.atan2(mx, mz);
     if (this.alvoYaw !== undefined && !this.livre) { const g = this.rota ? this.giro || 7 : Math.min(this.giro || 4.2, 9), k = volta(this.alvoYaw - this.yaw), w = clamp(k * 9, -g, g); this.vy += (w - this.vy) * (1 - Math.exp(-dt * 20)); this.yaw += Math.abs(this.vy * dt) > Math.abs(k) && Math.sign(this.vy) === Math.sign(k) ? k : this.vy * dt; if (Math.abs(k) < 0.01 && !this.rota) { this.alvoYaw = undefined; this.vy = 0; } } else this.vy = 0;
     this.deita(dt); r.visible = !this.oculta; r.position.set(this.x + this.rx, this.y + (this.dy || 0), this.z + this.rz); if (!this.livre) r.rotation.set(0, this.yaw, 0); p.speed = d / dt;
@@ -161,7 +164,7 @@ export class Cacadora extends Ator {
     { const a = this.gatinha ? 'quatro' : 'andaFaca'; if (this.anda !== a) this.p.segura(this.gatinha ? null : 'faca'); this.anda = this.fim = a; if (this.rota) this.anim = a; }
     if ((this.modo === 'procura' || this.modo === 'ronda') && morto && h.deveConferir(this)) { const achar = h.vaiAchar(m.hide, this.modo === 'ronda' ? 0.6 : 1); h.visita('confere', this, { achar }); return; }
     if (this.modo === 'procura') { this.face = 'sorriso'; if (!this.rota) { this.tp = (this.tp || 0) + dt; this.anim = this.gatinha ? 'quatro' : 'idle'; if (this.tp < 0.1 + dt) this.fala(morto && D < 3.5 ? ['k5', 'k6', 'k7'] : ['k4', 'k7'], 0.9); this.alvoYaw = (this.alvoYaw ?? this.yaw) + Math.sin(this.tp * 1.7) * dt * 2.2; if (this.tp > 2.3) { this.voltas = (this.voltas || 0) + 1; this.tp = 0; if (this.voltas > 2) { this.voltas = 0; this.modo = 'ronda'; if (morto) this.fala(['k10', 'k9'], 0.7); return; } const r = H.roomAt(this.x, this.z, this.y); this.vaiPerto(r); } } return; }
-    this.face = this.gatinha ? 'riso' : 'sorriso'; this.vel = this.gatinha ? 1.05 : 1.42; if (this.gatinha && !this.rota) { this.anim = 'quatro'; this.alvoYaw = (this.alvoYaw ?? this.yaw) + Math.sin((this.tp || 0) * 2.4) * dt * 1.9; } /* fareja para um lado e para o outro */ if (this.t < 0 && D > 4 && !ve) { this.foge(1); return; }
+    this.face = this.gatinha ? 'riso' : 'sorriso'; this.vel = this.gatinha ? 0.88 : 1.42; if (this.gatinha && !this.rota) { this.anim = 'quatro'; this.alvoYaw = (this.alvoYaw ?? this.yaw) + Math.sin((this.tp || 0) * 2.4) * dt * 1.9; } /* fareja para um lado e para o outro */ if (this.t < 0 && D > 4 && !ve) { this.foge(1); return; }
     if (!this.rota) { this.tp = (this.tp || 0) + dt; if (this.tp > (this.prox || 1.2)) { this.tp = 0; this.prox = R(0.8, 2.6); const l = this.escolhe([...H.WANDER, ...H.WANDER2]).filter(([x, y, z]) => !h.salaFechada(H.roomAt(x, z, y)?.id) && Math.hypot(x - m.x, (y - m.y) * 1.8, z - m.z) < (h.sagaz ? 9 : 13)); for (const [x, y, z] of l.slice(0, 4)) if (this.traca(x, y, z) && this.rota) break; this.fala(['t3', 'k9', 'k4'], 0.12); if (Math.random() < 0.3) h.sfx('riscafaca', this.x, this.y + 1.1, this.z, 0.5); } }
   }
   // atravessa o cômodo, abre a grade e entra no duto. Quem abrir a porta a tempo vê

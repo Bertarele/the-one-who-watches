@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { makePlayer, PEGA } from './characters.js';
 import * as H from '../shared/house.js';
 import { LEVANTA, trilho } from './cama.js';
+import { quadrilMx } from './movimento.js';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), volta = (a) => Math.atan2(Math.sin(a), Math.cos(a)), _n = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _t = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _f = new THREE.Vector3();
 // a mão com a lanterna, com os números da esquerda; na direita é o espelho. onde: no espaço da câmera; dobra: quanto a lanterna deita na palma; palma: para onde ela olha; cot: o cotovelo
@@ -12,6 +13,7 @@ const LUVA = { onde: [-0.2, -0.27, -0.455], dobra: 0, palma: [1, 0.62, 0], cot: 
 const SOLTA = { onde: [-0.25, -0.64, -0.24], dobra: 0, palma: [1, 0, 0], cot: [0.2, -1, -0.6], segue: 0.3 };
 // tras: quanto o pescoço fica atrás dos olhos; frente e baixo: quanto a cabeça avança e desce ao olhar para o chão
 export const A = { tras: 0.1, frente: 0.11, baixo: 0.045 };
+const ONDE = (id, t) => quadrilMx('ethan', id, t), ZERO = { x: 0, z: 0 };
 const BOLSO = 0.24, VIRA = 0.62; // na metade de cima do gesto a lanterna vira na mão, ainda à vista; na de baixo ela desce para o bolso
 export class Corpo {
   constructor(cena) {
@@ -50,10 +52,20 @@ export class Corpo {
   }
   // saindo da cama: quem manda é o corpo, e a câmera fica nos olhos dele (cama.js). b: { t = segundo da linha do tempo, mao }
   naCama(dt, me, b) {
+    if (b.linhas?.em) return this.naQueda(dt, me, b);
     const p = this.p, d = (b.T ||= trilho(b.linhas || LEVANTA.ethan, p.hq * 0.93))(b.t), novo = !b.vivo, c = Math.cos, s = Math.sin; b.vivo = true; this.on = true; this.pisou = false; this.y = me.y; this.yaw = d.yaw - PI; p.lanternaNa(0); p.o.lanterna = this.saca = b.luz ? 1 : 0; this.tinha = !!b.luz; p.torch.visible = !!b.luz; p.speed = 0; p.volta = false; p.cama = d; p.torce = clamp(volta(me.yaw - this.yaw), -1, 1) * 0.35; p.pitch = clamp(me.pitch, -1.2, 0.7); p.j.elR.scale.setScalar(1);
     (p.mundo ||= {}).x = d.x; p.mundo.y = me.y; p.mundo.z = d.z; p.mundo.yaw = d.yaw; p.root.rotation.set(0, 0, 0); p.pose('cama', dt, novo); p.root.position.set(d.x, me.y, d.z); p.root.rotation.y = d.yaw; p.root.visible = true; p.root.updateMatrixWorld(true); if (b.mao?.k > 0.002) p.alcanca(b.mao.n, b.mao.p, b.mao.k);
     // os olhos: um pouco acima e à frente do pescoço, inclinando com o tronco
     _n.setFromMatrixPosition(p.j.neck.matrixWorld); const T = d.T * 0.5 - me.pitch * 0.5, fl = clamp((-me.pitch - d.T - 0.3) / 1.3, 0, 1), u = fl * fl * (3 - 2 * fl), n = d.T * 0.75, a = 0.135 * c(T) - A.tras * s(T) - A.frente * 1.25 * u * s(n), f = 0.135 * s(T) + A.tras * c(T) + A.frente * 1.25 * u * c(n); _a.set(_n.x + s(d.yaw) * f, _n.y + a, _n.z + c(d.yaw) * f); if (!b.olho) b.olho = _a.clone(); else b.olho.lerp(_a, 1 - Math.exp(-dt * 22)); b.rola = 0.07 * clamp(d.T + 0.25, -0.75, 0); this.off = 0; this.x = me.x = b.olho.x; this.z = me.z = b.olho.z; this.v = 0;
+  }
+  // as quedas: o corpo é o da gravação, e os olhos vão onde a cabeça dele for, sem entrar em parede nenhuma
+  naQueda(dt, me, b) {
+    const p = this.p, J = p.j, L = b.linhas, d = L.em(b.t, ONDE), novo = !b.vivo; /* levantando, o corpo se vira para onde ele olha */ if (b.t > L.sobe) { const k = clamp((b.t - L.sobe) / (L.fim - L.sobe) * 1.7, 0, 1), g = me.yaw + PI - d.yaw; d.yaw += Math.atan2(Math.sin(g), Math.cos(g)) * k * k * (3 - 2 * k); } const f = [Math.sin(d.yaw), Math.cos(d.yaw)]; b.vivo = true; b.par = b.t === b.t0 ? Math.min(0.5, (b.par || 0) + dt) : 0; b.t0 = b.t; this.on = true; this.pisou = false; this.y = me.y; this.yaw = d.yaw - PI; p.lanternaNa(0); p.o.lanterna = this.saca = b.luz ? 1 : 0; this.tinha = !!b.luz; p.torch.visible = !!b.luz; p.speed = 0; p.volta = false; p.cama = null; p.torce = 0; p.pitch = 0; J.elR.scale.setScalar(1);
+    const pe = d.id === 'pe'; if (!pe && (novo || p.mx?.peca !== d.id)) p.mx = { id: d.id, peca: d.id, t: d.s, raiz: 1, r0: ZERO }; if (!pe) { p.mx.t = d.s; p.mx.sopro = b.par * 2; } (p.mundo ||= {}).x = d.x; p.mundo.y = me.y; p.mundo.z = d.z; p.mundo.yaw = d.yaw; p.root.rotation.set(0, 0, 0); p.brando = pe ? 0.17 : novo ? 0.07 : 0.11; p.pose(pe ? 'idle' : 'mx', dt, false); p.brando = 0; if (d.tranco) J.spine.rotation.x -= d.tranco; /* as mãos no peito: o tronco vai antes */
+    p.root.position.set(d.x, me.y, d.z); p.root.rotation.y = d.yaw; p.root.visible = true; p.root.updateMatrixWorld(true); if (b.mao?.k > 0.002) p.alcanca(b.mao.n, b.mao.p, b.mao.k);
+    _n.setFromMatrixPosition(J.neck.matrixWorld); _b.set(0, 1, 0).transformDirection(J.busto.matrixWorld); const T = clamp(Math.atan2(_b.x * f[0] + _b.z * f[1], Math.max(0.05, _b.y)), -1.3, 0.8), lado = _b.x * f[1] - _b.z * f[0], t = T * 0.5 - me.pitch * 0.5, a = 0.135 * Math.cos(t) - A.tras * Math.sin(t), e = 0.135 * Math.sin(t) + A.tras * Math.cos(t); _a.set(_n.x + f[0] * e, Math.max(me.y + 0.24, _n.y + a), _n.z + f[1] * e);
+    { const dx = _a.x - d.x, dz = _a.z - d.z, m = Math.hypot(dx, dz); if (m > 0.02) { const [x, z] = H.desliza(d.x, d.z, dx / m, dz / m, m, me.y, 0.13, this.aberta); if (Math.hypot(x - d.x, z - d.z) < m - 0.04) { _a.x = x; _a.z = z; } } }
+    if (!b.olho) b.olho = _a.clone(); else b.olho.lerp(_a, 1 - Math.exp(-dt * 20)); b.rola = 0.07 * clamp(T + 0.25, -0.75, 0) - 0.11 * clamp(lado, -1, 1); this.off = 0; this.x = me.x = b.olho.x; this.z = me.z = b.olho.z; this.v = 0;
   }
   // e: on, sentado (altura do assento ou null), fone (o braço direito já está na mão do celular), luz, preso
   update(dt, me, e) {

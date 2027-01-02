@@ -19,41 +19,25 @@ export const LEVANTA = {
     { t: 7.6, x: 1.26, q: 0, z: 10.4, yaw: 1.05, T: 0.03, c: 0.04, cab: 0.03, e: [0.03, 0], d: [0.01, 0], me: [0.74, 0.06, 0.08], md: [0.74, 0.05, 0.08], abre: 0.03 }, { t: 7.8 },
   ],
 };
-// Ethan recua e cai sentado: o pé escorrega para a frente, a mão esquerda procura o chão atrás e a direita segura a lanterna.
-// Vai de (x0, z0) a (x1, z1). Até 2.2 ele está no chão; dali em diante se levanta
-export const CHAO = { bate: 0.54, fica: 2.2, fim: 4.5 };
-export const caiSentado = (x0, z0, x1, z1, yaw0, yaw1) => { const x = (k) => x0 + (x1 - x0) * k, z = (k) => z0 + (z1 - z0) * k, fx = Math.sin(yaw1), fz = Math.cos(yaw1); return [
-  { t: 0, x: x0, q: 0, z: z0, yaw: yaw0, T: 0.03, c: 0.04, cab: 0.03, e: [0.03, 0], d: [0.01, 0], me: [0.76, 0.08, 0.08], md: [0.98, 0.32, 0.04], abre: 0.04 },
-  { t: 0.15, x: x(0.2), z: z(0.2), yaw: yaw0 + (yaw1 - yaw0) * 0.35, T: -0.14, c: 0.1, e: [0.2, 0.06], me: [1.12, 0.32, 0.26], md: [1.1, 0.38, 0.1] },
-  { t: 0.36, x: x(0.7), q: 0.5, z: z(0.7), yaw: yaw0 + (yaw1 - yaw0) * 0.8, T: -0.34, c: 0.3, e: [0.5, 0.12], d: [0.34, 0.02], me: [0.52, -0.2, 0.36], md: [0.84, 0.42, 0.12], abre: 0.1 },
-  { t: 0.54, x: x1, q: 0.115, z: z1, yaw: yaw1, T: -0.44, c: 0.36, cab: 0.1, e: [0.66, 0.07], d: [0.54, 0], me: [0.05, -0.34, 0.32], md: [0.44, 0.38, 0.12], abre: 0.14 },
-  { t: 0.68, q: 0.15, T: -0.3, e: [0.64, 0.01] }, { t: 0.86, q: 0.12, T: -0.34, e: [0.62, 0], md: [0.5, 0.36, 0.1] },
-  // ela está em cima dele: ele se encolhe para trás e solta o ar quando ela passa
-  { t: 1.2, T: -0.48, e: [0.5, 0], md: [0.56, 0.3, 0.06] }, { t: 1.9, T: -0.3, e: [0.8, 0], d: [0.6, 0], md: [0.48, 0.34, 0.1] }, { t: 2.2 },
-  { t: 2.75, T: 0.12, c: 0.4, e: [0.4, 0], d: [0.32, 0], me: [0.05, 0.02, 0.34], md: [0.4, 0.3, 0.12] },
-  { t: 3.3, q: 0.3, x: x1 + fx * 0.1, z: z1 + fz * 0.1, T: 0.6, c: 0.34, cab: 0.2, e: [0.24, 0], d: [0.1, 0], me: [0.28, 0.26, 0.1], md: [0.5, 0.32, 0.1], abre: 0.1 },
-  { t: 3.85, q: 0.72, x: x1 + fx * 0.16, z: z1 + fz * 0.16, T: 0.42, c: 0.2, e: [0.14, 0], d: [0.02, 0], me: [0.66, 0.2, 0.08], md: [0.84, 0.32, 0.06], abre: 0.05 },
-  { t: 4.5, q: 0, x: x1 + fx * 0.18, z: z1 + fz * 0.18, T: 0.03, c: 0.04, cab: 0.03, e: [0.03, 0], d: [0.01, 0], me: [0.76, 0.08, 0.08], md: [0.98, 0.32, 0.04], abre: 0.04 },
-]; };
-// Empurrado no peito com as duas mãos: o tronco vai antes dos pés e o queixo cai para a frente; ele dá um passo para trás que não segura,
-// o calcanhar escorrega, bate sentado, rola sobre as costas com as pernas no ar e volta para os cotovelos. De 1.6 em diante se levanta
+// As quedas de Ethan são gravadas com gente de verdade (Mixamo, em modelos/mixamo.bin): ele tropeça para trás, bate sentado, rola sobre as costas,
+// volta a se sentar e, quando a cena deixa, se levanta. Vai de (x0, z0) a (x1, z1): o chão que a gravação anda estica ou encolhe para caber ali.
+// Cada trecho: [de, até (segundos da cena), gravação, de, até (segundos dela)]. 'pe' é a pose normal, de pé. yaw0 e yaw1: para onde o corpo aponta antes e depois
+const CAI = [0.42, 3.3], RECUA = 0.35, SOBE = 3.6, lim = (k) => Math.max(0, Math.min(1, k)), S = (k) => lim(k) * lim(k) * (3 - 2 * lim(k));
+function fita(trechos, x0, z0, x1, z1, yaw0, yaw1, vira, tranco = 0) {
+  const fx = Math.sin(yaw1), fz = Math.cos(yaw1), fim = trechos.at(-1)[1], foi = trechos.find((q) => q[2] === 'recua');
+  // q(gravação, segundo): onde o quadril está nela [lado, altura, frente]
+  return { fim, sobe: trechos.find((q) => q[2] === 'levanta')[0], em(t, q) {
+    const [a, b, id, s0, s1] = trechos.find((p) => t < p[1]) || trechos.at(-1), s = s0 + (s1 - s0) * lim((t - a) / (b - a)), g = id === 'pe' ? 'levanta' : id, yaw = yaw0 + (yaw1 - yaw0) * S(t / vira), h = q(g, s), z = (n, u) => q(n, u)[2]; let x = x1, y = z1, f = 0;
+    if (id === 'cai') { const k = (h[2] - z('cai', CAI[0])) / (z('cai', CAI[1]) - z('cai', CAI[0])); x = x0 + (x1 - x0) * k; y = z0 + (z1 - z0) * k; } else { if (foi) f = z('recua', id === 'recua' ? s : foi[4]) - z('recua', RECUA); if (g === 'levanta') f += (h[2] - z('levanta', SOBE)) * 0.75; }
+    return { id, s, x: x + fx * f + Math.cos(yaw) * h[0], z: y + fz * f - Math.sin(yaw) * h[0], yaw, tranco: tranco * S(t / 0.07) * (1 - S((t - 0.12) / 0.3)) };
+  } };
+}
+// Recua e cai sentado. Até 2.2 ele está no chão; dali em diante se levanta
+export const CHAO = { bate: 0.62, fica: 2.2, fim: 4.5 };
+export const caiSentado = (x0, z0, x1, z1, yaw0, yaw1) => fita([[0, CHAO.bate, 'cai', CAI[0], 1.38], [CHAO.bate, CHAO.fica, 'cai', 1.38, 2.96], [CHAO.fica, 4.05, 'levanta', SOBE, 5.35], [4.05, CHAO.fim, 'pe', 5.35, 5.8]], x0, z0, x1, z1, yaw0, yaw1, 0.42);
+// Empurrado no peito com as duas mãos: o tronco vai antes dos pés. De 1.6 em diante se levanta. recua: antes disso ele se arrasta para trás por tantos segundos, sem tirar os olhos dela
 export const TOMBO = { bate: 0.56, deita: 0.8, fica: 1.6, fim: 3.6 };
-export const caiEmpurrado = (x0, z0, x1, z1, yaw) => { const x = (k) => x0 + (x1 - x0) * k, z = (k) => z0 + (z1 - z0) * k, fx = Math.sin(yaw), fz = Math.cos(yaw); return [
-  { t: 0, x: x0, q: 0, z: z0, yaw, T: 0.03, c: 0.04, cab: 0.03, e: [0.03, 0], d: [0.01, 0], me: [0.76, 0.08, 0.08], md: [0.98, 0.32, 0.04], abre: 0.04 },
-  { t: 0.09, x: x(0.09), z: z(0.09), T: -0.2, c: 0.4, cab: 0.42, e: [0.12, 0], d: [0.1, 0], me: [1.16, 0.52, 0.12], md: [1.14, 0.54, 0.1] },
-  { t: 0.24, x: x(0.38), q: 0.84, z: z(0.38), T: -0.4, c: 0.3, cab: 0.3, e: [-0.06, 0.09], d: [0.36, 0.01], me: [1.34, 0.4, 0.3], md: [1.28, 0.44, 0.24], abre: 0.08 },
-  { t: 0.4, x: x(0.74), q: 0.5, z: z(0.74), T: -0.58, c: 0.32, e: [0.24, 0.1], d: [0.6, 0.07], me: [0.72, -0.2, 0.44], md: [1.14, 0.26, 0.42], abre: 0.12 },
-  { t: 0.56, x: x(0.97), q: 0.115, z: z(0.97), T: -0.72, c: 0.36, cab: 0.4, e: [0.6, 0.26], d: [0.74, 0.17], me: [0.08, -0.4, 0.36], md: [0.42, -0.1, 0.44], abre: 0.16 },
-  { t: 0.64, x: x1, q: 0.15, z: z1, T: -0.92, e: [0.62, 0.38], d: [0.74, 0.3], md: [0.14, -0.36, 0.44] },
-  { t: 0.8, q: 0.115, T: -1.16, c: 0.3, cab: 0.5, e: [0.58, 0.46], d: [0.72, 0.36], me: [0.05, -0.5, 0.38], md: [0.05, -0.46, 0.4] },
-  { t: 1.02, T: -1.1, cab: 0.36, e: [0.54, 0.16], d: [0.74, 0.08] }, { t: 1.16, T: -0.98, e: [0.52, 0], d: [0.76, 0] },
-  { t: 1.6, T: -0.74, c: 0.36, cab: 0.28, e: [0.5, 0], d: [0.74, 0], me: [0.04, -0.42, 0.36], md: [0.05, -0.4, 0.36] },
-  // vira o peso para um lado, recolhe os pés e sobe
-  { t: 2.15, T: -0.1, c: 0.42, cab: 0.1, e: [0.38, 0], d: [0.46, 0], me: [0.05, -0.12, 0.36], md: [0.34, 0.22, 0.2] },
-  { t: 2.6, q: 0.3, x: x1 + fx * 0.1, z: z1 + fz * 0.1, T: 0.6, c: 0.34, cab: 0.2, e: [0.24, 0], d: [0.1, 0], me: [0.24, 0.2, 0.18], md: [0.5, 0.32, 0.1], abre: 0.1 },
-  { t: 3.05, q: 0.72, x: x1 + fx * 0.16, z: z1 + fz * 0.16, T: 0.42, c: 0.2, e: [0.14, 0], d: [0.02, 0], me: [0.66, 0.2, 0.08], md: [0.84, 0.32, 0.06], abre: 0.05 },
-  { t: 3.6, q: 0, x: x1 + fx * 0.18, z: z1 + fz * 0.18, T: 0.03, c: 0.04, cab: 0.03, e: [0.03, 0], d: [0.01, 0], me: [0.76, 0.08, 0.08], md: [0.98, 0.32, 0.04], abre: 0.04 },
-]; };
+export const caiEmpurrado = (x0, z0, x1, z1, yaw, recua = 0) => { const a = recua ? 1.35 : TOMBO.fica, b = a + recua, c = recua ? 1.25 : 1.55; return fita([[0, TOMBO.bate, 'cai', 0.5, 1.38], [TOMBO.bate, a, 'cai', 1.38, 0.82 + a], ...(recua ? [[a, b, 'recua', RECUA, RECUA + recua * 1.15]] : []), [b, b + c, 'levanta', SOBE, 5.35], [b + c, b + c + (recua ? 0.35 : 0.45), 'pe', 5.35, 5.8]], x0, z0, x1, z1, yaw, yaw, 0.1, 0.42); };
 // Ashley: tudo no mundo, em metros, com a altura contada do chão. A beira dela fica em z = 8.33 e o colchão em 0.55
 // P quadril. u, f: para onde apontam a coluna e a barriga no quadril; u2, f2 no peito; u3, f3 na cabeça
 // mL, mR punhos; eL, eR para que lado vai o cotovelo; oL, oR dedos e palma; wL, wR quanto a mão obedece a isso; gL, gR dedos fechados

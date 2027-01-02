@@ -29,11 +29,11 @@ const semVerso = (m) => { const base = m.onBeforeCompile, k = m.customProgramCac
 function redondo(g) { const p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); c.y -= 0.05; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).sub(c).normalize(); n.setXYZ(i, v.x, v.y, v.z); } }
 // pele: qual pintura (ashley, outra, ethan). A outra usa o relevo da Ashley
 export function materiais(pele, base) {
-  if (mats[pele]) return mats[pele]; const m = (o) => lit(Object.assign(new THREE.MeshStandardMaterial(o), o.defines ? { userData: { un: { uFioK: { value: pele === 'outra' ? 1 : 0.3 } } } } : {})), k = new THREE.Vector2(1, -1);
+  if (mats[pele]) return mats[pele]; const seco = pele === 'outra' ? { USE_SECO: '' } : {}, m = (o) => lit(Object.assign(new THREE.MeshStandardMaterial(o), o.defines ? { userData: { un: { uFioK: { value: pele === 'outra' ? 0.05 : 0.3 } } } } : {})), k = new THREE.Vector2(1, -1);
   return (mats[pele] = {
     corpo: m({ map: tex(pele + '_corpo_c', 1), normalMap: tex(base + '_corpo_n'), normalScale: k, roughness: 0.86 }),
-    rosto: m({ map: tex(pele + '_rosto_c', 1), normalMap: tex(base + '_rosto_n'), normalScale: k, roughnessMap: tex(base + '_rosto_r'), roughness: 1, ...(base === 'ashley' ? { defines: { STANDARD: '', USE_FIOS: '', USE_FIOS_PELE: '' } } : {}) }),
-    fios: (pele === 'ethan' ? semVerso : (q) => q)(m({ map: tex(pele + '_fios_c', 1), alphaTest: 0.34, side: THREE.DoubleSide, roughness: 0.88, defines: { STANDARD: '', USE_FIOS: '' } })),
+    rosto: m({ map: tex(pele + '_rosto_c', 1), normalMap: tex(base + '_rosto_n'), normalScale: k, roughnessMap: tex(base + '_rosto_r'), roughness: 1, ...(base === 'ashley' ? { defines: { STANDARD: '', USE_FIOS: '', USE_FIOS_PELE: '', ...seco } } : {}) }),
+    fios: (pele === 'ethan' ? semVerso : (q) => q)(m({ map: tex(pele + '_fios_c', 1), alphaTest: 0.34, side: THREE.DoubleSide, roughness: 0.88, defines: { STANDARD: '', USE_FIOS: '', ...seco } })),
     corpoPijama: m({ map: tex(pele + '_pijama_c', 1), normalMap: tex(base + '_pijama_n'), normalScale: k, roughness: 0.92 }),
     pes: m({ map: tex(pele + '_pes_c', 1), roughness: 0.66 }),
   });

@@ -218,6 +218,10 @@ float cabelo(vec2 u) {
 #endif
 `;
 const GASTO_FRAG = `
+#ifdef USE_SECO
+// cabelo que não vê água faz tempo: fosco, com os fios separados, poeira presa em manchas e as pontas mais claras, queimadas
+{ vec2 u = vMapUv; float w = cabelo(u), m = texture2D(uNz, u * 2.3 + 0.17).r, fio = smoothstep(0.002, 0.02, dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), po = smoothstep(0.42, 0.72, m); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (0.55 + 0.9 * fio) + vec3(0.034, 0.029, 0.023) * fio * (0.35 + 0.9 * po), w); roughnessFactor = mix(roughnessFactor, 1.0, w); }
+#endif
 #ifdef USE_MANCHA
 { vec3 N = abs(transformDirectionByInverseViewMatrix(nonPerturbedNormal, viewMatrix)); vec2 p = N.x > 0.7 ? vWP.zy : N.z > 0.7 ? vWP.xy + 3.7 : vWP.xz + 8.1; float m = texture2D(uNz, p * vec2(0.115, 0.09)).r, q = texture2D(uNz, p * 0.31 + 0.4).g, alto = fract((vWP.y + 3.0) / 3.0);
   float k = 1.0 + (m - 0.5) * 0.42 + (q - 0.5) * 0.16; if (N.y < 0.5) k *= 1.0 - 0.3 * smoothstep(0.15, 0.0, alto - (q - 0.5) * 0.09) - 0.3 * smoothstep(0.84, 0.97, alto + (m - 0.5) * 0.12);
@@ -234,7 +238,7 @@ if (vQh.x > 0.0) {
 }
 #endif
 `;
-// o brilho do cabelo corre atravessado aos fios: dois anéis, um claro e outro com a cor do cabelo. Forte só na outra Ashley, que não lava o cabelo faz tempo
+// o brilho do cabelo corre atravessado aos fios: dois anéis, um claro e outro com a cor do cabelo. Na outra Ashley quase não existe: o cabelo dela é seco e sujo (USE_SECO)
 const FIOS_FRAG = `
 #ifdef USE_FIOS
 float cab = cabelo(vMapUv); if (cab > 0.0) {

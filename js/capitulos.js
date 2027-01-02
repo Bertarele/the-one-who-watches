@@ -7,6 +7,7 @@ import { Ator } from './atores.js';
 import { alicate3D, faca3D, panelas3D, realce, MODELOS } from './objetos.js';
 import { makePlayer } from './characters.js';
 import { ASHLEY } from './cama.js';
+import { quadrilMx } from './movimento.js';
 import { partitura } from './corpo3.js';
 import { MARCAS } from './ritual.js';
 import { copoPartido, voa } from './quebra.js';
@@ -29,8 +30,8 @@ export const CENAS = {
       // "Eu me escondia." ainda no sofá; "Ela gritava." nos sustos; "E a gente ria." com os dois rindo
       this.fala('pr3'); await this.w(0.95);
       // a brincadeira: sustos pequenos pela casa, vistos por ele, e os dois rindo
-      E.some(); E.encara = false; E.olho = null; A.olho = null; const corte = async (x, y, z, yaw, cam, s, som, vol) => { const at = [x, y + 1.42, z]; A.por(x, y, z, yaw).faz('idle', 'neutro'); A.encara = true; this.extras = []; this.lampada(cam[0], cam[1] + 0.5, cam[2], 3.4, [1, 0.8, 0.56], 0.6); this.plano(cam, at, cam.map((c, i) => c + (at[i] - c) * 0.2), at, 0.4, 40); await this.w(0.14); this.pula3(A); audio.play(som, { vol }); this.grita(A, som); this.fx.shake(0.35); await this.w(s); };
-      await corte(3.3, 0, 1.25, 0, [2.7, 1.6, 2.7], 1.45, 'susto1', 0.62); await corte(12.4, 0, 8.0, PI / 2, [13.9, 1.6, 8.3], 0.9, 'susto4', 0.55); await corte(11.3, 3, 2.4, PI, [11.0, 4.6, 0.9], 0.95, 'susto2', 0.6);
+      E.some(); E.encara = false; E.olho = null; A.olho = null; const corte = async (x, y, z, yaw, cam, s, som, vol, como) => { const at = [x, y + 1.42, z]; A.por(x, y, z, yaw).faz('idle', 'neutro'); A.encara = true; this.extras = []; this.lampada(cam[0], cam[1] + 0.5, cam[2], 3.4, [1, 0.8, 0.56], 0.6); this.plano(cam, at, cam.map((c, i) => c + (at[i] - c) * 0.2), at, 0.4, 40); await this.w(0.14); if (como) this.tropeca(A, como); else this.pula3(A); audio.play(som, { vol }); this.grita(A, som); this.fx.shake(0.35); await this.w(s); };
+      await corte(3.3, 0, 1.25, 0, [2.7, 1.6, 2.7], 1.45, 'susto1', 0.62, { recua: 0.34 }); await corte(12.4, 0, 8.0, PI / 2, [13.9, 1.6, 8.3], 0.9, 'susto4', 0.55); await corte(11.3, 3, 2.4, PI, [11.0, 4.6, 0.9], 0.95, 'susto2', 0.6);
       this.extras = []; this.lampada(7.7, 2.2, 10.4, 4, [1, 0.78, 0.5], 0.7); this.lampada(7.2, 1.75, 9.7, 2.6, [1, 0.82, 0.6], 0.8); A.encara = false; A.p.riForte = 0.7; E.p.riForte = 0.8; A.por(7.78, 0, 8.3, -0.8).faz('rindo', 'sorriso'); E.por(6.98, 0, 8.05, 0.75).faz('rindo', 'sorriso'); this.plano([7.36, 1.48, 10.2], [7.4, 1.34, 8.2], [7.4, 1.46, 9.95], [7.4, 1.32, 8.2], 3, 38); await this.w(2.6);
       // aquele grito: dentro do armário do corredor de cima, ele espera ela passar
       for (const v of this.vozes) v.h?.stop(0.1); const M = (this.armarioAberto = { id: 'h_corredor2', lado: 0, a: 0, dentro: true }), corredor = () => { this.extras = []; this.lampada(7.5, 5.4, 4.2, 5.5, [1, 0.74, 0.46], 0.75); this.lampada(8.1, 4.9, 10.4, 3.2, [0.62, 0.72, 1], 0.3); };
@@ -44,7 +45,7 @@ export const CENAS = {
       // o copo cai e quebra
       vidro.position.set(7.62, 3.6, 9.6); this.extras = []; this.lampada(8.1, 4.3, 10.2, 2.8, [0.9, 0.88, 0.95], 0.8); this.plano([7.96, 3.27, 10.2], [7.62, 3.12, 9.6], [7.93, 3.24, 10.14], [7.62, 3.07, 9.58], 0.8, 38); await cai(3.52, 1.4, () => vidro.position.y < 3.06); this.tira('copoCai'); const K = copoPartido(3, [7.62, 3, 9.57]); this.poe('cacos1', K.g, 7.62, 3, 9.57); this.fundo(voa(K, this)); this.sfx('vidro', 7.6, 3.1, 9.6, 1.3, { ref: 3 }); this.fx.shake(0.2); await this.w(0.75);
       // ele se assusta com o vidro; ela está brava
-      E.toque = null; corredor(); this.lampada(8.6, 4.9, 9.9, 3, [1, 0.86, 0.7], 0.5); A.olho = null; A.por(7.42, 3, 9.95, PI).faz('assustada', 'susto'); E.por(7.36, 3, 8.72, 0).faz('idle', 'susto'); E.p.ouve = 1; A.encara = true; A.olho = { x: 7.36, y: 4.5, z: 8.72 }; this.plano([9.15, 4.5, 9.75], [7.4, 4.12, 9.35], [9.0, 4.48, 9.7], [7.4, 4.15, 9.35], 6, 46); await this.w(0.8); E.face = 'neutro'; await this.w(0.2); A.faz('brava', 'brava'); await this.w(0.25); await this.fala('pr7', A); E.p.ouve = 0; await this.w(0.15);
+      E.toque = null; corredor(); this.lampada(8.6, 4.9, 9.9, 3, [1, 0.86, 0.7], 0.5); A.olho = null; A.por(7.42, 3, 9.72, PI).faz('assustada', 'susto'); this.tropeca(A, { recua: 0.23, de: 0.44 }); E.por(7.36, 3, 8.72, 0).faz('idle', 'susto'); E.p.ouve = 1; A.encara = true; A.olho = { x: 7.36, y: 4.5, z: 8.72 }; this.plano([9.15, 4.5, 9.75], [7.4, 4.12, 9.35], [9.0, 4.48, 9.7], [7.4, 4.15, 9.35], 6, 46); await this.w(0.8); E.face = 'neutro'; await this.w(0.2); A.faz('brava', 'brava'); await this.w(0.25); await this.fala('pr7', A); E.p.ouve = 0; await this.w(0.15);
       // ela vai embora e bate a porta; ele fica com o sorriso
       A.encara = false; A.olho = null; A.faz('idle', 'brava'); A.pressa = true; E.encara = true; E.olho = { get x() { return A.x; }, y: 4.4, get z() { return A.z; } }; this.quartoParaDentro(); const entrou = this.entraNoQuarto(A, [[7.3, 9.45, 1.5], [7.05, 9.08, 1.7]], 1.75); this.fala('pr4'); await entrou; await A.fechaPorta('quarto', 'slam'); this.fx.shake(0.15); A.pressa = false; this.plano([8.6, 4.5, 9.9], [7.36, 4.38, 8.8], [8.35, 4.5, 9.75], [7.36, 4.4, 8.8], 4, 34); await this.w(0.5); E.face = 'sorriso'; await this.w(1.4); E.face = 'neutro'; await this.w(1.0);
       this.armarioAberto = null; E.vol = 0.45; E.encara = false; E.olho = null; this.tira('cacos1'); E.some(); A.p.segura(null);
@@ -58,6 +59,18 @@ export const CENAS = {
   },
   // o corpo leva o susto: encolhe, sai do chão e cai com o peso
   pula3(A) { A.faz('assustada', 'susto'); A.p.setFace('susto'); this.fundo((function* (h) { const t0 = h.t; for (;;) { const k = (h.t - t0) / 0.36; if (k >= 1) break; A.dy = Math.sin(k * PI) * 0.11; yield null; } A.dy = 0; })(this)); },
+  // o mesmo susto, gravado com gente de verdade: ela dá de cara com ele, tropeça para trás com os braços no ar e se segura antes de cair. folga: o espaço que sobra entre os dois
+  tropeca(A, { folga, recua, de = 0.36, ate = 0.82 } = {}) {
+    const q = (t) => quadrilMx('ashley', 'cai', t)[2], { me } = this, m = recua ?? clamp(folga - Math.hypot(A.x - me.x, A.z - me.z), 0.14, 0.55); A.p.setFace('susto'); this.seSegura(A, A.grava('cai', { de, ate, vel: 1.05, raiz: clamp(m / Math.abs(q(ate) - q(de)), 0.3, 1.5), face: 'susto' }));
+  },
+  // pegaram ela pelas costas: o corpo inteiro se torce para ver quem é e, com um pulo, termina de frente para ele
+  viraNoSusto(A) {
+    const { me } = this, alvo = Math.atan2(me.x - A.x, me.z - A.z), y0 = A.yaw; let d = alvo - y0; while (d > 0) d -= 2 * PI; while (d < -2 * PI) d += 2 * PI; if (d > -1.7 || d < -3.65) { A.virar(me.x, me.z); A.giro = 12; this.pula3(A); return; } /* a gravação vira pela direita: se ele está do outro lado, fica o pulo */
+    A.alvoYaw = undefined; A.giro = 12; A.p.setFace('susto'); const foi = A.grava('empurrada', { de: 0.3, ate: 0.62, vel: 1.2, raiz: 0, face: 'susto' });
+    this.seSegura(A, foi, (function* (h) { const t0 = h.t; for (;;) { const k = Math.min(1, (h.t - t0) / 0.42); A.yaw = y0 + d * k * (2 - k); A.alvoYaw = undefined; A.dy = Math.sin(k * PI) * 0.06; if (k >= 1) break; yield null; } A.dy = 0; }));
+  },
+  // do tropeço para a pose de susto, sem emenda: as molas do corpo demoram mais a assentar
+  seSegura(A, foi, junto) { foi.then(() => { if (A.anim !== 'mx') return; A.p.brando = 0.17; A.faz('assustada', 'susto'); if (junto) this.fundo(junto(this)); this.fundo((function* () { yield 0.6; A.p.brando = 0; })()); }).catch(() => {}); },
   homem() { const a = new Ator(makePlayer('ethan', 0), this); a.p.veste(this.roupa || 'dia'); this.scene.add(a.p.root); a.vol = 0.45; return a; },
   // a escova voa da mão dela, quica no ladrilho e fica lá
   caiEscova(A) {
@@ -65,10 +78,10 @@ export const CENAS = {
     this.fundo((function* (h) { while (n < 4) { yield null; const dt = h.t - u; u = h.t; v.y -= 9.8 * dt; o.position.x += v.x * dt; o.position.y += v.y * dt; o.position.z += v.z * dt; if (n < 2) { o.rotation.x += 9 * dt; o.rotation.z += 6 * dt; } if (o.position.y < chao && v.y < 0) { o.position.y = chao; if (n < 3) h.sfx('tile1', o.position.x, chao, o.position.z, 0.5 - 0.14 * n, { rate: 2.6 + n * 0.3 }); n++; v.y *= -0.34; v.x *= 0.5; v.z *= 0.5; if (n > 1) { o.rotation.x = 0; o.rotation.z = 0; } } } })(this));
   },
   // Ashley leva o susto: pula, solta o copo, grita
-  sustoNela(A, som) {
-    const { audio } = this; A.virar(this.me.x, this.me.z); A.para(); this.fala('bu'); const copo = A.p.naMao === 'copo'; if (A.p.naMao === 'escova') this.caiEscova(A);
+  sustoNela(A, som, como) {
+    const { audio } = this; if (como !== 'vira') A.virar(this.me.x, this.me.z); A.para(); this.fala('bu'); const copo = A.p.naMao === 'copo'; if (A.p.naMao === 'escova') this.caiEscova(A);
     // o copo solta da mão dela, cai e parte no chão
-    if (copo) { const o = A.p.copo.getWorldPosition(this.cam.position.clone()), K = copoPartido(5, [o.x, A.y, o.z], Math.max(0.3, o.y - A.y - 0.05)); K.bateu = () => this.sfx('vidro', o.x, A.y + 0.1, o.z, 1.1, { ref: 3 }); this.poe('cacos1', K.g, o.x, A.y, o.z); this.fundo(voa(K, this)); } A.p.segura(null); this.fundo((function* (h) { yield 0.22; h.pula3(A); h.sfx(som, A.x, A.y + 1.5, A.z, 1.2, { ref: 3 }); h.grita(A, som); })(this)); audio.play('impacto', { vol: 0.35 });
+    if (copo) { const o = A.p.copo.getWorldPosition(this.cam.position.clone()), K = copoPartido(5, [o.x, A.y, o.z], Math.max(0.3, o.y - A.y - 0.05)); K.bateu = () => this.sfx('vidro', o.x, A.y + 0.1, o.z, 1.1, { ref: 3 }); this.poe('cacos1', K.g, o.x, A.y, o.z); this.fundo(voa(K, this)); } A.p.segura(null); this.fundo((function* (h) { yield como === 'vira' ? 0.14 : 0.22; if (como === 'vira') h.viraNoSusto(A); else if (como) h.tropeca(A, como); else h.pula3(A); h.sfx(som, A.x, A.y + 1.5, A.z, 1.2, { ref: 3 }); h.grita(A, som); })(this)); audio.play('impacto', { vol: 0.35 });
   },
 
   // ============================================================ 1. a brincadeira
