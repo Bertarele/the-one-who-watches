@@ -161,10 +161,10 @@ export const SUSTOS = {
   alvoBusca() { const { E } = this; if (this.f.ligou || this.tem(3)) return; this.obj(!E.chaves.includes('escritorio') ? 'Ela trancou os quartos. Ache as chaves.' : !E.chaves.includes('infancia') ? 'Veja o que mudou no seu escritório.' : 'Entre no quarto de criança.'); },
   // espera a hora de ela ligar: ele já viu o quarto de criança, ou tempo demais procurando, e está no térreo
   async sossego() {
-    const { E, me, S } = this, t0 = this.t; let t1 = null; const calmo = () => me.status === 'alive' && !S.reading && !this.fora && !this.nor.on && !this.falando && me.y > -0.5;
+    const { E, me, S } = this, t0 = this.t; let t1 = null; const calmo = () => me.status === 'alive' && !S.reading && !this.fora && !this.nor.on && !this.empurrando && !this.falando && me.y > -0.5;
     await this.ate(() => { const t = this.t - t0; if (E.f.h_inf) t1 ??= this.t; return calmo() && ((t > 118 && t1 !== null && this.t - t1 > 6) || t > 420); });
-    // está lá em cima: um barulho no térreo o faz descer, e só então o telefone toca
-    if (me.y >= 2.2) { this.sfx('door_close', 5.4, 1, 6.4, 1.1, { rate: 0.85, ref: 6 }); await this.w(1.6); this.sfx('creak1', 4.2, 0.4, 7.4, 0.8, { rate: 0.8, ref: 5 }); this.obj('Tem alguém lá embaixo.'); await this.ate(() => calmo() && me.y < 0.4, 150); await this.w(2.5); await this.ate(calmo, 30); }
+    // está lá em cima: um barulho no térreo, sem nenhum aviso na tela. Ele desce quando quiser, e só então o telefone toca
+    if (me.y >= 2.2) { this.sfx('door_close', 5.4, 1, 6.4, 1.1, { rate: 0.85, ref: 6 }); await this.w(1.6); this.sfx('creak1', 4.2, 0.4, 7.4, 0.8, { rate: 0.8, ref: 5 }); await this.ate(() => calmo() && me.y < 0.4, 240); await this.w(2.5); await this.ate(calmo, 30); }
   },
   // ------------------------------------------------------------ o ateliê
   // Um vulto a mais no canto escuro, debaixo de um lençol. Quando Ethan chega perto dele ou do bilhete, preso na máquina de costura,

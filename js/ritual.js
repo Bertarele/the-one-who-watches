@@ -43,11 +43,11 @@ export const RITUAL = {
     return { c: { m, pega: o }, sai, use: () => { const { E } = this; sai(); const n = E.itens.indexOf(o); if (n < 0) return; E.itens.splice(n, 1); this.mesa[i] = o; this.poeObjeto(o, 1); this.sfx('click', x, y, z, 0.7, { ref: 2, livre: 1, rate: 0.62 }); this.ouviu(x, y, z, 5); this.salva(1); } };
   },
   // o ritual só se faz do lado em que as letras ficam de pé
-  lendo() { const { me } = this; return me.z < B.z - 0.3 && Math.abs(me.x - B.x) < 0.35 + (B.z - me.z) * 1.1; },
+  ladoCerto() { const { me } = this; return me.z < B.z - 0.3 && Math.abs(me.x - B.x) < 0.35 + (B.z - me.z) * 1.1; },
   giroDe: (x, z) => Math.atan2(B.x - x, LUGAR[1] - z),
   alvosRitual() {
     const { me, E } = this, M = this.mesa, o = []; if (H.levelOf(me.y) < 2) return o; const faltam = M.filter((q) => !q).length, b = { x: B.x, y: B.y, z: B.z, r: 2.2 };
-    if (!faltam) { if (this.lendo()) o.push({ id: 'ritual', hold: DURA, label: 'Segure para fazer o ritual', ...b, bias: -0.3 }); else o.push({ id: 'falta', mute: 1, label: 'Vá para o lado em que dá para ler as letras', ...b }); return o; }
+    if (!faltam) { if (this.ladoCerto()) o.push({ id: 'ritual', hold: DURA, label: 'Segure para fazer o ritual', ...b, bias: -0.3 }); else o.push({ id: 'falta', mute: 1, label: 'Vá para o lado em que dá para ler as letras', ...b }); return o; }
     MARCAS.forEach(([x, y, z], i) => { if (M[i]) return; const q = this.paraPor(i); o.push(q ? { id: 'marca:' + i, label: tr('Colocar: {o}', { o: tr(OBJETOS[q]).toLowerCase() }), x, y: y + 0.05, z, r: 2, bias: -0.06 } : { id: 'falta', mute: 1, label: 'Falta uma coisa dela aqui', x, y: y + 0.05, z, r: 2 }); });
     o.push({ id: 'falta', mute: 1, label: E.itens.length ? 'Coloque uma coisa em cada marca do círculo' : tr('Faltam {n} de 3 em volta do tabuleiro', { n: faltam }), ...b }); return o;
   },

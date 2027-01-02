@@ -80,6 +80,7 @@ dt{font-weight:600}dd{color:var(--fraco)}
 #frase.titulo{font-style:normal;font-size:clamp(50px,9vw,130px);line-height:.95;letter-spacing:-.02em}
 #aviso{position:fixed;left:50%;top:68%;transform:translateX(-50%);opacity:0;transition:opacity .25s;text-shadow:0 1px 4px #000,0 0 10px #000;text-align:center;font-size:18px;pointer-events:none}
 #aviso.on{opacity:1}
+#aviso.ouro{color:#ffc65a;font-weight:600;font-size:20px;text-shadow:0 1px 4px #000,0 0 18px rgba(255,170,40,.55)}
 #aviso.placa{display:grid;gap:2px;justify-items:center}
 #aviso.placa b{font:400 34px/1.1 Fell,Georgia,serif;color:#efe4cb}
 #aviso.placa span{font-size:16px;opacity:.75}
@@ -119,13 +120,13 @@ body.jogando{user-select:none}
 .notas{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;justify-content:center;min-height:0}
 .notas .aberto{height:min(70vh,54vw,720px);aspect-ratio:1;transform:rotate(-1deg);filter:drop-shadow(0 22px 40px #000)}
 .notas canvas{width:100%;height:100%;display:block}
-.tiras{display:grid;grid-template-columns:repeat(2,74px);gap:12px;align-content:center;max-height:80vh;overflow:auto;scrollbar-width:none;padding:6px}
+.tiras{display:grid;grid-template-columns:repeat(2,minmax(0,74px));gap:12px;align-content:center;max-height:80vh;overflow:auto;scrollbar-width:none;padding:6px}
 .tiras button{padding:0;border:0;background:none;aspect-ratio:1;opacity:.5;transition:opacity .15s,transform .15s}
 .tiras button:nth-child(odd){transform:rotate(-2.4deg)}.tiras button:nth-child(even){transform:rotate(1.8deg)}
 .tiras button:hover{opacity:.85}.tiras button.sel{opacity:1;transform:scale(1.1)}
-.coisas{align-self:center;display:grid;gap:14px;max-width:460px}
+.coisas{align-self:center;display:grid;gap:14px;grid-template-columns:minmax(0,1fr);max-width:460px;width:100%}
 .coisas h3{font:400 28px/1 Fell,Georgia,serif;margin-top:16px}.coisas h3 small{font-size:19px;margin-left:12px;opacity:.65}
-.vagas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vagas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .vaga{aspect-ratio:3/4;border:1px solid var(--traco);border-radius:3px;display:grid;justify-items:center;align-content:center;gap:6px;padding:8px;text-align:center;background:rgba(0,0,0,.35)}
 .vaga img{width:78%}.vaga b{font-weight:600;font-size:15px;line-height:1.2}
 .vaga .solta{font-size:13px;font-weight:400;padding:6px 10px}
@@ -158,7 +159,10 @@ body.jogando{user-select:none}
 #finais:not(:empty){display:block;margin-bottom:4px;color:var(--osso)}
 .solo .mu,body:not(.solo) .so{display:none}
 body:has(#bolsa:not([hidden])) :is(#hud,#aviso,#legenda,#frase){visibility:hidden}
-#objetivo{transition:opacity .5s}
+#objetivo{transition:opacity .5s}#objetivo.some{opacity:0;transition:opacity 1.4s}
+@media(max-height:900px){.coisas{gap:9px}.coisas h3{font-size:24px;margin-top:8px}.coisas .vaga{aspect-ratio:1}.coisas .vaga img{width:52%}.coisas .chaves{font-size:15px}}.coisas .chaves{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+.coisas .agora{border-bottom:1px solid var(--traco);padding-bottom:12px}.coisas .agora h3{margin-top:0;margin-bottom:8px}.coisas .agora p{font:400 20px/1.35 Fell,Georgia,serif}
+.coisas .espelho{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;padding:8px 12px;border:1px solid #c98f2e;border-radius:3px;background:rgba(201,143,46,.13);color:#ffc65a}.coisas .espelho img{width:62px}.coisas .espelho b{display:block;font-size:18px}.coisas .espelho span{font-size:15px;color:#e8c98a}
 
 #idiomas{display:grid;gap:10px;width:min(300px,80vw)}#idiomas button{text-align:left;font-size:19px}
 

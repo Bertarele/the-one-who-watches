@@ -69,7 +69,7 @@ export class Corpo {
     p.root.position.set(0, 0, 0); p.root.rotation.set(0, 0, 0); p.root.updateMatrixWorld(true); _n.setFromMatrixPosition(p.j.neck.matrixWorld); this.off += (_n.z + A.tras - (e.frente || 0) - this.off) * (novo ? 1 : Math.min(1, dt * 10)); this.pesc = _n.y; this.fase = p.phase;
     p.root.rotation.y = this.yaw + PI; p.root.position.set(me.x + Math.sin(this.yaw) * this.off, me.y - (me.crouch ? Math.max(0, H.EYE_CROUCH - me.eye) : 0), me.z + Math.cos(this.yaw) * this.off); p.root.visible = true;
     this.brilho = e.brilho ?? 1; this.rebote.cur = 0; if (e.acesa || this.saca > 0) this.espaco(dt, me); if (this.saca > 0) { p.root.updateMatrixWorld(true); this.ilumina(me); }
-    if (e.maos?.k > 0.002) { p.root.updateMatrixWorld(true); for (const [n, q] of [['L', 'E'], ['R', 'D']]) { const a = e.maos.p(q, _n); if (!a) continue; this.agarra(n, a, e.maos.k); if (e.maos.giro) { p.j['ha' + n].rotation.y += e.maos.giro; } } }
+    if (e.maos?.k > 0.002) { p.root.updateMatrixWorld(true); for (const [n, q] of [['L', 'E'], ['R', 'D']]) { const a = e.maos.p(q, _n); if (!a) continue; if (e.maos.soco) p.alcanca(n, a, e.maos.k, [0.8, -0.8, 0.1], e.maos.soco); else this.agarra(n, a, e.maos.k); if (e.maos.giro) { p.j['ha' + n].rotation.y += e.maos.giro; } } }
     for (const m of [e.mao, e.mao2]) if (m?.k > 0.002) { p.root.updateMatrixWorld(true); if (m.cabo) this.agarra(m.n, m.p, m.k); else p.alcanca(m.n, m.p, m.k); if (m.pinca) this.pinca(m); }
     if (e.cata) { p.root.updateMatrixWorld(true); e.cata(); }
   }

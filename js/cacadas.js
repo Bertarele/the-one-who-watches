@@ -4,10 +4,11 @@ import * as THREE from 'three';
 import * as H from '../shared/house.js';
 import { legendaDe } from './i18n.js';
 import { QUADRO } from './roteiro.js';
+import { RUA } from './paranoia.js';
 
 const PI = Math.PI, V3 = THREE.Vector3, R = (a, b) => a + Math.random() * (b - a), um = (l) => l[Math.floor(Math.random() * l.length)], S = (k) => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k)), hip = Math.hypot;
 // por quantidade de objetos certos (0 a 3): segundos livres até a próxima, e o máximo que falta logo depois de pegar mais um
-const ESPERA = [[230, 310], [170, 230], [100, 145], [65, 95]], LOGO = [[230, 310], [95, 140], [40, 65], [22, 40]];
+const ESPERA = [[95, 140], [80, 115], [52, 78], [34, 52]], LOGO = [[95, 140], [50, 80], [24, 42], [12, 24]], ANTES = [135, 195]; /* ANTES: no capítulo 5 */
 // passo da busca, multiplicador da perseguição e duração da busca
 export const RITMO = [{ vel: 2.35, k: 0.9, seg: 24 }, { vel: 2.35, k: 0.86, seg: 26 }, { vel: 2.9, k: 1, seg: 32 }, { vel: 3.25, k: 1.08, seg: 38 }];
 // o que ela grita cega, e depois, correndo atrás dele
@@ -21,8 +22,8 @@ export const CACADAS = {
   async cacadas() {
     if (this.cacando) return; this.cacando = true; const { E, cac: C, cel } = this;
     for (;;) {
-      let n = this.certos, falta = R(...ESPERA[n]), u = this.t; const pode = () => this.barulho && !E.f.saiu === (E.cap < 6) && this.livrePara() && !this.falando && !cel.aberto && !this.naLinha && !this.naPorta && !this.palmando && !this.exame?.a && !this.cata?.q && !this.emCaca && !this.jogando();
-      await this.ate(() => { const dt = this.t - u; u = this.t; if (this.certos > n) { n = this.certos; falta = Math.min(falta, R(...LOGO[n])); } n = this.certos; if (pode() || this.escondido) falta -= dt; return falta <= 0 && pode() && this.calmo(n > 1 ? 30 : 45) && (C.modo === 'dutos' || (C.modo === 'ronda' && C.dist > 7 && !this.aVista(C))); });
+      let n = this.certos, falta = R(...(E.cap < 6 ? ANTES : ESPERA[n])), u = this.t; const pode = () => this.barulho && !E.f.saiu === (E.cap < 6) && this.livrePara() && !this.falando && !cel.aberto && !this.naLinha && !this.naPorta && !this.palmando && !this.exame?.a && !this.cata?.q && !this.emCaca && !this.jogando();
+      await this.ate(() => { const dt = this.t - u; u = this.t; if (this.certos > n) { n = this.certos; falta = Math.min(falta, R(...LOGO[n])); } n = this.certos; if (pode() || this.escondido) falta -= dt; return falta <= 0 && pode() && this.calmo(n > 1 ? 20 : 32) && !this.empurrando && (C.modo === 'dutos' || (C.modo === 'ronda' && C.dist > 7 && !this.aVista(C))); });
       this.visita('cacada', C, { n }); await this.ate(() => C.modo !== 'cena' && C.modo !== 'vasculha' && C.modo !== 'caca' && C.modo !== 'procura', 150);
     }
   },
@@ -32,8 +33,7 @@ export const CACADAS = {
     const { E, me, audio, fx, world } = this, ate = this.turno(C); C.some(); C.encara = false; let D = this.grade(3, 16)[0] || H.DUTOS.find((d) => d.room === 'corredor'); this.valendo = C.vez; E.f.cacs = (E.f.cacs || 0) + 1;
     // a contagem vem de dentro da parede. Uma pancada na grade a cada três números
     const voz = this.vozDe({ x: D.x, y: D.y - 1.5, z: D.z }); this.sfx('risobaixo', voz.x, voz.y, voz.z, 1, { ref: 2.6, livre: 1 }); await ate(1.5); await Promise.race([this.fala('k11', voz), ate(4)]); await ate(0.2); audio.loop('sobe', 'sobe', 0.32, { fade: 4 });
-    const h = audio.play('f_k13', { pos: { x: voz.x, y: voz.y, z: voz.z }, vol: 1.6, ref: 2.6, livre: 1 }), passo = audio.buf.f_k13 ? Math.max(0.35, Math.min(1, (audio.fim('f_k13') - 0.85) / 9)) : 0.8; if (h) this.vozes.add({ h, boca: () => ({ x: voz.x, y: voz.y, z: voz.z }), ate: this.t + 8 });
-    try { for (let i = 1; i <= 10; i++) { this.legenda('O', legendaDe('ct' + i), passo + (i === 10 ? 0.8 : 0.1)); if (i % 3 === 0) { world.grade(D.room, false, 1); this.sfx('batida2', D.x, D.y, D.z, 0.5, { ref: 3, livre: 1, rate: 0.8 }); } await ate(passo); } } finally { audio.end('sobe', 0.3); }
+    try { await this.contaDez(voz, ate, (i) => { if (i % 3 === 0) { world.grade(D.room, false, 1); this.sfx('batida2', D.x, D.y, D.z, 0.5, { ref: 3, livre: 1, rate: 0.8 }); } }); } finally { audio.end('sobe', 0.3); }
     // dez. Às vezes a chave geral cai junto
     const modos = ['quatro', 'teto', 'pe'], m = como || (E.f.cacs <= 3 ? modos[E.f.cacs - 1] : um(['quatro', 'quatro', 'teto', 'teto', 'pe'])); this.ruido = 0; if (n > 1 && E.luz && Math.random() < 0.4) { this.energia(false); this.sfx('apaga', QUADRO.x, QUADRO.y, QUADRO.z, 1.5, { ref: 7, livre: 1, muf: me.y < -2 ? 0 : 1500 }); }
     fx.shake(0.35); this.sfx(um(['caca_grito1', 'caca_grito3']), voz.x, voz.y, voz.z, 1, { ref: 4, livre: 1 }); audio.play('sting2', { vol: 0.7 });
@@ -99,7 +99,7 @@ function dist(px, pz, ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, k = Ma
 // ------------------------------------------------------------ a corrida pela casa (modo 'vasculha' da Cacadora)
 export const CORRIDA = {
   // alvo: onde ela acha que ele está. Cada parada é um canto de um cômodo perto dele
-  vasculha({ n = 1, furia = 0, quatro = 0, cego = 0, alvo } = {}) { const h = this.h, r = RITMO[n]; this.vez = (this.vez || 0) + 1; this.modo = 'vasculha'; this.livre = false; this.furia = furia; this.ritmoC = r.k; this.pressa = true; this.visto = 0; this.durou = 0; this.aviso = 0; this.para(); this.vas = { t: 0, p: 0, pausa: 0.05, seg: furia ? R(24, 32) : r.seg, vel: furia ? 3.3 : r.vel, n, furia, toca: cego ? h.me.hide : null, alvo, ja: [], i: 0 }; this.deQuatro(quatro); this.face = 'grito'; h.aprendeCorrer(); h.audio.loop('chase', 'caca_trilha', 0.5, { fade: 1.2 }); },
+  vasculha({ n = 1, furia = 0, quatro = 0, cego = 0, alvo } = {}) { const h = this.h, r = RITMO[n]; this.vez = (this.vez || 0) + 1; this.modo = 'vasculha'; this.livre = false; this.furia = furia; this.ritmoC = r.k; this.pressa = true; this.visto = 0; this.durou = 0; this.aviso = 0; this.para(); this.vas = { t: 0, p: 0, pausa: 0.05, seg: furia ? R(24, 32) : r.seg, vel: furia ? 3.3 : r.vel, n, furia, toca: cego ? h.me.hide : null, alvo, ja: [], i: 0, conf: Math.random() < 0.6 }; this.deQuatro(quatro); this.face = 'grito'; h.aprendeCorrer(); h.audio.loop('chase', 'caca_trilha', 0.5, { fade: 1.2 }); },
   deQuatro(on) { this.bicho = this.de4 = !!on; this.p.segura(on ? null : 'faca'); this.anda = on ? 'quatro' : 'correFaca'; this.fim = on ? 'quatro' : 'andaFaca'; },
   vasculhaPasso(dt, D, ve, morto) {
     const h = this.h, q = this.vas, m = h.me; q.t += dt; this.aviso = Math.max(0, Math.min(1, this.aviso + (ve ? dt * (m.crouch ? 1.6 : 2.8) : -dt * 0.3))); if (ve && (D < 3.5 || this.aviso >= 1)) { h.fala('k1', this, 1); this.cacar(q.furia ? R(12, 16) : undefined, D < 3.2 ? 1.1 : 0.45); return; }
@@ -110,6 +110,6 @@ export const CORRIDA = {
     q.conf = Math.random() < 0.65; if (q.t > q.seg && !ve && D > 2.4) { this.foge(); return; }
     // fora da vista dele, às vezes ela muda de jeito de correr
     if (q.i++ && !ve && D > 6 && Math.random() < 0.28) this.deQuatro(!this.de4); const a = q.alvo; q.alvo = null; if (a && this.traca(a.x, a.y, a.z) && this.rota) { this.vel = q.vel; this.anim = this.anda; return; }
-    const l = [...H.WANDER, ...H.WANDER2].filter(([x, y, z]) => !h.salaFechada(H.roomAt(x, z, y)?.id) && !q.ja.includes(x + '|' + z)).map((p) => [hip(p[0] - m.x, (p[1] - m.y) * 1.9, p[2] - m.z) * (h.sagaz ? 0.9 : 0.7) + hip(p[0] - this.x, p[2] - this.z) * 0.25 + R(0, 6), p]).sort((x, y) => x[0] - y[0]); for (const [, p] of l.slice(0, 5)) if (this.traca(...p) && this.rota) { q.ja.push(p[0] + '|' + p[2]); if (q.ja.length > 7) q.ja.shift(); this.vel = q.vel; this.anim = this.anda; return; } q.ja.length = 0;
+    const l = (h.fora || this.naRua ? (h.ilhado ? [...RUA, H.WANDER2.at(-1)] : [...RUA, ...H.WANDER, ...H.WANDER2]) : [...H.WANDER, ...H.WANDER2]).filter(([x, y, z]) => (RUA.some((p) => p[0] === x && p[2] === z) || !h.salaFechada(H.roomAt(x, z, y)?.id)) && !q.ja.includes(x + '|' + z)).map((p) => [hip(p[0] - m.x, (p[1] - m.y) * 1.9, p[2] - m.z) * (h.sagaz ? 0.9 : 0.7) + hip(p[0] - this.x, p[2] - this.z) * 0.25 + R(0, 6), p]).sort((x, y) => x[0] - y[0]); for (const [, p] of l.slice(0, 5)) if (this.traca(...p) && this.rota) { q.ja.push(p[0] + '|' + p[2]); if (q.ja.length > 7) q.ja.shift(); this.vel = q.vel; this.anim = this.anda; return; } q.ja.length = 0;
   },
 };

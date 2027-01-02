@@ -1,6 +1,7 @@
 // A menina no quarto de infância. Ethan passa pelo corredor de cima, a porta abre sozinha e, no fundo do quarto,
 // uma menina de roupa rosa suja, abraçada num urso, pede ajuda. Ele pergunta quem ela é, e a porta começa a se fechar.
-// Quando falta pouco, ela corre; no instante em que a porta fecha, quem abre é Ashley. O trailer usa a mesma cena.
+// Quando falta pouco, ela corre; no instante em que a porta fecha, quem abre é Ashley, e só o espelho tira as mãos dela do pescoço dele. Por isso a cena
+// espera Ethan estar com o espelho. Depois ela fica cega, xinga, caça de raiva, e outro espelho aparece na casa. O trailer usa a mesma cena, com corte no fim.
 import * as H from '../shared/house.js';
 import { Ator } from './atores.js';
 import { crianca } from './crianca.js';
@@ -11,16 +12,27 @@ const PORTA = 'infancia', D = H.DOOR_BY_ID[PORTA], LUGAR = [7.8, D.z - 0.8], FUN
 export const MENINA = {
   // ela é outra pessoa, com corpo, roupa e urso próprios. Só existe a partir daqui
   async pequena() { if (!this.cri) { const a = (this.cri = new Ator(crianca(), this)); a.vol = 0; a.livre = false; this.scene.add(a.p.root); } await Promise.all([rostos(), this.audio.carrega(['tr_caixinha', 'tr_grito1'])]); return this.cri; },
-  // espera o momento certo: ele de pé no corredor de cima, perto da porta, sem ninguém atrás dele
+  // espera o momento certo: ele com o espelho, de pé no corredor de cima, perto da porta. A cena não pode ser perdida: se Ashley só ronda longe dali,
+  // ela some da ronda, e se ele fugia há pouco, bastam alguns segundos de calma
   async menina() {
-    const { me, E, audio, cac: C, cel } = this, pode = () => E.cap === 5 && !E.f.menina && !E.f.saiu && !this.naPorta && !this.palmando && !cel.aberto && !this.falando && !C.on && (C.modo === 'fora' || (C.modo === 'dutos' && !C.rasto)) && this.sala === 'corredor2' && Math.hypot(me.x - D.x, me.z - D.z) < 3.6 && this.livrePara() && this.calmo(60);
-    await this.pequena(); await this.ate(pode); E.f.menina = 1; const antes = { t: this.objTxt }, bar = this.barulho, tinha = C.modo === 'dutos', luz = me.light; C.desliga(); this.barulho = false; this.esconde = false;
+    const { me, E, cac: C, cel } = this, longe = () => C.modo === 'ronda' && (C.dist > 7 || Math.abs(C.y - me.y) > 1) && !this.aVista(C), pode = () => (E.cap === 6 || (E.cap === 5 && !E.f.saiu)) && !E.f.menina && E.espelho && !this.naPorta && !this.palmando && !cel.aberto && !this.falando && ((!C.on && (C.modo === 'fora' || (C.modo === 'dutos' && !C.rasto))) || longe()) && this.sala === 'corredor2' && Math.hypot(me.x - D.x, me.z - D.z) < 4.2 && this.livrePara() && this.calmo(9);
+    await this.pequena(); const chama = this.fundo(this.caixinhaChama()); await this.ate(pode); chama(); this.chamando?.stop(0.6); const antes = { t: this.objTxt }, bar = this.barulho, luz = me.light; C.desliga(); this.salva(1); /* quem não usar o espelho a tempo volta daqui */ this.barulho = false; this.esconde = false;
+    if (this.world.doors[PORTA].cur > 0.02) { me.preso = true; this.forca = { x: D.x, y: 4.32, z: D.z, k: 4 }; this.sfx('creak3', D.x, 4.2, D.z, 1, { ref: 3, livre: 1, rate: 0.8 }); this.world.setDoor(PORTA, false, 0.9); await this.ate(() => this.world.doors[PORTA].cur <= 0.001, 2.5); await this.w(0.5); } /* ele tinha deixado aberta: ela se fecha, e depois abre sozinha */
     await this.portaDaMenina({ antes: 1 });
-    // a luz volta, e no quarto não tem ninguém. A caixinha de música ainda toca, cada vez mais devagar
-    await this.w(1.5); this.fx.fade(0); this.fx.fadeV = 0.6; if (luz) { me.light = true; audio.play('lant_liga', { vol: 0.8 }); } const ar = audio.play('ofego', { vol: 0.9 }); this.caixa?.rate(0.45); this.caixa?.stop(4); this.forca = { x: D.x + 2.5, y: me.y + 1.35, z: D.z, k: 3 }; await this.w(1); ar?.stop(0.12); /* ele prende a respiração para falar */ await this.w(0.2); this.fala('me3'); audio.play('ofego', { vol: 0.6, delay: 1.25 }); await this.w(1.2); this.forca = null; me.preso = false; this.esconde = true; this.api.fov(74); this.obj(antes.t || ''); this.salva();
-    await this.w(9); this.barulho = bar; if (tinha && C.modo === 'fora') C.comeca(20);
+    // as mãos dela já estão no pescoço dele. É a captura de sempre, só que com mais tempo para reagir: ou ele mostra o espelho, ou morre
+    this.forca = null; this.api.fov(74); me.light = luz; this.esconde = true; this.morre(C, 'porta'); this.morte.lenta = 1; this.api.warn('Mostre o espelho para ela! Aperte E.', 3.4, 'ouro'); await this.ate(() => !this.morte);
+    // ele escapou: ela fica cega, xinga e vem com tudo (espelho.js). O próximo espelho não demora, e nasce longe dele
+    E.f.menina = 1; this.espEm = this.t + 30; this.caixa?.rate(0.45); this.caixa?.stop(3); this.obj(antes.t || ''); this.barulho = bar; await this.ate(() => !this.emCaca && C.modo !== 'cena', 90); this.salva(1);
+    await this.ate(() => this.sala === 'infancia' && this.calmo(10) && !this.falando && !C.on); await this.w(1.2); this.fala('me3', null, 1); // quando ele tem coragem de entrar, o quarto está vazio
   },
-  // a parte encenada. Termina no escuro. A porta abre para o corredor: a folha fica à direita de quem olha de fora
+  // com o espelho no bolso, a caixinha de música toca sozinha no quarto de criança, de tempos em tempos. Ninguém manda ele subir
+  *caixinhaChama() {
+    const { me, E, cac: C } = this; yield 12; for (;;) {
+      yield () => E.espelho && !this.emCaca && !this.falando && !this.S.reading && !this.fora && this.sala !== 'infancia' && C.modo !== 'cena' && this.calmo(8) && Math.hypot(me.x - D.x, me.z - D.z) > 4.2;
+      const perto = this.sala === 'corredor2'; if (perto) this.sfx('kid_steps', 12.4, 3.2, 8.8, 0.9); this.chamando = this.sfx('tr_caixinha', 12.6, 3.9, 9.2, perto ? 1.3 : 2, { ref: perto ? 2.6 : 5 }); const f = this.t + 11; yield () => this.t > f || this.emCaca; this.chamando?.stop(2.5); this.chamando = null; yield 34 + Math.random() * 30;
+    }
+  },
+  // a parte encenada. No trailer termina no escuro; no jogo, com ela em cima dele. A porta abre para o corredor: a folha fica à direita de quem olha de fora
   async portaDaMenina(o = {}) {
     const { me, audio, fx, world, cac: C, cam } = this, M = await this.pequena(), q = world.doors[PORTA], y = 3, vol0 = C.vol, FORA = { x: 14, z: D.z };
     me.preso = true; me.crouch = false; const olho = (this.forca = { x: D.x, y: y + 1.32, z: D.z, k: o.antes ? 3.4 : 9 }); audio.dip(0.6, 0.5);
@@ -45,8 +57,9 @@ export const MENINA = {
     // corre de verdade até ele: as pernas acompanham o chão, e cada passo bate na madeira
     let pe = this.t + 0.1; C.semFreio = true; C.trilha([[D.x - 0.1, D.z - 0.08], [fx1(), fz1()]], { vel: 4.7, anim: 'run', fim: 'empurra', ja: 1, lim: 1.4 }).catch(() => {});
     const t2 = this.t; await this.ate(() => { olho.x = Math.min(C.x, D.x + 2); olho.z = C.z; this.api.fov(56 + 10 * S((this.t - t2) / 0.4)); if (this.t > pe) { pe = this.t + 0.2; this.sfx('pisao' + (1 + Math.floor(Math.random() * 5)), C.x, y + 0.1, C.z, 2.2, { ref: 5, livre: 1, rate: 0.95 }); } return C.chegou || falta() <= 0.59; }, 1.4);
+    const limpa = () => { grito?.stop(0.9); fio?.(); fim?.(); this.extras = this.extras.filter((l) => l !== sala && l !== frente && l !== chao && l !== cara); this.rosto = 0; C.toque = null; C.encara = false; C.vol = vol0; }; if (o.antes) { C.para(); C.semFreio = false; fx.shake(1.8); audio.play('empurrao', { vol: 1.1 }); audio.play('arfada', { vol: 0.9, delay: 0.05 }); limpa(); return; }
     // as mãos fecham no pescoço; ele é empurrado para trás, sem ar, e a cena corta
     C.para(); C.semFreio = false; fx.shake(1.8); C.faz('empurra', 'grito'); C.toque.dedos = 0.55; audio.play('empurrao', { vol: 1.1 }); audio.play('arfada', { vol: 0.9, delay: 0.05 }); C.alvoYaw = Math.atan2(ux, uz); const xf = C.x, zf = C.z, mx = me.x, mz = me.z; await this.aos(0.55, (k) => { const e = S(k); me.x = mx + ux * 0.16 * e; me.z = mz + uz * 0.16 * e; C.x = xf + ux * 0.27 * e; C.z = zf + uz * 0.27 * e; olho.x = C.x; olho.z = C.z; olho.y = y + 1.5 + 0.03 * Math.sin(k * 40) * (1 - k); });
-    fx.fade(1); fx.fadeV = 1; grito?.stop(0.9); fio?.(); fim?.(); this.extras = this.extras.filter((l) => l !== sala && l !== frente && l !== chao && l !== cara); this.rosto = 0; C.toque = null; C.encara = false; C.some(); C.vol = vol0; C.face = 'neutro';
+    fx.fade(1); fx.fadeV = 1; limpa(); C.some(); C.face = 'neutro';
   },
 };

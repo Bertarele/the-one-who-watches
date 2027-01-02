@@ -8,9 +8,9 @@ import { espelho3D, racha, realce, faca3D, prataDele, semVidro } from './objetos
 import { espelhoPartido, voa } from './quebra.js';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = (k) => ((k = clamp(k, 0, 1)), k * k * (3 - 2 * k)), R = (a, b) => a + Math.random() * (b - a), um = (l) => l[Math.floor(Math.random() * l.length)];
-const DURA = 240, LONGE = 9, PRIMEIRO = [19.25, 0.933, 0.5], AVISO = 'Espelho de mão. Se Ash pegar você, ele pode atordoá-la uma única vez. Depois quebra.'; // segundos até trocar de lugar e distância mínima de Ethan, em metros
+const DURA = 240, LONGE = 9, PRIMEIRO = [19.25, 0.933, 0.5], AVISO = 'Espelho de mão. Se Ash te pegar, aperte E. Ela fica atordoada uma única vez, e ele quebra.'; // segundos até trocar de lugar e distância mínima de Ethan, em metros
 // o instante em que dá para reagir: começo e fim na cena da morte, e quanto o tempo anda mais devagar
-const REAGE = { arrasta: [1.12, 1.74, 0.34], frente: [0.16, 0.5, 0.2] };
+const REAGE = { arrasta: [1.12, 1.74, 0.34], frente: [0.16, 0.5, 0.2], menina: [0.16, 0.5, 0.1] }; // na cena da menina sobram uns três segundos e meio
 const PONTOS = Object.values(LUGARES).flat().filter((l) => !l[3]);
 
 export const ESPELHO = {
@@ -20,7 +20,7 @@ export const ESPELHO = {
     if (c) { if (this.cata?.q?.c === c || Math.hypot(c.x - me.x, (c.y - me.y - 1) * 2, c.z - me.z) < 4 || this.veVoce(c.x, c.y, c.z, 1.1, 14)) { this.espEm = this.t + 4; return; } this.tira('espelho'); } this.poeEspelho();
   },
   poeEspelho() {
-    const pega = () => { this.tira('espelho'); E.espelho = true; this.api.warn(E.f.espelho1 ? 'Espelho de mão no inventário.' : AVISO, E.f.espelho1 ? 4 : 9); E.f.espelho1 = 1; if (E.cap > 5) this.salva(1); }, { E } = this; if (!E.f.espelho1 && E.cap < 6) { const m = realce(espelho3D(), '#ffd79a', 0.5); m.rotation.y = 0.7; this.poe('espelho', m, ...PRIMEIRO, 'Pegar o espelho', pega, { bias: -0.1, dy: 0.07, pega: 'espelho', nome: 'Espelho de mão' }); return; }
+    const pega = () => { this.tira('espelho'); E.espelho = true; this.api.warn(E.f.espelho1 ? 'Espelho de mão. Se Ash te pegar, aperte E.' : AVISO, E.f.espelho1 ? 6 : 10, 'ouro'); E.f.espelho1 = 1; if (E.cap > 5) this.salva(1); }, { E } = this; if (!E.f.espelho1 && E.cap < 6) { const m = realce(espelho3D(), '#ffd79a', 0.5); m.rotation.y = 0.7; this.poe('espelho', m, ...PRIMEIRO, 'Pegar o espelho', pega, { bias: -0.1, dy: 0.07, pega: 'espelho', nome: 'Espelho de mão' }); return; }
     const { me } = this, ocupado = [...this.coisas.values()].filter((c) => c.m), vale = PONTOS.map(([x, y, z]) => ({ x, y, z, r: H.roomAt(x, z, y), d: Math.hypot(x - me.x, (y - me.y - 0.8) * 2.4, z - me.z) })).filter((q) => q.r && !this.salaFechada(q.r.id) && (q.r.id === 'varanda' || H.dentro(q.x, q.y, q.z)) && q.r.id !== this.ultimaSala && !ocupado.some((c) => Math.abs(c.y - q.y) < 0.4 && Math.hypot(c.x - q.x, c.z - q.z) < 0.34) && !this.veVoce(q.x, q.y + 0.1, q.z, 1.1, 14)).sort((a, b) => b.d - a.d), longe = vale.filter((q) => q.d > LONGE), l = (longe.length > 2 ? longe : vale.slice(0, 4)), p = um(l.slice(0, Math.max(3, Math.ceil(l.length * 0.7)))); if (!p) { this.espEm = this.t + 20; return; }
     const m = realce(espelho3D(), '#ffd79a', 0.5); m.rotation.y = p.x * 2.3; this.ultimaSala = p.r.id; this.espEm = this.t + DURA;
     this.poe('espelho', m, p.x, p.y, p.z, 'Pegar o espelho', pega, { bias: -0.1, dy: 0.07, pega: 'espelho', nome: 'Espelho de mão' });
@@ -29,7 +29,7 @@ export const ESPELHO = {
   // ------------------------------------------------------------ a hora de usar
   // o tempo anda devagar enquanto dá para reagir. Devolve quanto a cena da morte avança neste quadro
   reage(M, dt) {
-    const a = REAGE[M.puxa ? 'arrasta' : 'frente'], { audio } = this; if (M.esp === undefined && this.E.espelho && M.t >= a[0]) { M.esp = 1; M.janela = a; M.bate = 0; audio.dip(0.3, 0.08); }
+    const a = M.lenta ? REAGE.menina : REAGE[M.puxa ? 'arrasta' : 'frente'], { audio } = this; if (M.esp === undefined && this.E.espelho && M.t >= a[0]) { M.esp = 1; M.janela = a; M.bate = 0; audio.dip(0.3, 0.08); }
     if (M.esp !== 1) return dt; if ((M.bate -= dt) <= 0) { M.bate = 0.42; audio.play('heart', { vol: 1.3 }); } if (M.t >= a[1]) { M.esp = 0; audio.dip(1, 0.1); return dt; } return dt * a[2];
   },
   get podeReagir() { return this.morte?.esp === 1; },

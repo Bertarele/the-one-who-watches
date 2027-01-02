@@ -3,8 +3,8 @@
 // Também é aqui que fica o tempo de respirar entre um susto e outro.
 import * as H from '../shared/house.js';
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, hip = Math.hypot;
-// chance de ela abrir o seu esconderijo: lugar novo, repetido uma vez, repetido mais vezes
-export const CHANCE = [0.22, 0.7, 0.9];
+// chance de ela abrir o seu esconderijo: lugar novo, repetido uma vez, repetido mais vezes. FIM: no último capítulo
+export const CHANCE = [0.42, 0.8, 0.95], FIM = [0.54, 0.88, 0.97];
 const RENTE = new Set(['mesa', 'cama']), SEM_PORTA = new Set(['mesa', 'cama', 'banheira']);
 
 export const PROCURA = {
@@ -12,9 +12,9 @@ export const PROCURA = {
   // audio.js avisa quando toca um susto; o fim de uma perseguição também conta
   anotaSusto() { this.sustoEm = this.t; this.prox = Math.max(this.prox || 0, 16); },
   // faz pelo menos `seg` segundos que nada o assusta
-  calmo(seg) { return !this.emCaca && this.t - (this.sustoEm ?? -1e9) > seg; },
+  calmo(seg) { return !this.emCaca && !this.empurrando && this.t - (this.sustoEm ?? -1e9) > seg; },
   // quanto ela espera antes de voltar a mexer com ele
-  get folga() { return this.sagaz ? 55 : 80; },
+  get folga() { return this.sagaz ? 30 : 48; },
 
   // ------------------------------------------------------------ o que ela percebe enquanto procura
   sentidos(C, diz = () => {}) {
@@ -26,8 +26,11 @@ export const PROCURA = {
     };
     return { viu, ouviu, larga, mudou };
   },
-  // quem repete o mesmo esconderijo é achado com muito mais frequência
-  vaiAchar(e, k = 1, chance = CHANCE) { this.vezes = e && e.id === this.ultimoEsc ? (this.vezes || 0) + 1 : 0; this.ultimoEsc = e?.id || null; return !!e && Math.random() < chance[Math.min(this.vezes, 2)] * k; },
+  // quem repete o mesmo esconderijo é achado com muito mais frequência. A primeira vez de todas passa; depois disso ela deixa escapar duas vezes seguidas, no máximo: na terceira, abre
+  vaiAchar(e, k = 1, chance) {
+    /* repetir é sair e voltar para o mesmo lugar: se ele não saiu de lá, ela só está olhando de novo */ this.vezes = e && e.id === this.ultimoEsc ? (this.vezes || 0) + (this.olhou === this.entradas ? 0 : 1) : 0; this.ultimoEsc = e?.id || null; this.olhou = this.entradas; if (!e) return false; if (chance) return Math.random() < chance[Math.min(this.vezes, 2)] * k;
+    const { E } = this, nova = !E.f.revistou; E.f.revistou = 1; const acha = !nova && (Math.random() < (this.sagaz ? FIM : CHANCE)[Math.min(this.vezes, 2)] * k || (this.poupou || 0) > 1); this.poupou = acha ? 0 : (this.poupou || 0) + 1; return acha;
+  },
 
   // ------------------------------------------------------------ o suspense
   // para que lado o esconderijo se abre
@@ -92,5 +95,5 @@ export const PROCURA = {
     C.face = 'sorriso'; C.foge(1);
   },
   // ele está escondido num cômodo em que ela acabou de entrar: ela confere, uma vez por esconderijo
-  deveConferir(C) { const e = this.me.hide; if (!this.escondido || this.me.entra || !e || Math.abs(C.y - e.l * 3) > 0.6 || this.t - (this.conferido ?? -99) < 25) return false; const a = H.roomAt(C.x, C.z, C.y)?.id, b = H.roomAt(e.ex, e.ez, e.l * 3)?.id; return a === b && hip(C.x - e.ex, C.z - e.ez) < 7; },
+  deveConferir(C) { const e = this.me.hide; if (!this.escondido || this.me.entra || !e || Math.abs(C.y - e.l * 3) > 0.6 || this.t - (this.conferido ?? -99) < (this.olhou === this.entradas && this.ultimoEsc === e.id ? 50 : 20)) return false; const a = H.roomAt(C.x, C.z, C.y)?.id, b = H.roomAt(e.ex, e.ez, e.l * 3)?.id; return (a === b || (b === 'galpao' && a === 'quintal')) && hip(C.x - e.ex, C.z - e.ez) < 7; }, /* do quintal ela desconfia do barracão */
 };

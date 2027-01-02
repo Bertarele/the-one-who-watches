@@ -56,7 +56,7 @@ export const GALPAO = {
   },
   // ele leu. Lá fora a corda range no galho e alguém assobia a música. Ela para no instante em que ele sai, e corre: só o balanço conta que havia alguém ali
   async contoGalpao() {
-    const { E, cac: C, world } = this, F = world.fora; if (E.f.h_gal) return; await this.ate(() => this.tem(16) && this.sossegado('galpao')); E.f.h_gal = 1; const bar = this.barulho, tinha = C.modo === 'dutos'; C.desliga(); this.barulho = false; const la = () => this.sala === 'galpao'; await this.w(0.9); F.gente = 0.44; await this.w(1.7); this.api.pisca(0.35); await this.w(0.9); let a = null; if (la()) a = this.sfx('assobio', BALANCO.x, 1.3, BALANCO.z, 0.62, { ref: 3.4, livre: 1, muf: 1900 }); await this.ate(() => !la(), 16);
-    a?.stop(0.25); F.gente = 0; this.sfx('corridinha', 10.6, 0.1, -11, 0.8, { delay: 0.25, ref: 3, livre: 1 }); await this.ate(() => !la(), 20); this.salva(1); await this.w(7); this.barulho = bar; if (tinha && C.modo === 'fora') C.comeca(14);
+    const { E, cac: C, world } = this, F = world.fora; if (E.f.h_gal) return; await this.ate(() => this.tem(16) && this.sossegado('galpao')); E.f.h_gal = 1; this.noConto = true; const bar = this.barulho, tinha = C.modo === 'dutos'; C.desliga(); this.barulho = false; const la = () => this.sala === 'galpao'; await this.w(0.9); F.gente = 0.44; await this.w(1.7); this.api.pisca(0.35); await this.w(0.9); let a = null; if (la()) a = this.sfx('assobio', BALANCO.x, 1.3, BALANCO.z, 0.62, { ref: 3.4, livre: 1, muf: 1900 }); await this.ate(() => !la(), 16);
+    a?.stop(0.25); F.gente = 0; this.sfx('corridinha', 10.6, 0.1, -11, 0.8, { delay: 0.25, ref: 3, livre: 1 }); await this.ate(() => !la(), 20); this.salva(1); await this.w(7); this.noConto = false; this.barulho = bar; if (tinha && C.modo === 'fora') C.comeca(14);
   },
 };

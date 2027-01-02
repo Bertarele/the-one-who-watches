@@ -115,11 +115,12 @@ export const CENAS = {
       E.luz = true; E.tv = E.f.c2 ? E.tv : 1; this.luzes(null); if (this.tem(1)) this.aqui(4.9, 0, 10.5, 1.15); else { E.pos = null; this.pousa(3.3, 0, 8.6, PI / 2, 1.2, 0.53); me.light = false; } this.notaGeladeira(); if (!E.f.c2) { await this.w(0.5); E.f.c2 = 1; } fx.unfade(1.8);
       if (!this.tem(1)) { await this.w(3.2); await this.ligacao({ falas: ['c2a', 'c2b', 'c2c'] }); await this.deCima(2.6, 8.6, 1.2); this.acende(); me.preso = false; }
     }
-    if (!this.tem(1)) { this.obj('Vá até a cozinha e olhe a geladeira.'); this.api.warn('T abre o celular · Tab abre o inventário', 6); await this.bilhete(1); this.salva(); }
+    if (!this.tem(1)) { this.obj('Vá até a cozinha e olhe a geladeira.'); this.api.warn('T abre o celular · Tab mostra o que fazer e o que você carrega', 7); await this.bilhete(1); this.salva(); }
     if (!this.tem(2)) {
       // o bilhete em cima da máquina só pode ser lido depois do susto
       this.obj(B[1].o); const lido = this.bilhete(2), nota = this.coisas.get('nota2'), rot = nota.label; if (!E.f.lav) { nota.label = null; await this.sustoPorta(A); E.f.lav = 1; nota.label = rot; } await lido; this.salva();
     }
+    this.empurroes().catch(() => {});
     if (!this.tem(3)) {
       // depois que ela foge, uns dois minutos sem nada: só a casa, as portas trancadas e as chaves. Ela só liga quando ele está no térreo, procurando
       this.esconde = true; const busca = this.procura(); busca.catch(() => {}); if (!E.f.mano) this.fundo((function* (h) { /* o irmão dele, na festa para onde os dois iam: é ele quem liga no último capítulo */ for (const m of ['Mano, cadê você e a Ash? A festa já começou!', 'A mãe mandou um beijo pra vocês dois. Mais tarde eu te ligo.']) { yield m[1] === 'a' ? 30 : 16; yield () => !h.S.reading && !h.emCaca && !h.toca && !h.falando && !h.exame?.a && h.cel.estado === 'inicio'; if (h.f.ligou || h.tem(3)) return; h.cel.msg(m, 0, 'Ryan'); if (m[1] === 'a') h.api.warn('Mensagem nova. T abre o celular.', 4); E.f.mano = 1; } })(this)); if (!E.f.eco) { await this.sossego(); this.f.ligou = 1; this.obj(''); this.esconde = false; await this.eco(); this.esconde = true; E.f.eco = 1; this.f.ligou = 0; this.salva(); this.alvoBusca(); }
@@ -177,7 +178,7 @@ export const CENAS = {
 
   // ============================================================ 3. não olhe para trás
   async cap3() {
-    const { me, E, fx, audio, cac: C } = this; this.barulho = false; E.luz = true; this.world.guarda(null);
+    const { me, E, fx, audio, cac: C } = this; this.barulho = false; E.luz = true; this.world.guarda(null); this.empurroes().catch(() => {});
     if (!E.f.empurrou) {
       this.world.setMood(0); this.luzes(E.f.pano ? this.world.lamps.map((q) => q.id).filter((i) => i !== 'atelie') : null); if (this.tem(4)) this.aqui(19.5, 3, 2.1, 0); else this.aqui(17.6, 3, 7.2, 0); fx.unfade(1.2); this.esconde = true; if (!E.f.pano && !this.tem(4)) { this.obj(B[3].o); await this.manequins(); E.f.pano = 1; this.salva(1); }
       await this.bilhete(4); await this.naoOlhe(); E.f.empurrou = 1; this.salva();
@@ -231,7 +232,7 @@ export const CENAS = {
 
   // ============================================================ 4. 190
   async cap4() {
-    const { me, E, cel, audio, fx, cac: C } = this; this.world.setMood(1); this.esconde = true; this.barulho = false; this.luzes(null); this.chaveDaPassagem(); this.aqui(7.9, 0, 10.6, PI); fx.unfade(1.6);
+    const { me, E, cel, audio, fx, cac: C } = this; this.world.setMood(1); this.esconde = true; this.barulho = false; this.luzes(null); this.chaveDaPassagem(); this.empurroes().catch(() => {}); this.aqui(7.9, 0, 10.6, PI); fx.unfade(1.6);
     if (!E.f.ligou) {
       this.obj('Pegue o celular (T) e ligue para a polícia.'); cel.mostra(false); this.podeDiscar = true; this.fundo((function* (h) { for (;;) { yield 25; if (!h.feito.discou && !h.S.reading) h.api.warn('T abre o celular.', 5); } })(this)); await this.ate(() => this.feito.discou); this.fundos.clear(); this.obj(''); await this.policia(); E.f.ligou = 1; await this.fala('so5'); await this.w(0.6); await this.fala('c4a'); this.salva();
     } else { this.energia(false); }
@@ -280,7 +281,7 @@ export const CENAS = {
     this.torneira().catch(() => {});
     const { me, E, cel, audio, fx, cac: C, S } = this; this.world.setMood(1); this.esconde = true; this.barulho = true; this.prox = 12; this.destranca('ligacao3'); this.tira('chave_passagem'); this.luzes(null); this.aqui(10.3, -3, 5.0, PI); fx.unfade(1.6); const ronda = (t) => { if (C.modo === 'fora') C.comeca(t); };
     if (!E.f.c5) { E.f.c5 = 1; this.fundo((function* (h) { yield 3; cel.msg('Adivinha o que eu peguei na cozinha.'); h.api.warn('Mensagem nova. T abre o celular.', 4); })(this)); }
-    this.poeFacas(); this.contaFacas().catch(() => {});
+    this.poeFacas(); this.contaFacas().catch(() => {}); this.empurroes().catch(() => {}); this.vigiaQuintal().catch(() => {});
     // dois caminhos abertos ao mesmo tempo: a garagem, que dá o alicate, e o piano, que dá a chave da frente. A ordem é de quem joga, e o portão pede os dois
     const ra = (t) => this.rumo('garagem', t), rb = (t) => this.rumo('piano', t); let soltou = false, bateu = false;
     const sustos = () => { if (soltou || E.f.saiu) return; soltou = true; if (!E.f.menina) this.menina().catch(() => {}); if (!E.f.palmas) this.palmas().catch(() => {}); }, porta = () => { if (bateu || E.f.policia || E.f.saiu) return; bateu = true; this.batida().catch(() => {}); }, tensao = (t) => { ronda(t); this.cacadas().catch(() => {}); };
@@ -292,7 +293,8 @@ export const CENAS = {
       if (E.f.caca1) return;
       // ela espera na garagem enquanto ele está na oficina. Se ele já saiu de lá, a caçada vem de outro jeito
       const perto = () => this.sala === 'oficina' || this.sala === 'garagem', solta = () => !this.naPorta && !this.palmando && !this.emCaca && !this.jogando() && !['cena', 'vasculha', 'procura'].includes(C.modo); await this.ate(() => solta() || !perto(), 90); const bar = this.barulho; if (perto()) { this.barulho = false; await this.w(0.8); await this.ate(() => (this.calmo(35) && this.sala === 'oficina') || !perto(), 40); }
-      if (this.sala === 'oficina') {
+      if (perto() && (!E.f.h_gar || this.buzinando)) await this.ate(() => (E.f.h_gar && !this.buzinando) || !perto(), 60); /* o carro é o esconderijo dali, e só abre depois do susto */
+      if (this.sala === 'oficina' && E.f.h_gar) {
         C.desliga(); C.por(22.2, 0, 9.6, -PI / 2).faz('crouch', 'sorriso'); C.p.segura('faca'); this.sfx('riscafaca', 22, 1.0, 9.6, 1.2, { ref: 3 }); await this.ate(() => this.sala === 'garagem' && me.z > 5.75 && me.status === 'alive' && !S.reading); this.feito.fugiu = false; this.visita('jogo', C, { aqui: 1, vem: [21.3, 0, 6.6] }); this.fundo((function* (h) { yield () => C.modo === 'procura'; yield 6; if (C.modo === 'procura' || C.modo === 'ronda') C.foge(); })(this)); await this.ate(() => this.feito.fugiu, 150); await this.w(1); this.prox = 9;
       }
       E.f.caca1 = 1; this.barulho = bar; tensao(12);
@@ -313,9 +315,9 @@ export const CENAS = {
     } else { C.desliga(); }
     // a faca na porta segura a chave do sótão desde que ela se trancou
     this.barulho = false; const fc = faca3D(); fc.rotation.set(0.1, 0, 1.2); this.poe('faca', fc, 7.74, 1.33, 12.16); const doSotao = this.chave('sotao');
-    if (!E.f.corrente) { this.obj('Corte a corrente do portão.'); this.dyn = () => [{ id: 'corrente', hold: 4, label: 'Segure para cortar a corrente', x: 8, y: 1.15, z: 21.95, r: 2.4 }]; this.fundo((function* (h) { for (;;) { yield () => h.seg === 'corrente'; h.sfx('corrente', 8, 1.1, 22, 0.8); yield 1.6; } })(this)); await this.ate(() => this.feito.corrente); this.dyn = null; this.sfx('corta', 8, 1.1, 22, 1.1); this.sfx('corrente', 8, 0.4, 22, 1, { delay: 0.3 }); E.f.corrente = 1; this.salva(); this.obj(''); await this.w(1.2); }
+    if (!E.f.corrente) { this.obj('Corte a corrente do portão.'); this.dyn = () => this.emCaca || this.jogando() ? [] : [{ id: 'corrente', hold: 4, label: 'Segure para cortar a corrente', x: 8, y: 1.15, z: 21.95, r: 2.4 }]; this.fundo((function* (h) { for (;;) { yield () => h.seg === 'corrente'; h.sfx('corrente', 8, 1.1, 22, 0.8); yield 1.6; } })(this)); await this.ate(() => this.feito.corrente); this.dyn = null; this.sfx('corta', 8, 1.1, 22, 1.1); this.sfx('corrente', 8, 0.4, 22, 1, { delay: 0.3 }); E.f.corrente = 1; this.salva(); this.obj(''); await this.w(1.2); }
     if (!E.f.escolha) {
-      C.some(); C.encara = false; C.modo = 'fora'; await this.daJanela(); this.obj('Vá embora pelo portão, ou volte para a casa.');
+      await this.ate(() => !C.on || !['cena', 'caca', 'vasculha', 'procura', 'foge'].includes(C.modo)); C.desliga(); C.encara = false; await this.daJanela(); this.obj('Vá embora pelo portão, ou volte para a casa.');
       this.dyn = () => [{ id: 'ir', hold: 2.6, label: 'Segure para ir embora sem ela', x: 8, y: 1.15, z: 21.95, r: 2.4 }]; await this.ate(() => this.feito.ir || me.z < 16.4); this.dyn = null; if (this.feito.ir) { this.nor.some(); this.abre('portao'); await this.w(1.4); await this.fimFuga(); } E.f.escolha = 1; await this.fala('g4'); await this.w(1.2); this.sfx('destranca', 8, 1.1, 12, 1.3, { ref: 4 });
     }
     if (!E.chaves.includes('sotao')) this.obj('Volte para a casa.'); await doSotao; E.cap = 6; this.destranca(...H.DOORS.map((d) => d.id)); this.salva();
@@ -326,7 +328,7 @@ export const CENAS = {
     const { me, E, cel, fx, cac: C } = this; this.world.setMood(2); this.esconde = true; this.destranca(...H.DOORS.map((d) => d.id)); if (!E.f.c6) E.casa = false; this.luzes(null); this.sagaz = true; this.aqui(8, 0, 13.6, 0); fx.unfade(1.6);
     if (!E.f.c6) { E.f.c6 = 1; this.fundo((function* (h) { yield 3; cel.msg('Destranquei tudo. Agora é justo.'); })(this)); }
     if (!this.tem(10)) { this.obj('Suba até o sótão.'); this.barulho = true; this.prox = 14; const p = this.bilhete(10); await this.ate(() => this.tem(10) || (H.levelOf(me.y) === 2 && this.veVoce(5, 6.5, 10, 0.6, 9))); if (!this.tem(10)) await this.fala('t1'); await p; await this.w(0.4); this.salva(); }
-    for (const o of Object.keys(OBJETOS)) if (!E.itens.includes(o)) this.poeObjeto(o); this.barulho = true; C.comeca(E.f.r6 ? 34 : 45); E.f.r6 = 1; this.cacadas().catch(() => {}); if (!E.f.ryan) this.ryan().catch(() => {});
+    for (const o of Object.keys(OBJETOS)) if (!E.itens.includes(o)) this.poeObjeto(o); this.barulho = true; C.comeca(E.f.r6 ? 34 : 45); E.f.r6 = 1; this.cacadas().catch(() => {}); this.vigiaQuintal().catch(() => {}); this.empurroes().catch(() => {}); if (!E.f.ryan) this.ryan().catch(() => {}); if (!E.f.menina) this.menina().catch(() => {}); /* quem escapou dela no capítulo 5 ainda a encontra */
     this.dyn = () => this.alvosRitual(); if (await this.ritual()) await this.fimVolta(); else await this.fimVence();
   },
   poeObjeto(o, ja) {

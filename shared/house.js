@@ -393,7 +393,7 @@ export const HIDES = [
   { id: 'h_sotao', n: 'armário', x: 9.65, z: 7.4, y: 1.4, yaw: Math.PI / 2, ex: 8.85, ez: 7.4, l: 2 },
   { id: 'h_cozinha', n: 'armário', x: 0.36, z: 4.6, y: 1.4, yaw: -Math.PI / 2, ex: 1.15, ez: 4.6, l: 0, lado: -1 },
   { id: 'h_biblioteca', n: 'armário', x: -0.34, z: 9.7, y: 1.45, yaw: Math.PI / 2, ex: -1.15, ez: 9.7, l: 0 },
-  { id: 'h_carro', n: 'carro', x: 19.96, z: 8.88, y: 1.1, yaw: Math.PI, ex: 18.85, ez: 8.95, l: 0 },
+  { id: 'h_carro', n: 'carro', x: 19.96, z: 8.88, y: 1.1, yaw: Math.PI, ex: 18.85, ez: 8.95, l: 0, /* na história ele se deita no banco: os olhos ficam abaixo do vidro */ baixo: { x: 20.45, y: 0.68, z: 8.86, yaw: Math.PI / 2, pitch: 0.46, rola: 0.34, giro: 0.3, cima: 0.14 } },
   { id: 'h_oficina', n: 'armário', x: 22.1, z: 5.15, y: 1.4, yaw: 0, ex: 22.1, ez: 4.35, l: 0 },
   { id: 'h_porao', n: 'armário', x: 13.2, z: 9.2, y: 1.4, yaw: Math.PI / 2, ex: 12.4, ez: 9.2, l: -1 },
   { id: 'h_hospedes', n: 'guarda-roupa', x: 19.3, z: 11.68, y: 1.45, yaw: 0, ex: 19.3, ez: 10.9, l: 1 },
