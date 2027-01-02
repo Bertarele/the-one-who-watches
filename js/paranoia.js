@@ -110,14 +110,14 @@ export const PARANOIA = {
     }
   },
 
-  // a porta se abre, ela te agarra, te joga no chão e termina o que começou
+  // a porta se abre, ela te agarra e te joga no chão. O resto é com morte.js
   arranca(M, a, dt) {
-    const { me, fx } = this, e = M.puxa, t = M.t, L = Math.hypot(e.ex - e.x, e.ez - e.z) || 1, ox = (e.ex - e.x) / L, oz = (e.ez - e.z) / L, y = e.l * 3, lim = (v) => clamp(v, 0, 1), s = (v) => v * v * (3 - 2 * v);
+    const { me } = this, e = M.puxa, t = M.t, L = Math.hypot(e.ex - e.x, e.ez - e.z) || 1, ox = (e.ex - e.x) / L, oz = (e.ez - e.z) / L, y = e.l * 3, lim = (v) => clamp(v, 0, 1), s = (v) => v * v * (3 - 2 * v);
     if (!M.ini) { M.ini = 1; if (Math.hypot(a.x - e.ex, a.z - e.ez) < 1.7 && Math.abs(a.y - y) < 1) M.de = [a.x, a.z, a.yaw]; M.rente = M.de && a.anim === 'rasteja'; M.dy = a.dy || 0; const vai = (d) => { for (; d > 0.05; d -= 0.1) if (H.isFree(e.ex + ox * d, e.ez + oz * d, y) && H.los({ x: e.ex, y, z: e.ez }, { x: e.ex + ox * d, y, z: e.ez + oz * d }, this.world.isOpen)) return d; return 0.05; }; M.d1 = vai(0.85); M.d0 = Math.min(0.1, M.d1); M.luz = this.lampada(e.ex + oz * 0.5, y + 1.9, e.ez - ox * 0.5, 3, [0.86, 0.9, 1], 0.9); a.livre = true; }
-    const k = s(lim((t - 0.42) / 0.6)), d = M.d0 + (M.d1 - M.d0) * k; if (t < 2.45) {
+    const k = s(lim((t - 0.42) / 0.6)), d = M.d0 + (M.d1 - M.d0) * k; if (t < 1.8) {
       me.x = e.ex; me.z = e.ez; const p = a.p; const ck = M.rente && t < 0.46, g = M.de ? s(lim(M.rente ? (t - 0.4) / 0.5 : t / 0.34)) : 1, yw = Math.atan2(-ox, -oz), dy = M.de ? Math.atan2(Math.sin(yw - M.de[2]), Math.cos(yw - M.de[2])) : 0; a.x = e.ex + ox * d; a.y = y; a.z = e.ez + oz * d; if (M.de) { a.x = M.de[0] + (a.x - M.de[0]) * g; a.z = M.de[1] + (a.z - M.de[1]) * g; } p.root.visible = true; p.root.position.set(a.x, y + (M.rente ? M.dy * (1 - s(lim((t - 0.4) / 0.3))) : 0), a.z); p.root.rotation.set(0, M.de ? M.de[2] + dy * g : yw, 0); p.setFace(t < 1.1 ? 'grito' : 'riso'); p.segura(t > 1.15 ? 'faca' : null); p.speed = 0; p.pose(ck ? 'rasteja' : t < 1.1 ? 'empurra' : 'golpe', dt, t < 0.05 && !M.de); if (t > 1.1) { const g = Math.abs(Math.sin((t - 1.15) * 3.9)); p.j.shR.rotation.x = -2.7 + g * g * 1.7; p.j.spine.rotation.x = 0.25 + g * 0.35; } p.root.updateMatrixWorld(true); p.look(this.cam.position); this.rosto = 0.4; M.luz.x = a.x + oz * 0.7 - ox * 0.4; M.luz.z = a.z - ox * 0.7 - oz * 0.4;
-      if (t > 1.8 && !M.g1) { M.g1 = 1; fx.hit(0.7); fx.shake(1); } if (t > 2.2 && !M.g2) { M.g2 = 1; fx.hit(0.8); fx.shake(1); } return; }
-    M.puxa = null; M.t = 1.25; this.extras = this.extras.filter((q) => q !== M.luz); me.hide = null;
+      return; }
+    M.puxou = e; M.puxa = null; this.cai(M, a, e);
   },
   camMorte(cam) {
     const M = this.morte, e = M.puxa, a = this.cac, t = M.t, L = Math.hypot(e.ex - e.x, e.ez - e.z) || 1, ox = (e.ex - e.x) / L, oz = (e.ez - e.z) / L, y = e.l * 3, s = (v) => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, k = s((t - 0.42) / 0.6), q = s((t - 0.1) / 0.25), hx = e.cx ?? e.x, hz = e.cz ?? e.z, tr = (i) => Math.sin(t * (41 + i * 7) + i) * 0.012 * (1.2 - k);

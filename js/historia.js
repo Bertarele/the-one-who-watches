@@ -24,6 +24,7 @@ import { CASINHA } from './casinha.js';
 import { PROCURA } from './busca.js';
 import { RITUAL } from './ritual.js';
 import { ESPELHO } from './espelho.js';
+import { MORTE } from './morte.js';
 import { PALMAS } from './palmas.js';
 import { DERRUBA } from './derruba.js';
 import { FACAS } from './facas.js';
@@ -309,11 +310,11 @@ export class Historia {
   sumiu() { this.feito.fugiu = true; this.escapou = this.t; if (this.pendente) this.fundo((function* (h) { yield 2; if (h.pendente) h.salva(); })(this)); }
   // na perseguição, quem é visto entrando num esconderijo é arrancado de lá; quem é achado na busca, também
   morre(a, como) {
-    if (this.morte || !this.on) return; const { me, audio, fx, cac } = this; const puxa = como === 'escondido' && me.hide; this.morte = { t: 0, puxa }; this.api.paper(null); this.S.reading = false; cac.modo = 'fora'; cac.livre = true; cac.oculta = false; cac.on = false; me.preso = true; if (me.hide && !puxa) { me.x = me.hide.ex; me.z = me.hide.ez; me.hide = null; } me.status = 'alive'; audio.end('chase', 0.3); this.barulho = false; this.cel.mostra(false); this.ilumina(); for (const v of this.vozes) v.h?.stop(0.1); this.vozes.clear(); if (puxa) { this.sfx('door_burst', puxa.x, puxa.l * 3 + 1, puxa.z, 1.3, { livre: 1 }); audio.play('jumpscare2', { vol: 1, delay: 0.08 }); this.morte.sons = [[0.5, 'empurrao', 1], [0.95, 'impacto', 0.6], [1.2, 'puxafaca', 0.9], [1.8, 'facada', 1], [2.2, 'facada', 0.9]]; fx.hit(0.5); fx.shake(1); return; } audio.play('jumpscare', { vol: 1.1 }); this.morte.sons = [[0.55, 'facada', 1], [0.95, 'facada', 0.9]]; /* seguem o tempo da cena, que o espelho deixa mais lento */ fx.hit(0.8); fx.shake(1); this.barulho = false; this.cel.mostra(false);
+    if (this.morte || !this.on) return; const { me, audio, fx, cac } = this; const puxa = como === 'escondido' && me.hide; this.morte = { t: 0, puxa }; this.api.paper(null); this.S.reading = false; cac.modo = 'fora'; cac.livre = true; cac.oculta = false; cac.on = false; me.preso = true; if (me.hide && !puxa) { me.x = me.hide.ex; me.z = me.hide.ez; me.hide = null; } me.status = 'alive'; audio.end('chase', 0.3); this.barulho = false; this.cel.mostra(false); this.ilumina(); for (const v of this.vozes) v.h?.stop(0.1); this.vozes.clear(); if (puxa) { this.sfx('door_burst', puxa.x, puxa.l * 3 + 1, puxa.z, 1.3, { livre: 1 }); audio.play('jumpscare2', { vol: 1, delay: 0.08 }); this.morte.sons = [[0.5, 'empurrao', 1], [0.95, 'impacto', 0.6], [1.2, 'puxafaca', 0.9]]; fx.hit(0.5); fx.shake(1); return; } audio.play('jumpscare', { vol: 1.1 }); fx.hit(0.8); fx.shake(1); this.barulho = false; this.cel.mostra(false);
   }
   uMorte(dt) {
-    const M = this.morte, a = this.cac, k = Math.min(1, M.t / 0.14); dt = this.reage(M, dt); M.t += dt; while (M.sons?.[0] && M.t >= M.sons[0][0] && (M.puxa || M.t < 1.25)) { const [, n, v] = M.sons.shift(); this.audio.play(n, { vol: v }); } if (M.puxa) { this.arranca(M, a, dt); return; } if (M.t < 1.25) { a.p.root.visible = true; a.p.setFace(M.t > 0.5 ? 'riso' : 'grito'); a.p.segura('faca'); this.api.faceCam(a.p, 0.92 - k * 0.5, dt); this.rosto = 0.55; if (M.t > 0.5) this.fx.shake(0.7); return; }
-    if (!M.fim) { M.fim = 1; a.p.root.visible = false; a.livre = false; this.rosto = 0; this.fx.fade(1); this.audio.endAll(0.4); this.audio.play('risobaixo', { vol: 0.6, delay: 0.7 }); this.api.phrase(this.E.cap > 4 && Math.random() < 0.4 ? 'Ela nunca se olha no espelho.' : um(MORTES)); } if (M.t > 5 && M.fim === 1) { M.fim = 2; this.api.phrase(''); } if (M.t > 5.9) this.inicia(this.salvo() || this.noCapitulo(this.E.cap));
+    const M = this.morte, a = this.cac, k = Math.min(1, M.t / 0.14); dt = this.reage(M, dt); M.t += dt; /* seguem o tempo da cena, que o espelho deixa mais lento */ while (M.sons?.[0] && M.t >= M.sons[0][0]) { const [, n, v] = M.sons.shift(); this.audio.play(n, { vol: v }); } if (M.chao && !M.fim) { if (!this.noChao(M, a, dt)) return; M.t = 0; } else if (M.puxa) { this.arranca(M, a, dt); return; } else if (!M.fim && M.t >= 0.55) { this.cai(M, a); return; } if (!M.fim && !M.chao) { a.p.root.visible = true; a.p.setFace('grito'); a.p.segura('faca'); this.api.faceCam(a.p, 0.92 - k * 0.5, dt); this.rosto = 0.55; return; }
+    if (!M.fim) { M.fim = 1; a.p.root.visible = a.p.crava = false; a.p.cama = null; a.livre = false; this.rosto = 0; this.me.hide = this.me.cama = null; this.extras = this.extras.filter((q) => q !== M.luz); this.fx.fade(1); this.olhos = null; this.audio.endAll(0.4); this.audio.dip(1, 0.5); this.audio.play('risobaixo', { vol: 0.6, delay: 0.5 }); this.api.phrase(this.E.cap > 4 && Math.random() < 0.4 ? 'Ela nunca se olha no espelho.' : um(MORTES)); } if (M.t > 3.5 && M.fim === 1) { M.fim = 2; this.api.phrase(''); } if (M.t > 4.3) this.inicia(this.salvo() || this.noCapitulo(this.E.cap));
   }
 
   // ------------------------------------------------------------ aparições
@@ -412,4 +413,4 @@ export class Historia {
   eu(x, y, z, yaw = 0) { Object.assign(this.me, { entra: null, cama: null, x, y, z, yaw, pitch: 0, vx: 0, vz: 0, eye: H.EYE }); }
   aqui(x, y, z, yaw) { const p = this.E.pos; if (p) this.eu(...p); else this.eu(x, y, z, yaw); this.E.pos = null; }
 }
-for (const m of [CENAS, NOITES, SUSTOS, PARANOIA, JANELA, MENINA, CASINHA, PROCURA, RITUAL, ESPELHO, PALMAS, DERRUBA, FACAS, GALPAO, ACORDAR, AGONIA, AMIGO, COMER, COMODOS, CACADAS]) Object.defineProperties(Historia.prototype, Object.getOwnPropertyDescriptors(m)); // com os getters
+for (const m of [CENAS, NOITES, SUSTOS, PARANOIA, JANELA, MENINA, CASINHA, PROCURA, RITUAL, ESPELHO, MORTE, PALMAS, DERRUBA, FACAS, GALPAO, ACORDAR, AGONIA, AMIGO, COMER, COMODOS, CACADAS]) Object.defineProperties(Historia.prototype, Object.getOwnPropertyDescriptors(m)); // com os getters
