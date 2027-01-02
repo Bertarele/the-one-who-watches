@@ -274,7 +274,7 @@ export const CHAVES = {
   cima: { n: 'Chaves do andar de cima', abre: ['varanda', 'hospedes', 'atelie'], x: 11.0, y: 3.115, z: 5.42 },
   passagem: { n: 'Chave da porta entre os quartos', abre: ['ligacao3'], atalho: 1, x: 20.8, y: 3.014, z: 3.95 }, // cai do bolso dela no ateliê. Não é obrigatória: abre um atalho, bem na hora da contagem
   garagem: { n: 'Chave da garagem', abre: ['garagem'], x: 14.8, y: -2.33, z: 2.7, prego: 0 },
-  oficina: { n: 'Chave da oficina', abre: ['oficina'], x: 15.19, y: 3.124, z: 6.3 },
+  oficina: { n: 'Chave da oficina', abre: ['oficina'], x: 15.25, y: 3.124, z: 6.3 },
   biblioteca: { n: 'Chave da biblioteca', abre: ['biblioteca'], x: 14.9, y: 0.67, z: 7.3 },
   frente: { n: 'Chave da porta da frente', abre: ['frente', 'fundos'], x: -2.74, y: 0.803, z: 5.47 },
   sotao: { n: 'Chave do sótão', abre: ['sotao'], x: 7.72, y: 1.28, z: 12.12, prego: 2 },

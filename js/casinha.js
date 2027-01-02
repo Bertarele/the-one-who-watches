@@ -44,7 +44,7 @@ export const CASINHA = {
   },
   puxaGavetinha() {
     return this.naCasinha(14.86, 0.36, async (olha) => {
-      const { casinha: M } = this; olha.y = 3.17; const mao = (this.maosEu = { k: 0, p: (q, v) => (q === 'D' ? M.puxador(v) : null) }); await this.aos(0.5, (k) => { mao.k = S(k); }); this.sfx('gav_abre', 15.2, 3.17, CASA.z, 0.9, { ref: 2, livre: 1, rate: 1.25 }); const x0 = this.me.x; await this.aos(0.75, (k) => { M.puxa(S(k)); this.me.x = x0 - 0.12 * S(k); }); this.chave('oficina').catch(() => {}); this.sfx('chaves', 15.2, 3.17, CASA.z, 0.5, { ref: 2, livre: 1, rate: 1.2 }); this.E.f.gavetinha = 1; await this.aos(0.4, (k) => { mao.k = 1 - S(k); });
+      const { casinha: M } = this; olha.y = 3.17; const mao = (this.maosEu = { k: 0, p: (q, v) => (q === 'D' ? M.puxador(v) : null) }); await this.aos(0.5, (k) => { mao.k = S(k); }); this.sfx('gav_abre', 15.2, 3.17, CASA.z, 0.9, { ref: 2, livre: 1, rate: 1.25 }); /* a chave já está lá dentro e vem junto com a gaveta */ this.chave('oficina', 1).catch(() => {}); const c = this.coisas.get('chave_oficina'), nome = c?.label, leva = (k) => { if (c) c.m.position.x = CHAVES.oficina.x + GAVETA.sai * (1 - k); }; if (c) c.label = null; leva(0); const x0 = this.me.x; await this.aos(0.75, (k) => { M.puxa(S(k)); leva(S(k)); this.me.x = x0 - 0.12 * S(k); }); if (c) c.label = nome; this.sfx('chaves', 15.2, 3.17, CASA.z, 0.5, { ref: 2, livre: 1, rate: 1.2 }); this.E.f.gavetinha = 1; /* larga o puxador e ergue a cabeça para ver o fundo dela */ await this.aos(0.4, (k) => { mao.k = 1 - S(k); this.me.abaixa = 0.36 - 0.3 * S(k); this.me.x = x0 - 0.12 + 0.07 * S(k); olha.x = 15.24 - 0.02 * k; olha.y = 3.17 - 0.06 * k; });
     });
   },
   // capítulo 5: abrir a casinha, puxar a gaveta e só então pegar a chave
